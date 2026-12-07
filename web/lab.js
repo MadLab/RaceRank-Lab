@@ -65,14 +65,19 @@ function node(tag, value) {
 }
 function modelName(id, label) {
   if (id === coinFlip.id) {
-    const source = node("details");
-    source.className = "coin-source";
-    const name = node("summary", label);
-    const coin = node("span", "\u00a0🪙");
-    coin.setAttribute("aria-hidden", "true");
-    name.append(coin);
-    source.append(name, node("span", "Source: your own wallet"));
-    return source;
+    const name = node("button", label);
+    name.type = "button";
+    name.className = "coin-toss";
+    name.title = "Source: your own wallet";
+    name.addEventListener("click", () => {
+      name.querySelector(".coin-emoji")?.remove();
+      const coin = node("span", "🪙");
+      coin.className = "coin-emoji";
+      coin.setAttribute("aria-hidden", "true");
+      coin.addEventListener("animationend", () => coin.remove(), {once: true});
+      name.append(coin);
+    });
+    return name;
   }
   const source = modelStyles.get(id)?.source;
   if (!source) return node("span", label);

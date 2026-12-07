@@ -122,21 +122,40 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .score-chart th[aria-sort="ascending"] .sort-indicator::before { content: "↑"; }
 .score-chart th[aria-sort="descending"] .sort-indicator::before { content: "↓"; }
 .model-access { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
-.coin-source { position: relative; width: fit-content; }
-.coin-source summary { margin: 0; font: inherit; list-style: none; }
-.coin-source summary::-webkit-details-marker { display: none; }
-.coin-source summary:hover { text-decoration: underline; }
-.coin-source > span {
+.coin-toss {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.coin-emoji {
   position: absolute;
   z-index: 1;
-  inset: calc(100% + 4px) auto auto 0;
-  padding: 5px 8px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--surface);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
+  inset-inline-start: calc(100% + 4px);
+  inset-block-end: 0;
+  pointer-events: none;
+  font-size: 19px;
+  line-height: 1;
+  animation: coin-toss 800ms ease-in-out both;
+}
+@keyframes coin-toss {
+  0% { opacity: 0; transform: translateY(2px) rotateX(0deg); }
+  12%, 80% { opacity: 1; }
+  48% { transform: translateY(-22px) rotateX(180deg); }
+  84%, 100% { transform: translateY(0) rotateX(360deg); }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-emoji { animation-name: coin-appear; }
+}
+@keyframes coin-appear {
+  0%, 100% { opacity: 0; }
+  12%, 80% { opacity: 1; }
 }
 .model-note { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px; }
 .model-note p { margin-block: 4px; }
