@@ -338,6 +338,51 @@
           }
         ]
       }
+    },
+    {
+      "id": "elo-mmr",
+      "label": "Elo-MMR",
+      "version": "elo-mmr 1.3.1",
+      "settings": {},
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.690289,
+        "logLoss": 0.608294,
+        "brier": 0.207578,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2365,
+            "confidence": 0.548153,
+            "accuracy": 0.556237
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2393,
+            "confidence": 0.649148,
+            "accuracy": 0.631843
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2463,
+            "confidence": 0.749513,
+            "accuracy": 0.704425
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2265,
+            "confidence": 0.850792,
+            "accuracy": 0.802649
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 1806,
+            "confidence": 0.942292,
+            "accuracy": 0.901993
+          }
+        ]
+      }
     }
   ]
 }

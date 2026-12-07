@@ -33,9 +33,10 @@ test("standard Glicko-2 batches a week without RaceRank weighting or priors", ()
 test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
   const dataset = await readDataset(new URL("../data/examples/f1-recent.json", import.meta.url));
   const report = benchmark(dataset, {league: true, details: false});
-  assert.equal(report.models.length, 6);
+  assert.equal(report.models.length, 7);
   assert.equal(report.models.find(model => model.id === "standard-glicko2").label, "Glicko-2");
   assert.equal(report.models.find(model => model.id === "glicko2").label, "RaceRank");
+  assert.equal(report.models.find(model => model.id === "elo-mmr").label, "Elo-MMR");
   assert.equal(new Set(report.models.map(model => model.evaluation.pairs)).size, 1);
   assert.ok(report.models.every(model => Number.isFinite(model.evaluation.logLoss)));
 });

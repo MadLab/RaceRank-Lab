@@ -5,6 +5,7 @@ const modelStyles = new Map([
   ["glicko2", {label: "RaceRank", color: "#1859b5", access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
   ["standard-glicko2", {label: "Glicko-2", color: "#007c83", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
   ["elo", {label: "Elo", color: "#2a6c31", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
+  ["elo-mmr", {label: "Elo-MMR", color: "#866029", pattern: "dotted", access: "Open source", source: "https://github.com/chad3814/elo-mmr"}],
   ["openskill", {label: "OpenSkill", color: "#ad5100", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
   ["trueskill", {label: "TrueSkill", color: "#6545a1", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#ad303e", pattern: "dotted", access: "Open source",
@@ -249,7 +250,7 @@ function render(source) {
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(first.evaluation.races);
   $("coverage").textContent = hasF1
-    ? `All seven models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
+    ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
     : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
   $("scores").replaceChildren(...report.models.map((model, i) => {
     const {accuracy, logLoss, brier} = model.evaluation;
