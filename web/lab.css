@@ -30,7 +30,7 @@ main { padding-block: 46px 38px; }
 .intro { max-width: 860px; }
 h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065em; }
 .intro p { max-width: 66ch; margin-top: 12px; color: var(--muted); font-size: 16px; }
-.league { margin-top: 14px; }
+.league { margin-bottom: 18px; }
 .league p { color: var(--muted); margin-top: 7px; }
 .league-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 15px; margin-block: 12px; }
 .league form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }

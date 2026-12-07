@@ -15,7 +15,7 @@ await build({
   entryPoints: ["lab.js", "league-worker.js"].map(file => fileURLToPath(new URL(`web/${file}`, root))),
   outdir: fileURLToPath(site), bundle: true, format: "esm", target: "es2022", legalComments: "linked",
 });
-const names = ["f1", "f1-recent", "rowing"];
+const names = ["rc", "f1", "rowing"];
 for (const name of names) {
   const input = new URL(`reports/${name}.json`, root);
   const summary = JSON.parse(await readFile(input, "utf8"));
@@ -24,7 +24,7 @@ for (const name of names) {
   }
   await copyFile(input, new URL(`${name}.json`, reports));
 }
-for (const path of ["reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json",
+for (const path of ["reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json", "reports/f1-recent.json",
   "reports/model-comparison.txt", "datasets/synthetic-archive-v1.json.gz", "guide.txt", "league.js",
   "examples/f1-recent.json", "examples/f1-full.json", "examples/rowing-worlds.json"]) {
   await rm(new URL(path, site), {force: true});

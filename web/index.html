@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find the rating algorithm that best predicts your league. Run your own race results in your browser, or try real Formula 1 and World Rowing results.">
-  <title>RaceRank Lab · Compare rating models</title>
+  <meta name="description" content="Find the rating algorithm that best predicts your league. Use your own results or compare models on RC Racing, Formula 1, and World Rowing.">
+  <title>RaceRank Lab · Compare your rating models</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
 </head>
@@ -20,30 +20,12 @@
   </header>
   <main class="wrap">
     <div class="intro">
-      <h1>Compare racing rating models</h1>
-      <p>See which models predicted later finishes most accurately on the same real races.</p>
+      <h1>Compare your rating models</h1>
+      <p>See which algorithm works best for your league or sport.</p>
     </div>
-    <section class="panel report-picker" aria-labelledby="dataset-title">
-      <fieldset id="report-options">
-        <legend id="dataset-title">Choose a dataset</legend>
-        <div class="report-options">
-          <label class="report-option">
-            <input type="radio" name="dataset" value="f1" checked aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
-            <span><strong id="dataset-f1">Formula 1 · 2006–2025</strong><span class="report-description" id="dataset-f1-info">399 Grands Prix across 20 seasons.</span></span>
-          </label>
-          <label class="report-option">
-            <input type="radio" name="dataset" value="f1-recent" aria-labelledby="dataset-f1-recent" aria-describedby="dataset-f1-recent-info">
-            <span><strong id="dataset-f1-recent">Formula 1 · 2022–2024</strong><span class="report-description" id="dataset-f1-recent-info">68 Grands Prix across three recent seasons.</span></span>
-          </label>
-          <label class="report-option">
-            <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
-            <span><strong id="dataset-rowing">World Rowing</strong><span class="report-description" id="dataset-rowing-info">151 men’s single sculls races from six World Championships.</span></span>
-          </label>
-        </div>
-      </fieldset>
-      <p id="dataset-status" role="status"></p>
-      <details class="league" id="test">
-        <summary>Use your own results</summary>
+    <section class="panel report-picker" aria-labelledby="league-title">
+      <div class="league" id="test">
+        <h2 id="league-title">Use your own results</h2>
         <p id="league-help">Choose a CSV or Lab JSON with results from at least five race days. The comparison runs on your device.</p>
         <div class="league-actions">
           <label class="open-report">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
@@ -63,7 +45,25 @@
         <button type="button" id="cancel-league" hidden>Cancel run</button>
         <button type="button" id="download-report" hidden>Save report</button>
         <p class="roadmap">Comparisons of rule settings are planned.</p>
-      </details>
+      </div>
+      <fieldset id="report-options">
+        <legend id="dataset-title">Or try these examples below.</legend>
+        <div class="report-options">
+          <label class="report-option">
+            <input type="radio" name="dataset" value="rc" checked aria-labelledby="dataset-rc" aria-describedby="dataset-rc-info">
+            <span><strong id="dataset-rc">RC Racing</strong><span class="report-description" id="dataset-rc-info">1,332 rated class results from anonymized club racing.</span></span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="dataset" value="f1" aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
+            <span><strong id="dataset-f1">Formula 1 · 2006–2025</strong><span class="report-description" id="dataset-f1-info">399 Grands Prix across 20 seasons.</span></span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
+            <span><strong id="dataset-rowing">World Rowing</strong><span class="report-description" id="dataset-rowing-info">151 men’s single sculls races from six World Championships.</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <p id="dataset-status" role="status"></p>
     </section>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>

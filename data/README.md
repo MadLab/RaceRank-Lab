@@ -4,6 +4,7 @@
 
 | Example | Source | Preparation |
 | --- | --- | --- |
+| RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | RC classes only. The comparison uses finishing orders from 1,332 rating-eligible results and scores 336 later results. |
 | Formula 1 · 2022–2024 and 2006–2025 | [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), [CC BY 4.0](https://github.com/f1db/f1db/blob/v2026.23.0/LICENSE). | Classified Grand Prix finishes. The Lab filters seasons, keeps finish positions, and converts driver IDs to stable labels. Sprints and qualifying are outside this comparison. |
 | World Rowing Championships · men’s single sculls | [CC0 Rowing World Championships archive](https://github.com/lindig/rowing-championships/tree/1a69e30c07c8b7c454e8aa28c5c13bd84ba40c79), derived from the [World Rowing Championship Pacing Profile Project](https://github.com/danichusfu/rowing_pacing_profiles). | Senior men’s single sculls at six World Championships between 2010 and 2017. Each field uses official race grouping and positions derived from recorded 2,000 m finish times. The Lab uses athlete and birthday to link records during preparation and ships only stable IDs and places. |
 
@@ -20,4 +21,4 @@ node tools/import-public-results.mjs rowing /path/to/rowing-championships --outp
 npm run compare -- /tmp/rowing.json --league --summary --label "World Rowing · men's single sculls"
 ```
 
-The Lab displays the results for all three published comparisons. Use your own results on the page to run an experiment with a local file. The F1 benchmark is about actual finishing order, which reflects the driver and car together. The rowing archive has 151 fields but only six championship editions, so the number of seasons matters when interpreting the scores.
+The Lab displays the RC Racing, Formula 1, and World Rowing comparisons. Use your own results on the page to run a local experiment. The F1 benchmark uses actual finishing order, which reflects the driver and car together. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores.

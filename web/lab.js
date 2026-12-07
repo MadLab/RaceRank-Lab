@@ -286,8 +286,9 @@ for (const choice of choices) {
   });
 }
 const params = new URLSearchParams(location.search);
-const oldExamples = {"f1-recent": "f1-recent", "f1-full": "f1", "rowing-worlds": "rowing"};
+const oldExamples = {"f1-recent": "f1", "f1-full": "f1", "rowing-worlds": "rowing"};
 const requested = params.get("study") || oldExamples[params.get("example")];
-const initial = choices.find(choice => choice.value === requested) || choices.find(choice => choice.defaultChecked);
+const initial = choices.find(choice => choice.value === (requested === "f1-recent" ? "f1" : requested))
+  || choices.find(choice => choice.defaultChecked);
 initial.checked = true;
 loadReport(initial.value);
