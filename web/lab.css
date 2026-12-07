@@ -122,6 +122,22 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .score-chart th[aria-sort="ascending"] .sort-indicator::before { content: "↑"; }
 .score-chart th[aria-sort="descending"] .sort-indicator::before { content: "↓"; }
 .model-access { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+.coin-source { position: relative; width: fit-content; }
+.coin-source summary { margin: 0; font: inherit; list-style: none; }
+.coin-source summary::-webkit-details-marker { display: none; }
+.coin-source summary:hover { text-decoration: underline; }
+.coin-source > span {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 4px) auto auto 0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
 .model-note { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px; }
 .model-note p { margin-block: 4px; }
 .accuracy-scale { display: block; padding-inline: 4px; font-size: 11px; font-weight: 500; white-space: normal; }
