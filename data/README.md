@@ -10,6 +10,7 @@
 | 3×3 Speedcubing | [World Cube Association results](https://www.worldcubeassociation.org/export/results) | 24 world and continental 3×3 finals from 2014–2025. We used official finishing positions for competitors with a valid average, linked appearances by WCA ID, and gave each competition its published start date. The Lab publishes aggregate scores. |
 | 1,500 m Speed Skating | [ISU Speed Skating Results](https://live.isuresults.eu/) · [Public results API](https://api.isuresults.eu/) | 55 World Cup Division A races from 2021–22 through 2025–26. Men's and women's races use separate rating pools. The benchmark uses official ranked finishes and publishes aggregate scores. |
 | Speed Climbing | [World Climbing calendar](https://www.worldclimbing.com/calendar) · [Official result example](https://www.worldclimbing.com/events/ifsc-world-cup-chamonix-2025/results/index?discipline=speed&category=women) | 32 qualification fields at 16 senior speed World Cups from 2023 through 2025. Qualification ranks come from the official results for athletes with a valid timed ascent. The men's and women's fields use separate rating pools and each event uses its local opening date. The Lab publishes aggregate scores. |
+| 100 m Sprinting | [National Athletics League results on OpenTrack](https://data.opentrack.run/en-gb/o/GBR/NAL/) · [OpenTrack ODbL policy](https://opentrack.run/philosophy/opendata.html) | 251 official timed fields across 19 meet days from 2022 to 2026. OpenTrack athlete IDs link appearances across meets. The 122 men's fields and 129 women's fields use independent rating pools. The Lab publishes aggregate scores. |
 
 Race records from private club studies remain in the source workspace. Their published study reports contain aggregate statistics. Each public example and every published study stays within its own competition.
 
@@ -31,6 +32,13 @@ node tools/import-public-results.mjs f1db /path/to/f1db/package/data --output /t
 npm run compare -- /tmp/f1.json --league --summary --label 'Formula 1 · 2006–2025'
 node tools/import-public-results.mjs rowing /path/to/rowing-championships --output /tmp/rowing.json
 npm run compare -- /tmp/rowing.json --league --summary --label "World Rowing · men's single sculls"
+```
+
+To reproduce the sprint comparison, save the JSON exports for the meets in the National Athletics League season catalogs. Each meet export is available at `https://data.opentrack.run/x/YYYY/GBR/nal-MEET/json/`. Save each as `YYYY--nal-MEET.json` in one directory. The importer links the ranked athletes by their assigned A/B team bib where needed. It retains official, finished men's and women's 100 m fields with at least two uniquely identified, timed finishers, and drops the whole field if any ranked place fails those checks. [2022](https://data.opentrack.run/en-gb/s/nal/2022/) · [2023](https://data.opentrack.run/en-gb/s/nal/2023/) · [2024](https://data.opentrack.run/en-gb/s/nal/2024/) · [2025](https://data.opentrack.run/en-gb/s/nal/2025/) · [2026](https://data.opentrack.run/en-gb/s/nal/2026/) · [Example meet export](https://data.opentrack.run/x/2025/GBR/nal-champ-n1/json/)
+
+```sh
+node tools/import-public-results.mjs sprinting /path/to/nal-meet-exports --output /tmp/nal.json
+npm run compare -- /tmp/nal.json --league --summary --label '100 m Sprinting · National Athletics League' --data-version opentrack-nal-2022-2026-v1
 ```
 
 Use your own results on the Lab page to run a local experiment with the eight open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)

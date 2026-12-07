@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import {readFile, writeFile} from "node:fs/promises";
+import {readdir, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {parseArgs} from "node:util";
 
@@ -57,13 +57,86 @@ async function rowing(directory) {
   });
 }
 
+function sprintEntries(meet, event) {
+  const teams = new Map(Object.values(meet.teams ?? {}).map(team => [team.teamId, team]));
+  const entries = new Map();
+  for (const athlete of Object.values(meet.competitors)) {
+    if (athlete.isTeamEntry || athlete.gender !== event.category || !athlete.otAthleteId) continue;
+    for (const entry of athlete.eventsEntered ?? []) {
+      if (entry.eventId !== event.eventId) continue;
+      const team = teams.get(athlete.teamId);
+      const order = Number(entry.idx);
+      const teamBib = order === 1 ? team?.bibA : order === 2 ? team?.bibB : undefined;
+      for (const bib of [athlete.competitorId, teamBib]) {
+        if (bib == null) continue;
+        const key = String(bib);
+        const candidates = entries.get(key) ?? new Set();
+        candidates.add(athlete.otAthleteId);
+        entries.set(key, candidates);
+      }
+    }
+  }
+  return entries;
+}
+
+async function sprinting(directory) {
+  const files = (await readdir(directory)).filter(file => /^20(?:22|23|24|25|26)--nal-[\w-]+\.json$/.test(file)).sort();
+  if (!files.length) throw new Error("Expected OpenTrack meet exports named YYYY--nal-MEET.json for 2022–2026.");
+  const id = competitorIds();
+  const fields = [];
+  let official = 0, excluded = 0, withWind = 0;
+  for (const file of files) {
+    const meet = await readJson(directory, file);
+    const meetDay = day(meet.date);
+    if (!Number.isInteger(meetDay) || meetDay < 0 || !meet.events || !meet.competitors) throw new Error(`Invalid meet export ${file}.`);
+    for (const event of Object.values(meet.events)) {
+      if (String(event.eventCode) !== "100" || !["M", "F"].includes(event.category)) continue;
+      const entries = sprintEntries(meet, event);
+      for (const unit of event.units ?? []) {
+        if (unit.resultsStatus !== "official" || unit.status !== "finished" || unit.published === false) continue;
+        official++;
+        const dayOfMeet = Number(unit.day ?? 1);
+        const ranked = (unit.results ?? []).filter(row => Number.isInteger(Number(row.place)) && Number(row.place) > 0);
+        const matched = ranked.map(row => {
+          const athletes = entries.get(String(row.bib));
+          return athletes?.size === 1 ? [...athletes][0] : undefined;
+        });
+        if (!Number.isInteger(dayOfMeet) || dayOfMeet < 1 || ranked.length < 2
+          || matched.some(athlete => !athlete) || new Set(matched).size !== matched.length
+          || ranked.some(row => !/^\d+\.\d{2,3}$/.test(String(row.performance)))) {
+          excluded++;
+          continue;
+        }
+        const finish = ranked.map((row, i) => ({racer_id: id(matched[i]), place: Number(row.place)}));
+        const raceDay = meetDay + dayOfMeet - 1;
+        const pool_id = event.category === "M" ? "men-100m" : "women-100m";
+        fields.push({day: raceDay, fields: [{field_id: `sprint-${fields.length + 1}`, pool_id, finish}]});
+        if (unit.windAssistance != null && unit.windAssistance !== "") withWind++;
+      }
+    }
+  }
+  const daysByAthlete = new Map();
+  for (const {day: raceDay, fields: [field]} of fields) {
+    for (const {racer_id: athlete} of field.finish) {
+      const days = daysByAthlete.get(athlete) ?? new Set();
+      days.add(raceDay);
+      daysByAthlete.set(athlete, days);
+    }
+  }
+  const repeatAthletes = [...daysByAthlete.values()].filter(days => days.size > 1).length;
+  console.error(JSON.stringify({meetExports: files.length, official, excluded, withWind,
+    athletes: daysByAthlete.size, repeatAthletes}));
+  return fields;
+}
+
 try {
   const {values, positionals} = parseArgs({allowPositionals: true, options: {output: {type: "string"}}});
   const [source, dir] = positionals;
-  if (positionals.length !== 2 || !values.output || !["f1db", "rowing"].includes(source)) {
-    throw new Error("Usage: node tools/import-public-results.mjs f1db|rowing SOURCE_DIRECTORY --output DATASET.json");
+  const importers = new Map([["f1db", formulaOne], ["rowing", rowing], ["sprinting", sprinting]]);
+  if (positionals.length !== 2 || !values.output || !importers.has(source)) {
+    throw new Error("Usage: node tools/import-public-results.mjs f1db|rowing|sprinting SOURCE_DIRECTORY --output DATASET.json");
   }
-  const events = await (source === "f1db" ? formulaOne(dir) : rowing(dir));
+  const events = await importers.get(source)(dir);
   await writeFile(values.output, JSON.stringify({schema_version: 1, events}) + "\n", {mode: 0o600});
   console.log(`Imported ${events.length} events from ${source}.`);
 } catch (error) {
