@@ -34,6 +34,7 @@ const winnerList = new Intl.ListFormat("en");
 
 let current;
 let sequence = 0;
+let renderedStudy, pointerChoice;
 let chartLines = [];
 let hoveredModel, focusedModel, pinnedModel, highlightedModel;
 let scoreSort = {metric: "accuracy", direction: "descending"};
@@ -343,7 +344,12 @@ function showError(error) {
   $("error").hidden = false;
 }
 
-async function loadReport(name) {
+function revealSportResults() {
+  $("result-title").focus({preventScroll: true});
+  $("report-options").scrollIntoView({block: "start"});
+}
+
+async function loadReport(name, reveal = false) {
   const request = ++sequence;
   $("error").hidden = true;
   $("dashboard").hidden = true;
@@ -354,7 +360,11 @@ async function loadReport(name) {
     const response = await fetch("./reports/" + reportFile + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
-    if (request === sequence) render(report);
+    if (request === sequence) {
+      renderedStudy = name;
+      render(report);
+      if (reveal) revealSportResults();
+    }
   } catch (error) {
     if (request === sequence) {
       $("dataset-status").textContent = "";
@@ -389,6 +399,7 @@ $("calibration").addEventListener("pointerleave", () => {
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
 const stopLeague = initLeague(report => {
   ++sequence;
+  renderedStudy = undefined;
   $("error").hidden = true;
   for (const choice of choices) choice.checked = false;
   render(report);
@@ -396,9 +407,14 @@ const stopLeague = initLeague(report => {
 });
 
 for (const choice of choices) {
+  choice.addEventListener("click", event => {
+    pointerChoice = event.detail > 0 ? choice : undefined;
+    if (pointerChoice && renderedStudy === choice.value && !$("dashboard").hidden) revealSportResults();
+  });
   choice.addEventListener("change", () => {
     stopLeague();
-    loadReport(choice.value);
+    loadReport(choice.value, pointerChoice === choice);
+    pointerChoice = undefined;
   });
 }
 const params = new URLSearchParams(location.search);

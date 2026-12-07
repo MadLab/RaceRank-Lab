@@ -55,17 +55,17 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .file-picker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .file-picker input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .report-picker { margin-block: 24px; }
+.report-picker .league { margin-bottom: 0; }
 .report-picker fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
-.report-picker legend { padding: 0; margin-bottom: 12px; font-size: 18px; font-weight: 700; }
 .report-picker summary { margin-top: 0; }
-.report-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-.report-option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-.report-option:has(input:checked) { border-color: var(--accent); background: #edf3ff; }
+.sport-picker { min-inline-size: 0; margin: 0 0 12px; padding: 0; border: 0; scroll-margin-top: 12px; }
+.sport-picker legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 700; }
+.report-options { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; }
+.report-option { position: relative; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; cursor: pointer; }
+.report-option:hover { background: #ecf2fc; }
+.report-option:has(input:checked) { border-color: var(--accent); background: #edf3ff; color: var(--accent); }
 .report-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.report-option input { margin: 4px 0 0; accent-color: var(--accent); }
-.report-option input:focus-visible { outline: none; }
-.report-option strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
-.report-description { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; }
+.report-option input { position: absolute; inset-inline-start: 8px; inline-size: 1px; block-size: 1px; opacity: 0; }
 #dataset-status { margin-top: 8px; }
 #coverage { margin-top: 8px; }
 #coverage:empty { display: none; }
@@ -135,7 +135,7 @@ details .scroll { margin-top: 8px; }
 .footer { display: flex; flex-wrap: wrap; gap: 15px; padding-block: 18px 28px; border-top: 1px solid var(--line); font-size: 13px; }
 @media (max-width: 780px) {
   .wrap { width: calc(100% - 32px); }
-  .report-options { grid-template-columns: 1fr; }
+  .report-options { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .analysis { grid-template-columns: 1fr; }
   .bar { min-height: 62px; }
   main { padding-top: 30px; }
