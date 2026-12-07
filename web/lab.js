@@ -1,9 +1,16 @@
 const $ = id => document.getElementById(id);
-const colors = ["#2453af", "#087b66", "#9d4b11", "#794ab0"];
+const modelStyles = new Map([
+  ["glicko2", {label: "Glicko-2", color: "#2453af"}],
+  ["elo", {label: "Elo", color: "#087b66"}],
+  ["openskill", {label: "OpenSkill", color: "#9d4b11"}],
+  ["trueskill", {label: "TrueSkill", color: "#794ab0"}],
+]);
+const colors = [...modelStyles.values()].map(({color}) => color);
+const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
 const integer = new Intl.NumberFormat("en");
 const pct = value => Number.isFinite(value) ? (value * 100).toFixed(1) + "%" : "—";
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
-const shortModel = id => ({glicko2: "Glicko-2", elo: "Elo", openskill: "OpenSkill", trueskill: "TrueSkill"}[id] ?? id);
+const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
 
 let current;
@@ -79,7 +86,7 @@ function drawCalibration(report) {
   ctx.setLineDash([]);
   report.models.forEach((model, i) => {
     const points = model.evaluation.calibration.filter(bin => bin.pairs);
-    ctx.strokeStyle = ctx.fillStyle = colors[i % colors.length];
+    ctx.strokeStyle = ctx.fillStyle = colorFor(model.id, i);
     ctx.lineWidth = 2;
     points.forEach((point, j) => {
       const x = X(point.confidence), y = Y(point.accuracy);
@@ -121,7 +128,13 @@ function listRaces() {
   renderRace();
 }
 
-function render(report) {
+function compareAccuracy(a, b) {
+  return (b.evaluation.accuracy ?? -1) - (a.evaluation.accuracy ?? -1)
+    || (a.evaluation.logLoss ?? Infinity) - (b.evaluation.logLoss ?? Infinity);
+}
+
+function render(source) {
+  const report = {...source, models: [...source.models].sort(compareAccuracy)};
   current = report;
   $("dashboard").hidden = false;
   const selected = $("report").value;
@@ -136,16 +149,16 @@ function render(report) {
   $("scores").replaceChildren(...report.models.map((model, i) => {
     const div = node("article");
     div.className = "score";
-    div.style.setProperty("--model", colors[i % colors.length]);
+    div.style.setProperty("--model", colorFor(model.id, i));
     const metrics = node("dl");
-    metrics.append(definition("Accuracy", pct(model.evaluation.accuracy)), definition("Brier score", decimal(model.evaluation.brier)));
-    div.append(node("h3", model.label), node("strong", decimal(model.evaluation.logLoss)),
-      node("small", "Log loss · lower is better"), metrics);
+    metrics.append(definition("Log loss", decimal(model.evaluation.logLoss)), definition("Brier score", decimal(model.evaluation.brier)));
+    div.append(node("h3", model.label), node("strong", pct(model.evaluation.accuracy)),
+      node("small", "Accuracy · higher is better"), metrics);
     return div;
   }));
   $("calibration-legend").replaceChildren(...report.models.map((model, i) => {
     const item = node("span"), dot = node("i");
-    dot.style.setProperty("--model", colors[i % colors.length]);
+    dot.style.setProperty("--model", colorFor(model.id, i));
     item.append(dot, node("span", shortModel(model.id)));
     return item;
   }));
