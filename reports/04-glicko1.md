@@ -24,6 +24,12 @@ Glicko-1 adds uncertainty using a fixed constant `c`, once for each rated field 
 
 Settings were selected separately for each archive by log loss on the tuning window, before scoring the holdout. Glicko-1 tested `c` values of 5, 10, and 20 and selected 10 for the historical archive and 5 for the synthetic archive. Glicko-2 tested `tau` values of 0.3, 0.5, and 0.8. Both archives selected 0.8, with tuning-window log loss improvements over RaceRank's default of 0.5 of 0.000006 on historical results and 0.000012 on synthetic results. Those differences provide little reason to change RaceRank's default. [RaceRank defaults](https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/rulesets/default.json)
 
+## What the benchmark can tell us
+
+Each archive contributes one chronological holdout. Pairings share racers and race days, so the pair counts measure how much the benchmark scored and cannot be treated as independent evidence. The whole-archive averages measure race-day forecasting. They can hide differences in how quickly ratings respond when a racer returns after a long break or their pace changes.
+
+A follow-up should repeat the comparison across several chronological holdouts, estimate the uncertainty of the score differences using blocks of race days, and score returning racers separately. Simulated seasons with known changes in skill can also test how quickly the ratings catch up. The current synthetic result reflects the races produced by this generator.
+
 ## Reproduce the synthetic comparison
 
 ```sh
