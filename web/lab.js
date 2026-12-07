@@ -154,7 +154,8 @@ function render(source, selected) {
     div.style.setProperty("--model", colorFor(model.id, i));
     const metrics = node("dl");
     metrics.append(definition("Log loss", decimal(model.evaluation.logLoss, 4)), definition("Brier score", decimal(model.evaluation.brier, 4)));
-    div.append(node("h3", model.label), node("strong", pct(model.evaluation.accuracy, 2)),
+    const label = model.id === "openskill" ? shortModel(model.id) : model.label;
+    div.append(node("h3", label), node("strong", pct(model.evaluation.accuracy, 2)),
       node("small", "Accuracy · higher is better"), metrics);
     return div;
   }));
