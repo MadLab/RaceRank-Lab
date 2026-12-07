@@ -70,12 +70,33 @@
           <h2 id="protocol-title">How it was tested</h2>
           <dl id="protocol"></dl>
           <details>
-            <summary>How the rating models differ</summary>
+            <summary>Model explanations and source code</summary>
+            <p>These code versions power the Lab’s built-in comparisons.</p>
             <dl class="model-explanations">
-              <div><dt>Field-weighted Elo</dt><dd>Gains or loses rating points based on who you beat and how surprising that was. Each opponent counts for less in a bigger field.</dd></div>
-              <div><dt>RaceRank Glicko-2</dt><dd>Tracks your rating, how uncertain it is, and how much your performance tends to vary.</dd></div>
-              <div><dt>TrueSkill</dt><dd>Estimates each racer’s skill and uncertainty, then updates those estimates together from the finishing order.</dd></div>
-              <div><dt>OpenSkill Plackett–Luce</dt><dd>Models the finishing order one spot at a time, from first place through the remaining racers.</dd></div>
+              <div>
+                <dt>Field-weighted Elo</dt>
+                <dd>Gains or loses rating points based on who you beat and how surprising that was. Each opponent counts for less in a bigger field.
+                  <span class="model-sources"><a href="https://github.com/MadLab/Multiplayer-Elo/blob/6fec2ca4a9e5fb14cd7e32d7e266b60ab2d7f16b/index.js">Multiplayer Elo 0.1.0 source</a></span>
+                </dd>
+              </div>
+              <div>
+                <dt>RaceRank Glicko-2</dt>
+                <dd>Tracks your rating, how uncertain it is, and how much your performance tends to vary.
+                  <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 source</a> · <a href="https://github.com/MadLab/glicko2/blob/8cfffbb2a38367eebcea0836cbe5728604334e31/js/glicko2.js">Glicko-2 0.1.0 source</a></span>
+                </dd>
+              </div>
+              <div>
+                <dt>TrueSkill</dt>
+                <dd>Estimates each racer’s skill and uncertainty, then updates those estimates together from the finishing order.
+                  <span class="model-sources"><a href="https://github.com/scttcper/ts-trueskill/blob/9b0fb0ebf7af4c6c09f373b832ee27c990e2a90e/src/trueskill.ts">ts-trueskill 5.1.0 source</a></span>
+                </dd>
+              </div>
+              <div>
+                <dt>OpenSkill Plackett–Luce</dt>
+                <dd>Models the finishing order one spot at a time, from first place through the remaining racers.
+                  <span class="model-sources"><a href="https://github.com/philihp/openskill.js/blob/17bc0ff1fa54849761dae92240a7fe96caa8d7c0/src/models/plackett-luce.ts">OpenSkill 5.0.1 source</a></span>
+                </dd>
+              </div>
             </dl>
           </details>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/01-model-comparison.md">Read the model comparison study</a></p>
