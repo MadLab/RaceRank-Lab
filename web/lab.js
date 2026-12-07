@@ -16,10 +16,9 @@ const pct = (value, digits = 1) => Number.isFinite(value) ? (value * 100).toFixe
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
-const studies = new Set([...document.querySelectorAll("[data-study]")].map(button => button.dataset.study));
+const choices = [...document.querySelectorAll('input[name="dataset"]')];
 
 let current;
-let study;
 let sequence = 0;
 function node(tag, value) {
   const el = document.createElement(tag);
@@ -146,11 +145,10 @@ function compareAccuracy(a, b) {
 function render(source, selected) {
   const report = {...source, models: [...source.models].sort(compareAccuracy)};
   current = report;
-  study = studies.has(selected) ? selected : undefined;
   $("dashboard").hidden = false;
+  $("dataset-status").textContent = "";
   $("result-title").textContent = report.dataset.label;
-  $("results-status").textContent = "";
-  $("share-study").hidden = !study;
+  $("download-report").hidden = selected !== "local";
   const [first] = report.models;
   const lowestLoss = Math.min(...report.models.map(({evaluation}) => evaluation.logLoss ?? Infinity));
   const bestOdds = report.models.filter(({evaluation}) => evaluation.logLoss === lowestLoss).map(model => model.label);
@@ -227,27 +225,24 @@ async function loadReport(name) {
   const request = ++sequence;
   $("error").hidden = true;
   $("dashboard").hidden = true;
-  $("coverage").textContent = "Loading results…";
+  $("dataset-status").textContent = "Loading results…";
   try {
     const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
-    if (request === sequence) showReport(report, name);
+    if (request === sequence) render(report, name);
   } catch (error) {
     if (request === sequence) {
-      $("coverage").textContent = "";
+      $("dataset-status").textContent = "";
       showError(error);
     }
   }
 }
 
-function showReport(report, selected) {
-  render(report, selected);
+function showLocalReport(report) {
+  for (const choice of choices) choice.checked = false;
+  render(report, "local");
   $("result-title").focus();
-}
-
-for (const button of document.querySelectorAll("[data-study]")) {
-  button.addEventListener("click", () => loadReport(button.dataset.study));
 }
 
 $("open").addEventListener("change", async () => {
@@ -255,11 +250,12 @@ $("open").addEventListener("change", async () => {
   if (!file) return;
   const request = ++sequence;
   $("open").value = "";
+  stopLeague();
   $("error").hidden = true;
   try {
     const report = checkReport(JSON.parse(await file.text()));
     if (request !== sequence) return;
-    showReport(report, "local");
+    showLocalReport(report);
   } catch {
     if (request === sequence) {
       if ($("dashboard").hidden) $("coverage").textContent = "";
@@ -276,25 +272,22 @@ $("download-report").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
-$("share-study").addEventListener("click", async () => {
-  const url = new URL("./", location.href);
-  url.searchParams.set("study", study);
-  url.hash = "results";
-  try {
-    await navigator.clipboard.writeText(url.href);
-    $("results-status").textContent = "Study link copied.";
-  } catch {
-    $("results-status").textContent = url.href;
-  }
-});
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
-initLeague(report => {
+const stopLeague = initLeague(report => {
   ++sequence;
   $("error").hidden = true;
-  showReport(report, "local");
+  showLocalReport(report);
 });
-const chosenStudy = new URLSearchParams(location.search).get("study");
-if (studies.has(chosenStudy)) {
-  $("studies").open = true;
-  loadReport(chosenStudy);
+
+for (const choice of choices) {
+  choice.addEventListener("change", () => {
+    stopLeague();
+    loadReport(choice.value);
+  });
 }
+const params = new URLSearchParams(location.search);
+const oldExamples = {"f1-recent": "f1-recent", "f1-full": "f1", "rowing-worlds": "rowing"};
+const requested = params.get("study") || oldExamples[params.get("example")];
+const initial = choices.find(choice => choice.value === requested) || choices.find(choice => choice.defaultChecked);
+initial.checked = true;
+loadReport(initial.value);

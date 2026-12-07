@@ -1,6 +1,6 @@
 # Data behind the Lab
 
-## Runnable examples
+## Published comparisons
 
 | Example | Source | Preparation |
 | --- | --- | --- |
@@ -20,4 +20,4 @@ node tools/import-public-results.mjs rowing /path/to/rowing-championships --outp
 npm run compare -- /tmp/rowing.json --league --summary --label "World Rowing · men's single sculls"
 ```
 
-The browser versions run the same comparison. The F1 benchmark is about actual finishing order, which reflects the driver and car together. The rowing archive has 151 fields but only six championship editions, so the number of seasons matters when interpreting the scores.
+The Lab displays the results for all three published comparisons. Use your own results on the page to run an experiment with a local file. The F1 benchmark is about actual finishing order, which reflects the driver and car together. The rowing archive has 151 fields but only six championship editions, so the number of seasons matters when interpreting the scores.

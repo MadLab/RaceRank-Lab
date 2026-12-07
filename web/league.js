@@ -3,21 +3,15 @@ import {parseDataset} from "../lib/race-data.js";
 
 const $ = id => document.getElementById(id);
 const revision = new URL(import.meta.url).search;
-const examples = new Map([
-  ["f1-recent", "Formula 1 · 2022–2024"],
-  ["f1-full", "Formula 1 · 2006–2025"],
-  ["rowing-worlds", "World Rowing Championships · men’s single sculls"],
-]);
 const count = new Intl.NumberFormat("en");
 
 export function initLeague(onReport) {
   const form = $("league-form");
-  const run = $("run-league");
   const cancel = $("cancel-league");
   const status = $("league-status");
   const error = $("league-error");
   const mappingFields = $("mapping-fields");
-  let source, label, example, csv, worker, loadId = 0;
+  let source, label, csv, worker, timer, loadId = 0;
 
   function showError(message) {
     error.textContent = message;
@@ -25,9 +19,10 @@ export function initLeague(onReport) {
   }
 
   function stop() {
+    clearTimeout(timer);
+    timer = undefined;
     worker?.terminate();
     worker = undefined;
-    run.disabled = !source;
     cancel.hidden = true;
   }
 
@@ -35,12 +30,11 @@ export function initLeague(onReport) {
     const id = ++loadId;
     source = undefined;
     csv = undefined;
-    example = undefined;
     stop();
     form.hidden = true;
     $("input-preview").textContent = "";
     $("csv-mapping").hidden = true;
-    $("share-league").hidden = true;
+    $("download-report").hidden = true;
     showError("");
     status.textContent = "Reading results…";
     return id;
@@ -64,8 +58,12 @@ export function initLeague(onReport) {
       $("input-preview").textContent = "";
       showError(failure.message);
     }
-    run.disabled = !source;
     status.textContent = "";
+    if (source) {
+      status.textContent = "Preparing the comparison…";
+      cancel.hidden = false;
+      timer = setTimeout(runComparison, 300);
+    }
   }
 
   function showMapping() {
@@ -114,37 +112,14 @@ export function initLeague(onReport) {
     prepare();
   });
 
-  async function loadExample(id) {
-    const attempt = startLoad();
-    try {
-      const response = await fetch(`./examples/${id}.json${revision}`);
-      if (!response.ok) throw new Error("The example could not be loaded. Try again in a moment.");
-      const result = await response.json();
-      if (loadId !== attempt) return;
-      example = id;
-      label = examples.get(id);
-      source = result;
-      form.hidden = false;
-      $("share-league").hidden = false;
-      prepare();
-    } catch (failure) {
-      if (loadId !== attempt) return;
-      status.textContent = "";
-      showError(failure.message);
-    }
-  }
-
-  for (const button of document.querySelectorAll("[data-example]")) {
-    button.addEventListener("click", () => loadExample(button.dataset.example));
-  }
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  form.addEventListener("submit", event => event.preventDefault());
+  function runComparison() {
+    timer = undefined;
     if (!source || worker) return;
     showError("");
     try {
       worker = new Worker(new URL(`./league-worker.js${revision}`, import.meta.url), {type: "module"});
-      run.disabled = true;
+      $("download-report").hidden = true;
       cancel.hidden = false;
       status.textContent = "Running the comparison…";
       worker.addEventListener("message", ({data}) => {
@@ -168,28 +143,17 @@ export function initLeague(onReport) {
       status.textContent = "";
       showError(failure.message);
     }
-  });
+  }
 
   cancel.addEventListener("click", () => {
     stop();
     status.textContent = "Comparison cancelled.";
   });
 
-  $("share-league").addEventListener("click", async () => {
-    const url = new URL("./", location.href);
-    url.searchParams.set("example", example);
-    url.hash = "test";
-    try {
-      await navigator.clipboard.writeText(url.href);
-      status.textContent = "Example link copied.";
-    } catch {
-      status.textContent = url.href;
-    }
-  });
-
-  const chosen = new URLSearchParams(location.search).get("example");
-  if (examples.has(chosen)) {
-    $("examples").open = true;
-    loadExample(chosen);
-  }
+  return () => {
+    loadId++;
+    if (worker || timer) status.textContent = "Comparison cancelled.";
+    else status.textContent = "";
+    stop();
+  };
 }

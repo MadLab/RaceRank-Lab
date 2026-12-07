@@ -2,7 +2,7 @@
 
 Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and runs every model on your device. It compares six models on the same later races, and you can save a report to reopen later. Formula 1 and World Rowing examples are ready to try on the page. [Public data sources](data/README.md)
+Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and runs every model on your device. It compares six models on the same later races, and you can save a report to reopen later. The page opens with three published Formula 1 and World Rowing comparisons. [Public data sources](data/README.md)
 
 The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
 
@@ -15,7 +15,7 @@ npm ci
 npm run compare -- /path/to/results.json --league --output report.json
 ```
 
-Add `--summary` to publish aggregate findings. Open any report using **Published studies and saved reports** on the Lab page.
+Add `--summary` to publish aggregate findings. Open any report using **Use your own results** on the Lab page.
 
 ## Bring your own results
 
