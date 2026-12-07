@@ -1,4 +1,5 @@
 import {initLeague} from "./league.js";
+import {exampleBundlePath, exampleReportFiles} from "../lib/example-reports.js";
 
 const $ = id => document.getElementById(id);
 const raceRankRed = "#b42336";
@@ -411,6 +412,20 @@ function checkReport(report) {
   }
   return report;
 }
+
+async function fetchExampleJson(path) {
+  const response = await fetch(`./${path}${buildRevision}`, {cache: "no-cache"});
+  if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
+  return response.json();
+}
+
+const bundledExamples = fetchExampleJson(exampleBundlePath).then(bundle => {
+  const entries = Object.keys(exampleReportFiles).map(name => [name, checkReport(bundle?.[name])]);
+  for (const [name, report] of entries) exampleReports.set(name, report);
+}).catch(() => {
+  // The selected comparison can still load from its standalone report.
+});
+
 function showError(error) {
   $("error").textContent = error.message;
   $("error").hidden = false;
@@ -426,16 +441,10 @@ function setReportLoading(label = "") {
   $("dataset-status").textContent = label;
 }
 
-function getExampleReport(name) {
+function getStandaloneExample(name) {
   const existing = exampleRequests.get(name);
   if (existing) return existing;
-  const latestReports = {f1: "f1-2026", rc: "rc-tuned"};
-  const reportFile = latestReports[name] ?? name;
-  const request = fetch("./reports/" + reportFile + ".json" + buildRevision, {cache: "no-cache"})
-    .then(response => {
-      if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
-      return response.json();
-    })
+  const request = fetchExampleJson(`reports/${exampleReportFiles[name]}.json`)
     .then(checkReport)
     .then(report => {
       exampleReports.set(name, report);
@@ -450,10 +459,14 @@ async function loadReport(choice, initialAnchor) {
   const request = ++sequence;
   const name = choice.value;
   $("error").hidden = true;
-  const cached = exampleReports.get(name);
-  if (!cached) setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
+  let report = exampleReports.get(name);
+  if (!report) setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
   try {
-    const report = cached ?? await getExampleReport(name);
+    if (!report) {
+      await bundledExamples;
+      if (request !== sequence) return;
+      report = exampleReports.get(name) ?? await getStandaloneExample(name);
+    }
     if (request === sequence) {
       render(report, name);
       renderedStudy = name;
