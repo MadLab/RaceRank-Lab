@@ -13,6 +13,7 @@ const pct = (value, digits = 1) => Number.isFinite(value) ? (value * 100).toFixe
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
+const reportOptions = $("report-options");
 
 let current;
 let localReport;
@@ -134,13 +135,13 @@ function compareAccuracy(a, b) {
     || (a.evaluation.logLoss ?? Infinity) - (b.evaluation.logLoss ?? Infinity);
 }
 
-function render(source) {
+function render(source, selected) {
   const report = {...source, models: [...source.models].sort(compareAccuracy)};
   current = report;
   $("dashboard").hidden = false;
-  const selected = $("report").value;
   const isArchive = selected === "archive-summary";
   const isSample = selected === "sample" || selected === "sample-split";
+  $("archive-finding").hidden = !isArchive;
   const datasetLabel = isSample ? "Simulated season" : report.dataset.label;
   $("coverage").textContent = [
     integer.format(report.dataset.events) + " events",
@@ -152,7 +153,7 @@ function render(source) {
     div.className = "score";
     div.style.setProperty("--model", colorFor(model.id, i));
     const metrics = node("dl");
-    metrics.append(definition("Log loss", decimal(model.evaluation.logLoss)), definition("Brier score", decimal(model.evaluation.brier)));
+    metrics.append(definition("Log loss", decimal(model.evaluation.logLoss, 4)), definition("Brier score", decimal(model.evaluation.brier, 4)));
     div.append(node("h3", model.label), node("strong", pct(model.evaluation.accuracy, 2)),
       node("small", "Accuracy · higher is better"), metrics);
     return div;
@@ -202,21 +203,16 @@ function showError(error) {
   $("error").hidden = false;
 }
 
-function describeSelectedReport() {
-  $("report-description").textContent = $("report").selectedOptions[0].dataset.description;
-}
-
 async function loadReport(name) {
   const request = ++sequence;
   $("error").hidden = true;
   $("dashboard").hidden = true;
-  describeSelectedReport();
   $("coverage").textContent = "Loading results…";
   try {
     const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
-    if (request === sequence) render(report);
+    if (request === sequence) render(report, name);
   } catch (error) {
     if (request === sequence) {
       $("coverage").textContent = "";
@@ -225,13 +221,12 @@ async function loadReport(name) {
   }
 }
 
-$("report").addEventListener("change", () => {
-  const name = $("report").value;
+reportOptions.addEventListener("change", event => {
+  const name = event.target.value;
   if (name === "local") {
     ++sequence;
     $("error").hidden = true;
-    describeSelectedReport();
-    render(localReport);
+    render(localReport, name);
   } else loadReport(name);
 });
 $("open").addEventListener("change", async () => {
@@ -244,14 +239,10 @@ $("open").addEventListener("change", async () => {
     const report = checkReport(JSON.parse(await file.text()));
     if (request !== sequence) return;
     localReport = report;
-    const picker = $("report");
-    picker.querySelector('[value="local"]')?.remove();
-    const local = opt("local", report.dataset.label || "Your report");
-    local.dataset.description = "This report came from your computer. Your file stays in this browser.";
-    picker.append(local);
-    picker.value = "local";
-    describeSelectedReport();
-    render(report);
+    $("local-label").textContent = report.dataset.label || "Your report";
+    $("local-option").hidden = false;
+    $("report-local").checked = true;
+    render(report, "local");
   } catch {
     if (request === sequence) {
       if ($("dashboard").hidden) $("coverage").textContent = "";
@@ -260,7 +251,7 @@ $("open").addEventListener("change", async () => {
   }
 });
 $("sample").addEventListener("click", () => {
-  $("report").value = "sample";
+  $("report-sample").checked = true;
   loadReport("sample");
 });
 $("racer").addEventListener("change", listRaces);
@@ -274,4 +265,6 @@ $("copy").addEventListener("click", async () => {
   }
 });
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
-loadReport($("report").value);
+const initialReport = reportOptions.querySelector("input[checked]");
+initialReport.checked = true;
+loadReport(initialReport.value);

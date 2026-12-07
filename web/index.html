@@ -24,16 +24,40 @@
       <p>Put different rating models through the same races. Each learns from earlier results, then predicts who will finish ahead. See how often it picked the right racer and how reliable its odds were.</p>
     </div>
     <section aria-labelledby="report-label" class="panel report-picker">
-      <div class="report-selection">
-        <label for="report" id="report-label">Choose a comparison</label>
-        <select id="report" aria-describedby="report-description">
-          <option value="archive-summary" selected data-description="See how the models performed on real race results. Only summary scores are public for this archive.">Historical races · Summary</option>
-          <option value="sample" data-description="Explore individual races in a simulated season. Each model learns from the full finishing order for each class.">Simulated season · Whole class</option>
-          <option value="sample-split" data-description="A main is a final, such as an A-main or B-main. Models learn from each main separately and are scored against the same whole-class finishes as in the other simulated report.">Simulated season · Separate mains</option>
-        </select>
-        <p id="report-description" aria-live="polite">See how the models performed on real race results. Only summary scores are public for this archive.</p>
-        <p id="coverage" aria-live="polite"></p>
-      </div>
+      <fieldset id="report-options">
+        <legend id="report-label">Race results to test the models</legend>
+        <div class="report-options">
+          <label class="report-option">
+            <input type="radio" name="report" value="archive-summary" checked aria-labelledby="archive-label" aria-describedby="archive-description">
+            <span>
+              <strong id="archive-label">Real races</strong>
+              <span class="report-description" id="archive-description">See overall prediction scores from the historical archive.</span>
+            </span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="report" value="sample" id="report-sample" aria-labelledby="sample-label" aria-describedby="sample-description">
+            <span>
+              <strong id="sample-label">Simulated season · whole class</strong>
+              <span class="report-description" id="sample-description">Explore individual races. Models learn from one combined finishing order for each class.</span>
+            </span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="report" value="sample-split" aria-labelledby="split-label" aria-describedby="split-description">
+            <span>
+              <strong id="split-label">Simulated season · separate finals</strong>
+              <span class="report-description" id="split-description">Explore the same races. Models learn from each final (A-main, B-main, and so on) separately.</span>
+            </span>
+          </label>
+          <label class="report-option report-option-local" id="local-option" hidden>
+            <input type="radio" name="report" value="local" id="report-local" aria-labelledby="local-label" aria-describedby="local-description">
+            <span>
+              <strong id="local-label">Your report</strong>
+              <span class="report-description" id="local-description">Results from the file you opened. The file stays in your browser.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      <p id="coverage" aria-live="polite"></p>
       <details class="import-report">
         <summary>Use a report from your computer</summary>
         <p id="file-help">Choose the JSON report created by the Lab’s <a href="https://github.com/MadLab/RaceRank-Lab#run-a-comparison">command-line tool</a>. Your file stays in your browser.</p>
@@ -44,6 +68,7 @@
     <div id="dashboard" hidden>
       <section aria-labelledby="scores-title" class="results">
         <h2 id="scores-title">Prediction scores</h2>
+        <p id="archive-finding" hidden><strong>RaceRank uses Glicko-2.</strong> The two Glicko models were effectively tied on these historical races. Their accuracy differed by less than 0.01 percentage points, and Glicko-2 had slightly lower log loss and Brier score.</p>
         <p>Models are ordered by accuracy, how often the predicted favorite finished ahead. Log loss and Brier score measure the quality of the odds. Lower is better for both.</p>
         <div class="scores" id="scores"></div>
         <details>

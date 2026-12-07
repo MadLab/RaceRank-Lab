@@ -30,6 +30,8 @@ Each archive contributes one chronological holdout. Pairings share racers and ra
 
 A follow-up should repeat the comparison across several chronological holdouts, estimate the uncertainty of the score differences using blocks of race days, and score returning racers separately. Simulated seasons with known changes in skill can also test how quickly the ratings catch up. The current synthetic result reflects the races produced by this generator.
 
+The earlier RaceRank rule study gives a starting point. Raising newcomer rating deviation from 200 to 350 improved both accuracy and log loss on both archives. Giving each opponent full weight improved log loss but reduced accuracy, and changing the probability pull improved log loss while leaving the picks unchanged. Those were exploratory tests on these same archives. A direct follow-up should give both Glicko versions the same tuning opportunities and compare them on fresh races. [RaceRank rule sensitivity study](02-rule-sensitivity.md)
+
 ## Reproduce the synthetic comparison
 
 ```sh
