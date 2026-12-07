@@ -13,7 +13,7 @@ npm ci
 npm run compare -- --output sample-report.json
 ```
 
-This replays a made-up season with RaceRank Glicko-2, field-weighted Elo and OpenSkill Plackett–Luce. Open the JSON report in the Lab to browse each held-out race, expected and actual finish positions, and race-day rating changes. The browser reads report files locally.
+This replays a made-up season with RaceRank Glicko-2, field-weighted Elo, OpenSkill Plackett–Luce, and TrueSkill. Open the JSON report in the Lab to browse each held-out race, expected and actual finish positions, and race-day rating changes. The browser reads report files locally.
 
 To compare what the models learn from whole classes versus separate mains, run both commands on the same dataset.
 
@@ -73,6 +73,8 @@ The Lab uses the RaceRank library for its Glicko-2 model, and RaceRank uses MadL
 To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
 
 The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
+
+TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 
 ## Develop
 

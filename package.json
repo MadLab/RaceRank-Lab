@@ -16,7 +16,8 @@
   "dependencies": {
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
-    "openskill": "5.0.1"
+    "openskill": "5.0.1",
+    "ts-trueskill": "5.1.0"
   },
   "license": "Apache-2.0"
 }

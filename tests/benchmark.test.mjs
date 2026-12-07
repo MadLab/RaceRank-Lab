@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { benchmark, replay } from "../lib/benchmark.js";
 import { readDataset, trainingFields } from "../lib/dataset.js";
+import { models } from "../lib/models.js";
 
 const field = [
   {id: "A", place: 1, main: "first"},
@@ -46,11 +47,11 @@ test("split-mains changes updates while both variants score the same comparisons
   assert.deepEqual(a.evaluation, b.evaluation);
 });
 
-test("all three models tune and evaluate the sample on the same races", async () => {
+test("all registered models tune and evaluate the sample on the same races", async () => {
   const path = new URL("../data/sample.json", import.meta.url);
   const dataset = await readDataset(path);
   const report = benchmark(dataset);
-  assert.equal(report.models.length, 3);
+  assert.deepEqual(report.models.map(model => model.id), models.map(model => model.id));
   assert.ok(report.models.every(m => Number.isFinite(m.evaluation.logLoss)));
   assert.equal(new Set(report.models.map(m => m.evaluation.pairs)).size, 1);
   assert.equal(report.races.length, report.protocol.evaluationRaces);
@@ -58,4 +59,17 @@ test("all three models tune and evaluate the sample on the same races", async ()
   assert.equal(summary.races, undefined);
   assert.equal(summary.dataset.sha256, undefined);
   assert.deepEqual(summary.models, report.models);
+});
+
+test("TrueSkill starts at even odds and learns a field with tied finishers", () => {
+  const model = models.find(({id}) => id === "trueskill");
+  const state = model.create(model.candidates[0]);
+  const lineup = field.slice(0, 3).map(({id}) => ({id}));
+  assert.equal(state.snapshot(lineup).predicts("A", "B"), 0.5);
+  state.observe([{id: "A", place: 1}, {id: "B", place: 2}, {id: "C", place: 2}]);
+  const snapshot = state.snapshot(lineup);
+  assert.ok(snapshot.predicts("A", "B") > 0.5);
+  assert.ok(snapshot.predicts("A", "C") > 0.5);
+  // The upstream message-passing approximation can differ slightly across tied positions.
+  assert.ok(Math.abs(snapshot.predicts("B", "C") - 0.5) < 0.001);
 });

@@ -3,7 +3,7 @@ const colors = ["#2453af", "#087b66", "#9d4b11", "#794ab0"];
 const integer = new Intl.NumberFormat("en");
 const pct = value => Number.isFinite(value) ? (value * 100).toFixed(1) + "%" : "—";
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
-const shortModel = id => ({glicko2: "Glicko-2", elo: "Elo", openskill: "OpenSkill"}[id] ?? id);
+const shortModel = id => ({glicko2: "Glicko-2", elo: "Elo", openskill: "OpenSkill", trueskill: "TrueSkill"}[id] ?? id);
 
 let current;
 let sequence = 0;
