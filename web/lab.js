@@ -2,12 +2,12 @@ import {initLeague} from "./league.js";
 
 const $ = id => document.getElementById(id);
 const modelStyles = new Map([
-  ["glicko2", {label: "RaceRank", color: "#2453af"}],
-  ["standard-glicko2", {label: "Glicko-2", color: "#13748c"}],
-  ["elo", {label: "Elo", color: "#087b66"}],
-  ["openskill", {label: "OpenSkill", color: "#9d4b11"}],
-  ["trueskill", {label: "TrueSkill", color: "#794ab0"}],
-  ["glicko1", {label: "Glicko-1", color: "#ac3452"}],
+  ["glicko2", {label: "RaceRank", color: "#2453af", source: "https://github.com/MadLab/RaceRank"}],
+  ["standard-glicko2", {label: "Glicko-2", color: "#13748c", source: "https://github.com/MadLab/glicko2"}],
+  ["elo", {label: "Elo", color: "#087b66", source: "https://github.com/MadLab/Multiplayer-Elo"}],
+  ["openskill", {label: "OpenSkill", color: "#9d4b11", source: "https://github.com/philihp/openskill.js"}],
+  ["trueskill", {label: "TrueSkill", color: "#794ab0", source: "https://github.com/scttcper/ts-trueskill"}],
+  ["glicko1", {label: "Glicko-1", color: "#ac3452", source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
 ]);
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
@@ -24,6 +24,13 @@ function node(tag, value) {
   const el = document.createElement(tag);
   if (value != null) el.textContent = value;
   return el;
+}
+function modelName(id, label) {
+  const source = modelStyles.get(id)?.source;
+  if (!source) return node("span", label);
+  const link = node("a", label);
+  link.href = source;
+  return link;
 }
 function definition(term, value) {
   const div = node("div");
@@ -166,8 +173,9 @@ function render(source, selected) {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
     const row = node("tr");
-    const name = node("th", label);
+    const name = node("th");
     name.scope = "row";
+    name.append(modelName(model.id, label));
     const reading = node("div");
     reading.className = "accuracy-reading";
     const track = node("span");
@@ -186,7 +194,7 @@ function render(source, selected) {
   $("calibration-legend").replaceChildren(...report.models.map((model, i) => {
     const item = node("span"), dot = node("i");
     dot.style.setProperty("--model", colorFor(model.id, i));
-    item.append(dot, node("span", shortModel(model.id)));
+    item.append(dot, modelName(model.id, shortModel(model.id)));
     return item;
   }));
   drawCalibration(report);
