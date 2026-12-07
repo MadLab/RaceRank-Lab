@@ -300,7 +300,9 @@ function accuracyBarRange(models) {
   const max = Math.max(...values);
   const pad = max - min < 0.05 ? 0.025 : 0.01;
   const tick = 0.05;
-  return [Math.max(0, Math.floor((min - pad) / tick) * tick), Math.min(1, Math.ceil((max + pad) / tick) * tick)];
+  const lower = Math.max(0, Math.floor((min - pad) / tick) * tick);
+  const upper = Math.min(1, (Math.floor((max + Number.EPSILON) * 100) + 1) / 100);
+  return [lower, upper];
 }
 
 function renderScores(models, reorder = false) {
