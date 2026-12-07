@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Player as GlickoPlayer, idle as idleGlicko, rate as rateGlicko } from "@madlab/glicko2/glicko1";
 import { benchmark, replay } from "../lib/benchmark.js";
 import { readDataset, trainingFields } from "../lib/dataset.js";
 import { models } from "../lib/models.js";
@@ -72,4 +73,20 @@ test("TrueSkill starts at even odds and learns a field with tied finishers", () 
   assert.ok(snapshot.predicts("A", "C") > 0.5);
   // The upstream message-passing approximation can differ slightly across tied positions.
   assert.ok(Math.abs(snapshot.predicts("B", "C") - 0.5) < 0.001);
+});
+
+test("Glicko-1 learns from one batch of field-weighted opponents", () => {
+  const model = models.find(({id}) => id === "glicko1");
+  const c = 10;
+  const state = model.create({c});
+  const date = "2024-01-01";
+  const lineup = field.map(({id}) => ({id}));
+  const snapshot = state.snapshot(lineup, date);
+  state.observe(field, date);
+  const initial = new GlickoPlayer(1500, 200);
+  const games = Array.from({length: 3}, () => ({opponent: initial, score: 1, weight: 1 / Math.sqrt(3)}));
+  const expected = rateGlicko(idleGlicko(initial, {c}), games);
+  assert.equal(state.rating("A"), expected.rating);
+  assert.equal(snapshot.predicts("A", "D"), 0.5);
+  assert.ok(state.snapshot(lineup, date).predicts("A", "D") > 0.5);
 });

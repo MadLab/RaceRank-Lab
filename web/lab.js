@@ -4,11 +4,12 @@ const modelStyles = new Map([
   ["elo", {label: "Elo", color: "#087b66"}],
   ["openskill", {label: "OpenSkill", color: "#9d4b11"}],
   ["trueskill", {label: "TrueSkill", color: "#794ab0"}],
+  ["glicko1", {label: "Glicko-1", color: "#ac3452"}],
 ]);
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
 const integer = new Intl.NumberFormat("en");
-const pct = value => Number.isFinite(value) ? (value * 100).toFixed(1) + "%" : "—";
+const pct = (value, digits = 1) => Number.isFinite(value) ? (value * 100).toFixed(digits) + "%" : "—";
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
@@ -152,7 +153,7 @@ function render(source) {
     div.style.setProperty("--model", colorFor(model.id, i));
     const metrics = node("dl");
     metrics.append(definition("Log loss", decimal(model.evaluation.logLoss)), definition("Brier score", decimal(model.evaluation.brier)));
-    div.append(node("h3", model.label), node("strong", pct(model.evaluation.accuracy)),
+    div.append(node("h3", model.label), node("strong", pct(model.evaluation.accuracy, 2)),
       node("small", "Accuracy · higher is better"), metrics);
     return div;
   }));

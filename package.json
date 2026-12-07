@@ -14,6 +14,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@madlab/glicko2": "git+https://github.com/MadLab/glicko2.git#v0.2.0",
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
     "openskill": "5.0.1",
