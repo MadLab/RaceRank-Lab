@@ -271,6 +271,28 @@ function moveScoreRows(body, rows) {
   });
 }
 
+function scorePositions(models, metric) {
+  const positions = new Map();
+  const ranked = [...models].sort((a, b) => compareScores(a, b, metric, scoreMetrics[metric].direction));
+  let previous, position;
+  for (const [index, model] of ranked.entries()) {
+    const value = model.evaluation[metric];
+    if (!Number.isFinite(value)) break;
+    if (value !== previous) position = index + 1;
+    positions.set(model.id, position);
+    previous = value;
+  }
+  return positions;
+}
+
+function showScorePosition(row, position) {
+  const cell = row.cells[0];
+  cell.textContent = position ?? "—";
+  if (position === undefined) cell.setAttribute("aria-label", "Unranked");
+  else cell.removeAttribute("aria-label");
+  row.toggleAttribute("data-leader", position === 1);
+}
+
 function renderScores(models, animate = false) {
   const {metric, direction} = scoreSort;
   for (const button of scoreButtons) {
@@ -279,10 +301,13 @@ function renderScores(models, animate = false) {
   }
   const ordered = models.map((model, index) => ({model, index}))
     .sort((a, b) => compareScores(a.model, b.model, metric, direction));
+  const positions = scorePositions(models, metric);
   const body = $("scores");
   if (animate) {
     const byModel = new Map([...body.rows].map(row => [row.dataset.model, row]));
-    moveScoreRows(body, ordered.map(({model}) => byModel.get(model.id)));
+    const rows = ordered.map(({model}) => byModel.get(model.id));
+    for (const row of rows) showScorePosition(row, positions.get(row.dataset.model));
+    moveScoreRows(body, rows);
     return;
   }
   body.replaceChildren(...ordered.map(({model, index}) => {
@@ -292,6 +317,7 @@ function renderScores(models, animate = false) {
     row.dataset.model = model.id;
     const name = node("th");
     name.scope = "row";
+    name.id = `score-model-${model.id}`;
     name.append(modelName(model.id, label));
     const accessType = modelStyles.get(model.id)?.access;
     if (accessType) {
@@ -311,13 +337,18 @@ function renderScores(models, animate = false) {
     reading.append(track, node("strong", pct(accuracy, 2)));
     const plotted = node("td");
     plotted.append(reading);
-    row.append(name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
+    const position = node("td");
+    position.className = "score-position";
+    position.setAttribute("headers", `position-heading ${name.id}`);
+    row.append(position, name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
+    showScorePosition(row, positions.get(model.id));
     return row;
   }));
 }
 
 function render(source) {
   const replacing = Boolean(current);
+  const fromPlaceholder = $("dashboard").getAttribute("aria-busy") === "true";
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
   current = report;
@@ -353,9 +384,17 @@ function render(source) {
     $("racer").replaceChildren(opt("", "All racers"), ...[...names].sort((a, b) => a.localeCompare(b)).map(name => opt(name, name)));
     listRaces();
   }
-  if (replacing && !reducedMotion.matches) {
-    for (const id of ["results", "scores", "calibration"]) {
-      $(id).animate([{opacity: 0.9}, {opacity: 1}], {duration: 190, easing: "ease-out"});
+  if (!reducedMotion.matches) {
+    if (replacing) {
+      for (const id of ["results", "calibration"]) {
+        $(id).animate([{opacity: 0.9}, {opacity: 1}], {duration: 190, easing: "ease-out"});
+      }
+    }
+    if (fromPlaceholder) {
+      for (const [index, row] of [...$("scores").rows].entries()) {
+        row.animate([{transform: "translateY(24px)", opacity: 0}, {transform: "translateY(0)", opacity: 1}],
+          {duration: 275, delay: Math.min(index, 8) * 22, easing: "ease-out", fill: "backwards"});
+      }
     }
   }
 }

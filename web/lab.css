@@ -97,9 +97,12 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .results > p { margin-block: 6px 14px; }
 .results p { max-width: 76ch; }
 .results details p, .explorer details p { margin-block: 8px; }
-.score-chart th:first-child { width: 24%; white-space: normal; overflow-wrap: anywhere; }
+.score-chart .score-position { width: 2.8em; padding-inline: 4px; text-align: center; font-weight: 650; }
+.score-chart thead th:nth-child(2), .score-chart th[scope="row"] { width: 24%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .score-chart th[scope="row"] { color: var(--ink); }
-.score-chart th:nth-child(2) { width: 52%; text-align: left; }
+.score-chart th:nth-child(3) { width: 48%; text-align: left; }
+.score-chart tr[data-leader] .score-position { color: var(--accent); background: #edf3ff; }
+.score-chart tr[data-leader] th[scope="row"] { background: #f6f9ff; }
 .score-chart thead button {
   display: inline-flex;
   align-items: center;
@@ -165,8 +168,8 @@ details .scroll { margin-top: 8px; }
 @media (max-width: 550px) {
   .score-chart th, .score-chart td { padding-inline: 5px; }
   .score-chart th { white-space: normal; }
-  .score-chart th:first-child { width: 33%; }
-  .score-chart th:nth-child(2) { width: 29%; }
+  .score-chart thead th:nth-child(2), .score-chart th[scope="row"] { width: 29%; }
+  .score-chart th:nth-child(3) { width: 26%; }
   .accuracy-reading { grid-template-columns: minmax(0, 1fr); gap: 3px; text-align: left; }
   .accuracy-track { grid-row: 2; height: 6px; }
   .bar nav { gap: 4px 12px; }
