@@ -11,18 +11,19 @@
 <body>
   <header class="masthead">
     <div class="wrap bar">
-      <a class="brand" href="./">RaceRank <span>Lab</span></a>
+      <h1 class="site-title">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>RaceRank <span class="brand-lab">Lab</span></span>
+        </a>
+      </h1>
       <nav aria-label="Project">
-        <a href="https://github.com/MadLab/RaceRank">RaceRank library</a>
-        <a href="https://madlab.github.io/RaceRank/">RaceRank Playground</a>
+        <a href="https://github.com/MadLab/RaceRank" aria-label="RaceRank Library">Library</a>
+        <a href="https://madlab.github.io/RaceRank/" aria-label="RaceRank Playground">Playground</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <div class="intro">
-      <h1>Compare your rating models</h1>
-      <p>See which algorithm works best for your league or sport.</p>
-    </div>
     <fieldset id="report-options" class="sport-picker">
       <legend>Explore sports</legend>
       <div class="report-options">
@@ -43,9 +44,12 @@
           <h2 id="league-title">Compare your own league</h2>
           <label class="file-picker">Open file <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
           <a href="./results-template.csv?v=__BUILD_REVISION__" download>Download a sample CSV</a>
+          <details class="league-help">
+            <summary>File help</summary>
+            <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device. Replace the sample rows with your results and keep the header.</p>
+            <p>The fictional sample favors RaceRank’s race-day updates to illustrate how they differ from weekly Glicko-2.</p>
+          </details>
         </div>
-        <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device. Replace the sample rows with your results and keep the header.</p>
-        <p>The fictional sample favors RaceRank’s race-day updates to illustrate how they differ from weekly Glicko-2.</p>
         <form id="league-form" hidden>
           <fieldset id="csv-mapping" hidden>
             <legend>Match your columns</legend>
