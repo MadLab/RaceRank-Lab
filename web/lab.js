@@ -293,6 +293,16 @@ function showScorePosition(row, position) {
   row.toggleAttribute("data-leader", position === 1);
 }
 
+function accuracyBarRange(models) {
+  const values = models.map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite);
+  if (!values.length) return [0, 1];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pad = max - min < 0.05 ? 0.025 : 0.01;
+  const tick = 0.05;
+  return [Math.max(0, Math.floor((min - pad) / tick) * tick), Math.min(1, Math.ceil((max + pad) / tick) * tick)];
+}
+
 function renderScores(models, reorder = false) {
   const {metric, direction} = scoreSort;
   for (const button of scoreButtons) {
@@ -310,6 +320,8 @@ function renderScores(models, reorder = false) {
     body.append(...rows);
     return;
   }
+  const [min, max] = accuracyBarRange(models);
+  $("accuracy-bar-scale").textContent = `Bars ${pct(min, 0)}–${pct(max, 0)}`;
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -332,7 +344,7 @@ function renderScores(models, reorder = false) {
     track.setAttribute("aria-hidden", "true");
     const bar = node("span");
     bar.style.backgroundColor = colorFor(model.id, index);
-    bar.style.width = Number.isFinite(accuracy) ? pct(accuracy, 4) : "0%";
+    bar.style.width = Number.isFinite(accuracy) ? pct((accuracy - min) / (max - min), 4) : "0%";
     track.append(bar);
     reading.append(track, node("strong", pct(accuracy, 2)));
     const plotted = node("td");
