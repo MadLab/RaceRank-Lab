@@ -357,7 +357,6 @@ function renderScores(models, reorder = false) {
   const zoomed = accuracies.length ? zoomedRange(accuracies) : {bottom: 0, top: 1};
   const barWidth = (value, bottom, top) => Number.isFinite(value)
     ? pct(Math.min(1, Math.max(0, (value - bottom) / (top - bottom))), 4) : "0%";
-  $("accuracy-scale-note").textContent = accuracies.length ? `Bars span ${pct(zoomed.bottom)} to ${pct(zoomed.top)}.` : "";
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -551,7 +550,6 @@ for (const button of scaleButtons) {
     accuracyScale = scale;
     button.closest("table").dataset.scale = scale;
     for (const other of scaleButtons) other.setAttribute("aria-pressed", String(other === button));
-    $("accuracy-scale-note").hidden = scale !== "zoomed";
     if (current) renderScores(current.scores, true);
   });
 }

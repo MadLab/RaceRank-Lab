@@ -178,8 +178,6 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .accuracy-scale button { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; white-space: nowrap; }
 .accuracy-scale button:hover { text-decoration-thickness: 2px; }
 .accuracy-scale button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
-#accuracy-scale-note { display: block; color: var(--muted); }
-#accuracy-scale-note[hidden] { display: none; }
 .accuracy-reading { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; gap: 9px; align-items: center; }
 .accuracy-track { display: block; height: 9px; border-radius: 3px; overflow: hidden; }
 .score-chart:is([data-scale="half"], [data-scale="full"]) .accuracy-track { background: #e9eef4; }
