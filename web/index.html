@@ -55,20 +55,20 @@
             <span><strong id="dataset-rc">RC Racing</strong><span class="report-description" id="dataset-rc-info">1,332 rated class results, including RaceRank RC in the comparison.</span></span>
           </label>
           <label class="report-option">
-            <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
-            <span><strong id="dataset-rowing">World Rowing</strong><span class="report-description" id="dataset-rowing-info">151 men’s single sculls races from six World Championships.</span></span>
-          </label>
-          <label class="report-option">
-            <input type="radio" name="dataset" value="cubing" aria-labelledby="dataset-cubing" aria-describedby="dataset-cubing-info">
-            <span><strong id="dataset-cubing">3×3 Speedcubing</strong><span class="report-description" id="dataset-cubing-info">24 world and continental finals. Six held out for testing.</span></span>
+            <input type="radio" name="dataset" value="climbing" aria-labelledby="dataset-climbing" aria-describedby="dataset-climbing-info">
+            <span><strong id="dataset-climbing">Speed Climbing</strong><span class="report-description" id="dataset-climbing-info">32 qualification fields from 16 World Cups.</span></span>
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="skating" aria-labelledby="dataset-skating" aria-describedby="dataset-skating-info">
             <span><strong id="dataset-skating">1,500 m Speed Skating</strong><span class="report-description" id="dataset-skating-info">55 World Cup races from five seasons.</span></span>
           </label>
           <label class="report-option">
-            <input type="radio" name="dataset" value="climbing" aria-labelledby="dataset-climbing" aria-describedby="dataset-climbing-info">
-            <span><strong id="dataset-climbing">Speed Climbing</strong><span class="report-description" id="dataset-climbing-info">32 qualification fields from 16 World Cups.</span></span>
+            <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
+            <span><strong id="dataset-rowing">World Rowing</strong><span class="report-description" id="dataset-rowing-info">151 men’s single sculls races from six World Championships.</span></span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="dataset" value="cubing" aria-labelledby="dataset-cubing" aria-describedby="dataset-cubing-info">
+            <span><strong id="dataset-cubing">3×3 Speedcubing</strong><span class="report-description" id="dataset-cubing-info">24 world and continental finals. Six held out for testing.</span></span>
           </label>
         </div>
       </fieldset>
@@ -86,7 +86,12 @@
         <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
         <table class="score-chart" aria-labelledby="scores-title">
           <thead>
-            <tr><th scope="col">Model</th><th scope="col" aria-sort="descending">Accuracy</th><th scope="col">Log loss</th><th scope="col">Brier score</th></tr>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" aria-sort="descending"><button type="button" data-score="accuracy">Accuracy <span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" data-score="logLoss">Log loss <span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" data-score="brier">Brier score <span class="sort-indicator" aria-hidden="true"></span></button></th>
+            </tr>
           </thead>
           <tbody id="scores"></tbody>
         </table>

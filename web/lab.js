@@ -22,11 +22,19 @@ const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(di
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
 const choices = [...document.querySelectorAll('input[name="dataset"]')];
+const scoreButtons = [...document.querySelectorAll(".score-chart button[data-score]")];
+const scoreMetrics = {
+  accuracy: {label: "Highest accuracy", direction: "descending", format: value => pct(value, 2)},
+  logLoss: {label: "Lowest log loss", direction: "ascending", format: value => decimal(value, 4)},
+  brier: {label: "Lowest Brier score", direction: "ascending", format: value => decimal(value, 4)},
+};
+const winnerList = new Intl.ListFormat("en");
 
 let current;
 let sequence = 0;
 let chartLines = [];
 let hoveredModel, focusedModel, pinnedModel, highlightedModel;
+let scoreSort = {metric: "accuracy", direction: "descending"};
 function node(tag, value) {
   const el = document.createElement(tag);
   if (value != null) el.textContent = value;
@@ -224,35 +232,34 @@ function listRaces() {
   renderRace();
 }
 
-function compareAccuracy(a, b) {
-  return (b.evaluation.accuracy ?? -1) - (a.evaluation.accuracy ?? -1)
-    || (a.evaluation.logLoss ?? Infinity) - (b.evaluation.logLoss ?? Infinity);
+function compareScores(a, b, metric, direction) {
+  const left = a.evaluation[metric], right = b.evaluation[metric];
+  const leftMissing = !Number.isFinite(left), rightMissing = !Number.isFinite(right);
+  if (leftMissing || rightMissing) return Number(leftMissing) - Number(rightMissing);
+  return direction === "ascending" ? left - right : right - left;
 }
 
-function render(source) {
-  const report = {...source, models: [...source.models].sort(compareAccuracy)};
-  current = report;
-  $("dashboard").hidden = false;
-  $("dataset-status").textContent = "";
-  $("result-title").textContent = report.dataset.label;
-  const hasF1 = report.models.some(model => model.id === "racerank-f1");
-  const hasRC = report.models.some(model => model.id === "racerank-rc");
-  $("racerank-f1").hidden = !hasF1;
-  $("racerank-rc").hidden = !hasRC;
-  const [first] = report.models;
-  const lowestLoss = Math.min(...report.models.map(({evaluation}) => evaluation.logLoss ?? Infinity));
-  const bestOdds = report.models.filter(({evaluation}) => evaluation.logLoss === lowestLoss).map(model => model.label);
-  const mostAccurate = report.models.filter(({evaluation}) => evaluation.accuracy === first.evaluation.accuracy).map(model => model.label);
-  const list = new Intl.ListFormat("en");
-  $("result-finding").textContent = Number.isFinite(lowestLoss)
-    ? `Highest accuracy · ${list.format(mostAccurate)} (${pct(first.evaluation.accuracy, 2)}). Lowest log loss · ${list.format(bestOdds)} (${decimal(lowestLoss, 4)}).`
-    : "These results contained no decisive comparisons in the test period.";
-  const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
-  const scored = integer.format(first.evaluation.races);
-  $("coverage").textContent = hasF1
-    ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
-    : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
-  $("scores").replaceChildren(...report.models.map((model, i) => {
+function scoreWinners(models) {
+  const winners = [];
+  for (const [metric, {label, direction, format}] of Object.entries(scoreMetrics)) {
+    const values = models.map(({evaluation}) => evaluation[metric]).filter(Number.isFinite);
+    if (!values.length) continue;
+    const best = direction === "ascending" ? Math.min(...values) : Math.max(...values);
+    const names = models.filter(({evaluation}) => evaluation[metric] === best).map(({label}) => label);
+    winners.push(`${label} · ${winnerList.format(names)} (${format(best)}).`);
+  }
+  return winners.join(" ") || "These results contained no decisive comparisons in the test period.";
+}
+
+function renderScores(models) {
+  const {metric, direction} = scoreSort;
+  for (const button of scoreButtons) {
+    if (button.dataset.score === metric) button.parentElement.setAttribute("aria-sort", direction);
+    else button.parentElement.removeAttribute("aria-sort");
+  }
+  const ordered = models.map((model, index) => ({model, index}))
+    .sort((a, b) => compareScores(a.model, b.model, metric, direction));
+  $("scores").replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
     const row = node("tr");
@@ -271,7 +278,7 @@ function render(source) {
     track.className = "accuracy-track";
     track.setAttribute("aria-hidden", "true");
     const bar = node("span");
-    bar.style.backgroundColor = colorFor(model.id, i);
+    bar.style.backgroundColor = colorFor(model.id, index);
     bar.style.width = Number.isFinite(accuracy) ? pct(accuracy, 4) : "0%";
     track.append(bar);
     reading.append(track, node("strong", pct(accuracy, 2)));
@@ -280,6 +287,26 @@ function render(source) {
     row.append(name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
     return row;
   }));
+}
+
+function render(source) {
+  const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
+    || compareScores(a, b, "logLoss", "ascending"))};
+  current = report;
+  $("dashboard").hidden = false;
+  $("dataset-status").textContent = "";
+  $("result-title").textContent = report.dataset.label;
+  const hasF1 = report.models.some(model => model.id === "racerank-f1");
+  const hasRC = report.models.some(model => model.id === "racerank-rc");
+  $("racerank-f1").hidden = !hasF1;
+  $("racerank-rc").hidden = !hasRC;
+  $("result-finding").textContent = scoreWinners(report.models);
+  const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
+  const scored = integer.format(report.models[0].evaluation.races);
+  $("coverage").textContent = hasF1
+    ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
+    : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
+  renderScores(report.models);
   renderCalibrationLegend(report.models);
   drawCalibration(report);
   table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
@@ -336,6 +363,17 @@ async function loadReport(name) {
 
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
+for (const button of scoreButtons) {
+  button.addEventListener("click", () => {
+    if (!current) return;
+    const metric = button.dataset.score;
+    const direction = metric === scoreSort.metric
+      ? (scoreSort.direction === "ascending" ? "descending" : "ascending")
+      : scoreMetrics[metric].direction;
+    scoreSort = {metric, direction};
+    renderScores(current.models);
+  });
+}
 $("calibration").addEventListener("pointermove", event => {
   if (event.pointerType === "touch") return;
   const bounds = event.currentTarget.getBoundingClientRect();
