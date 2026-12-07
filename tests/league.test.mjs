@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {Player, rate} from "@madlab/glicko2";
-import {benchmark} from "../lib/benchmark.js";
+import {benchmark, replay} from "../lib/benchmark.js";
+import {bradleyTerry} from "../lib/bradley-terry.js";
 import {convertCsv, parseCsv} from "../lib/csv-results.js";
 import {readDataset} from "../lib/dataset.js";
 import {standardGlicko2} from "../lib/standard-glicko2.js";
@@ -33,10 +34,26 @@ test("standard Glicko-2 batches a week without RaceRank weighting or priors", ()
 test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
   const dataset = await readDataset(new URL("../data/examples/f1-recent.json", import.meta.url));
   const report = benchmark(dataset, {league: true, details: false});
-  assert.equal(report.models.length, 7);
+  assert.equal(report.models.length, 8);
   assert.equal(report.models.find(model => model.id === "standard-glicko2").label, "Glicko-2");
   assert.equal(report.models.find(model => model.id === "glicko2").label, "RaceRank");
   assert.equal(report.models.find(model => model.id === "elo-mmr").label, "Elo-MMR");
+  assert.equal(report.models.find(model => model.id === "bradley-terry").label, "Bradley–Terry");
   assert.equal(new Set(report.models.map(model => model.evaluation.pairs)).size, 1);
   assert.ok(report.models.every(model => Number.isFinite(model.evaluation.logLoss)));
+});
+
+test("Bradley–Terry fits earlier days and treats tied results symmetrically", () => {
+  const finish = [{id: "A", place: 1}, {id: "B", place: 2}];
+  const tied = bradleyTerry();
+  tied.observe(finish.map(row => ({...row, place: 1})));
+  assert.equal(tied.snapshot().predicts("A", "B"), 0.5);
+
+  const races = [0, 0, 1].map((day, i) => ({
+    id: `race-${i}`, pool: "open", day, date: `2026-01-0${day + 1}`, field: finish,
+  }));
+  const {reports} = replay(races, {create: bradleyTerry}, {}, {tuneFrom: 0, evaluateFrom: 0, details: true});
+  assert.equal(reports.get("race-0").pairs[0].probability, 0.5);
+  assert.equal(reports.get("race-1").pairs[0].probability, 0.5);
+  assert.ok(reports.get("race-2").pairs[0].probability > 0.5);
 });

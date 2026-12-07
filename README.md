@@ -2,7 +2,7 @@
 
 Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares seven open models on the same later races on your device. The published examples cover Formula 1, RC racing, rowing, speedcubing, speed skating, and speed climbing. [Data sources](data/README.md)
+Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares eight open models on the same later races on your device. The published examples cover Formula 1, RC racing, rowing, speedcubing, speed skating, and speed climbing. [Data sources](data/README.md)
 
 The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
 
@@ -59,6 +59,8 @@ To run RaceRank on a spreadsheet and see rankings and championships, open the [R
 The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
 
 Elo-MMR uses the JavaScript port at version 1.3.1. The Lab derives head-to-head probabilities from the player and performance uncertainty using a logistic approximation. [JavaScript implementation](https://github.com/chad3814/elo-mmr) · [Original Elo-MMR project](https://github.com/EbTech/Elo-MMR)
+
+Bradley–Terry fits racer strengths from past head-to-head comparisons. Ties contribute half a win to each racer. On installation, the Lab compiles the pinned TypeScript source for Node and the browser. If you disabled install scripts, run `node tools/prepare-bradley-terry.mjs` after installing dependencies. [Pinned Bradley–Terry implementation](https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f)
 
 TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 

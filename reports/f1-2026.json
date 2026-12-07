@@ -381,6 +381,51 @@
           }
         ]
       }
+    },
+    {
+      "id": "bradley-terry",
+      "label": "Bradley–Terry",
+      "version": "willcoffey/bradley-terry 5d48a47",
+      "settings": {},
+      "evaluation": {
+        "races": 23,
+        "pairs": 3580,
+        "accuracy": 0.6713,
+        "logLoss": 0.577559,
+        "brier": 0.198853,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 895,
+            "confidence": 0.546702,
+            "accuracy": 0.529609
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 993,
+            "confidence": 0.651482,
+            "accuracy": 0.532729
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 737,
+            "confidence": 0.748359,
+            "accuracy": 0.735414
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 776,
+            "confidence": 0.844988,
+            "accuracy": 0.904639
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 179,
+            "confidence": 0.927595,
+            "accuracy": 0.910615
+          }
+        ]
+      }
     }
   ]
 }

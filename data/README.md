@@ -33,4 +33,4 @@ node tools/import-public-results.mjs rowing /path/to/rowing-championships --outp
 npm run compare -- /tmp/rowing.json --league --summary --label "World Rowing · men's single sculls"
 ```
 
-Use your own results on the Lab page to run a local experiment with the seven open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)
+Use your own results on the Lab page to run a local experiment with the eight open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)

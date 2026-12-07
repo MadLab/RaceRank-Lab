@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "postinstall": "node tools/prepare-bradley-terry.mjs",
     "compare": "node tools/compare.mjs",
     "sample": "node tools/sample.mjs",
     "synthetic": "node tools/synthetic-archive.mjs",
@@ -20,13 +21,12 @@
     "@madlab/glicko2": "git+https://github.com/MadLab/glicko2.git#v0.2.0",
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
+    "bradley-terry": "git+https://github.com/willcoffey/bradley-terry.git#5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f",
     "elo-mmr": "1.3.1",
+    "esbuild": "0.25.12",
     "openskill": "5.0.1",
     "papaparse": "5.5.3",
     "ts-trueskill": "5.1.0"
   },
-  "license": "Apache-2.0",
-  "devDependencies": {
-    "esbuild": "0.25.12"
-  }
+  "license": "Apache-2.0"
 }

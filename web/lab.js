@@ -6,6 +6,8 @@ const modelStyles = new Map([
   ["standard-glicko2", {label: "Glicko-2", color: "#007c83", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
   ["elo", {label: "Elo", color: "#2a6c31", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
   ["elo-mmr", {label: "Elo-MMR", color: "#866029", pattern: "dotted", access: "Open source", source: "https://github.com/chad3814/elo-mmr"}],
+  ["bradley-terry", {label: "Bradley–Terry", color: "#75428a", pattern: "dashed", access: "Open source",
+    source: "https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f"}],
   ["openskill", {label: "OpenSkill", color: "#ad5100", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
   ["trueskill", {label: "TrueSkill", color: "#6545a1", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#ad303e", pattern: "dotted", access: "Open source",
