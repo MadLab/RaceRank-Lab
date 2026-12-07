@@ -428,6 +428,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "whole-history-rating",
+      "label": "Whole-History Rating",
+      "version": "whole-history-rating 3.7.1",
+      "settings": {
+        "w2": 300,
+        "initialIterations": 100,
+        "dailyIterations": 30,
+        "fitTolerance": 0.01,
+        "accountForUncertainty": true
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.666842,
+        "logLoss": 0.699209,
+        "brier": 0.226809,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 1725,
+            "confidence": 0.546009,
+            "accuracy": 0.530725
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 1716,
+            "confidence": 0.651491,
+            "accuracy": 0.581585
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 1849,
+            "confidence": 0.751929,
+            "accuracy": 0.645754
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2279,
+            "confidence": 0.85346,
+            "accuracy": 0.732778
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 3723,
+            "confidence": 0.956611,
+            "accuracy": 0.813591
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 185,
+        "nonconverged": 37,
+        "maxFinalGradient": 0.054236,
+        "crossComponentPairs": 0
+      }
     }
   ]
 }

@@ -1,0 +1,2 @@
+whole-history-rating==3.7.1
+numpy==2.3.5

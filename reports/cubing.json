@@ -1332,6 +1332,126 @@
           }
         ]
       }
+    },
+    {
+      "id": "whole-history-rating",
+      "label": "Whole-History Rating",
+      "version": "whole-history-rating 3.7.1",
+      "settings": {
+        "w2": 300,
+        "initialIterations": 100,
+        "dailyIterations": 30,
+        "fitTolerance": 0.01,
+        "accountForUncertainty": true
+      },
+      "evaluation": {
+        "races": 6,
+        "pairs": 930,
+        "accuracy": 0.599817,
+        "logLoss": 1.028725,
+        "brier": 0.275382,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 288,
+            "confidence": 0.515358,
+            "accuracy": 0.487847
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 32,
+            "confidence": 0.646304,
+            "accuracy": 0.53125
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 129,
+            "confidence": 0.737955,
+            "accuracy": 0.534884
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 91,
+            "confidence": 0.850502,
+            "accuracy": 0.494505
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 390,
+            "confidence": 0.979936,
+            "accuracy": 0.715385
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 6,
+        "nonconverged": 5,
+        "maxFinalGradient": 0.028528,
+        "crossComponentPairs": 10
+      }
+    },
+    {
+      "id": "kickscore",
+      "label": "KickScore",
+      "version": "KickScore 0.2.0",
+      "settings": {
+        "observation": "probit",
+        "kernel": "exponential",
+        "variance": 1,
+        "lengthScaleDays": 730,
+        "fitter": "recursive",
+        "fitMethod": "ep",
+        "learningRate": 0.5,
+        "tolerance": 0.001,
+        "maxIterations": 60
+      },
+      "evaluation": {
+        "races": 6,
+        "pairs": 930,
+        "accuracy": 0.57299,
+        "logLoss": 0.68058,
+        "brier": 0.242937,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 539,
+            "confidence": 0.529592,
+            "accuracy": 0.488868
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 161,
+            "confidence": 0.651315,
+            "accuracy": 0.664596
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 131,
+            "confidence": 0.745026,
+            "accuracy": 0.572519
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 38,
+            "confidence": 0.848496,
+            "accuracy": 0.578947
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 61,
+            "confidence": 0.938975,
+            "accuracy": 0.868852
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 6,
+        "nonconverged": 0
+      }
     }
   ]
 }

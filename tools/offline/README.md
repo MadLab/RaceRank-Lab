@@ -1,0 +1,21 @@
+# Whole-History Rating benchmark
+
+The published Whole-History Rating rows use the MIT-licensed Python implementation at release `v3.7.1` and NumPy `2.3.5`. Comparisons with uploaded results in the browser use the eight browser models. [Pinned Whole-History Rating source](https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971)
+
+Run from the Lab directory with Node 22 or newer and Python 3.11 or newer.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tools/offline/requirements-whr.txt
+node tools/offline/export-targets.mjs . rowing data/examples/rowing-worlds.json > /tmp/rowing-targets.json
+OPENBLAS_NUM_THREADS=1 python tools/offline/whole-history-rating.py /tmp/rowing-targets.json > /tmp/rowing-whr.json
+```
+
+Use the relevant published JSON report stem and original dataset to export another benchmark’s targets. For `f1-2026`, supply the F1DB split JSON directory. The exporter applies the rated-only filter for `rc-tuned`. Keep exported targets local because they include participant-level finishing orders. The runner writes a model row with aggregate metrics to standard output and fit diagnostics to standard error. It checks the scored field and comparison counts against the published report.
+
+For each classified field, the runner makes one match for each pair with different finishing places. Each match has zero handicap and one winner. Tied pairs are skipped in both fitting and scoring. Separate rating pools are fitted independently. All predictions for a day come from WHR fits on strictly earlier days. Each day’s finishing orders are added after all its predictions have been scored.
+
+The runner uses the upstream uncertainty-integrated point prediction. An unseen racer starts at the upstream neutral rating. Two known racers with no prior chain of comparisons receive even odds. Each scored field contributes equal weight to accuracy, log loss, and Brier score.
+
+The pinned default WHR drift parameter is `w2 = 300`. The runner warm-starts after the first scored day. It stops at gradient infinity norm below `0.01` or at the fixed cap of 100 initial iterations and 30 per later fit. Some fits reach the cap, so the reported scores describe this bounded computation. The runner reports how often a fit reached the cap and its largest final gradient. All settings are fixed before scoring.
