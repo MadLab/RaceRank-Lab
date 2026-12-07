@@ -51,11 +51,10 @@ const reportSources = new Map([
 ]);
 const scoreButtons = [...document.querySelectorAll(".score-chart button[data-score]")];
 const scoreMetrics = {
-  accuracy: {label: "Highest accuracy", direction: "descending", format: value => pct(value, 2)},
-  logLoss: {label: "Lowest log loss", direction: "ascending", format: value => decimal(value, 4)},
-  brier: {label: "Lowest Brier score", direction: "ascending", format: value => decimal(value, 4)},
+  accuracy: {direction: "descending"},
+  logLoss: {direction: "ascending"},
+  brier: {direction: "ascending"},
 };
-const winnerList = new Intl.ListFormat("en");
 
 let current;
 let sequence = 0;
@@ -297,18 +296,6 @@ function compareScores(a, b, metric, direction) {
   return direction === "ascending" ? left - right : right - left;
 }
 
-function scoreWinners(models) {
-  const winners = [];
-  for (const [metric, {label, direction, format}] of Object.entries(scoreMetrics)) {
-    const values = models.map(({evaluation}) => evaluation[metric]).filter(Number.isFinite);
-    if (!values.length) continue;
-    const best = direction === "ascending" ? Math.min(...values) : Math.max(...values);
-    const names = models.filter(({evaluation}) => evaluation[metric] === best).map(({label}) => label);
-    winners.push(`${label} · ${winnerList.format(names)} (${format(best)}).`);
-  }
-  return winners.join(" ") || "These results contained no decisive comparisons in the test period.";
-}
-
 function scorePositions(models, metric) {
   const positions = new Map();
   const ranked = [...models].sort((a, b) => compareScores(a, b, metric, scoreMetrics[metric].direction));
@@ -399,7 +386,6 @@ function renderScores(models, reorder = false) {
 function renderModelComparison(report) {
   const chess = isChess(report);
   report.scores = chess ? report.models : [...report.models, coinFlip];
-  $("result-finding").textContent = scoreWinners(report.scores);
   renderScores(report.scores);
   renderCalibrationLegend(calibratedModels(report.models));
   drawCalibration(report);
