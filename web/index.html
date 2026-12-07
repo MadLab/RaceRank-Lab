@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, and swimming.">
+  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess.">
   <title>RaceRank Lab · Compare your rating models</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
@@ -35,6 +35,7 @@
         <label class="report-option"><input type="radio" name="dataset" value="cubing"><span>3×3 Speedcubing</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="sprinting"><span>100 m Sprinting</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="swimming"><span>Swimming</span></label>
+        <label class="report-option"><input type="radio" name="dataset" value="chess"><span>Chess</span></label>
       </div>
       <p id="dataset-status" role="status"></p>
     </fieldset>
@@ -100,10 +101,17 @@
         </aside>
         <details>
           <summary>How the scores are calculated</summary>
-          <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
-          <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
-          <p>Brier score squares the gap between the prediction and what happened. An 80% prediction scores (0.8 − 1)² = 0.04 if the racer finishes ahead and (0.8 − 0)² = 0.64 otherwise. A 50% guess every time gives log loss of 0.693 and a Brier score of 0.25.</p>
-          <p>Each race gets equal weight in these scores. Tied finishes are skipped when scoring predictions. An even-odds pick earns half credit for accuracy.</p>
+          <div id="race-score-method">
+            <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
+            <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
+            <p>Brier score squares the gap between the prediction and what happened. An 80% prediction scores (0.8 − 1)² = 0.04 if the racer finishes ahead and (0.8 − 0)² = 0.64 otherwise. A 50% guess every time gives log loss of 0.693 and a Brier score of 0.25.</p>
+            <p>Each race gets equal weight in these scores. Tied finishes are skipped when scoring predictions. An even-odds pick earns half credit for accuracy.</p>
+          </div>
+          <div id="chess-score-method" hidden>
+            <p>Accuracy measures how often the model’s most likely outcome occurred. The outcomes are White win, draw, and Black win. Each game counts once, and equally likely picks split credit.</p>
+            <p>Log loss measures the probability assigned to the actual outcome. Brier score sums the squared errors across the three outcomes on a 0–2 scale. Lower scores mean better odds.</p>
+            <p>Always draw picks a draw for every game. Its log loss is infinite as soon as a game has a winner. Earlier outcome rates uses the frequencies of each outcome before the scored window.</p>
+          </div>
         </details>
         <section id="racerank-f1" class="model-note" aria-labelledby="racerank-f1-title" hidden>
           <h3 id="racerank-f1-title">What is RaceRank F1?</h3>

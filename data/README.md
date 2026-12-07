@@ -12,6 +12,7 @@
 | Speed Climbing | [World Climbing calendar](https://www.worldclimbing.com/calendar) · [Official result example](https://www.worldclimbing.com/events/ifsc-world-cup-chamonix-2025/results/index?discipline=speed&category=women) | 32 qualification fields at 16 senior speed World Cups from 2023 through 2025. Qualification ranks come from the official results for athletes with a valid timed ascent. The men's and women's fields use separate rating pools and each event uses its local opening date. The Lab publishes aggregate scores. |
 | 100 m Sprinting | [National Athletics League results on OpenTrack](https://data.opentrack.run/en-gb/o/GBR/NAL/) · [OpenTrack ODbL policy](https://opentrack.run/philosophy/opendata.html) | 251 official timed fields across 19 meet days from 2022 to 2026. OpenTrack athlete IDs link appearances across meets. The 122 men's fields and 129 women's fields use independent rating pools. The Lab publishes aggregate scores. |
 | 50 m freestyle swimming | [International Swimming League archive](https://isl.global/archives) · [Pinned research mirror of the ISL timing books](https://github.com/gpilgrim2670/Pilgrim_Data/tree/8db965987d84d32981c1db03dd5a3ecd17ff4e5f/ISL) | 40 short-course fields on 18 dates across the 2019 and 2020 seasons, with separate rating pools for the men's and women's races. The Lab uses official finishing positions, keeps ties, and excludes one disqualification. The published report contains aggregate scores and counts. |
+| Classical chess | [Lichess Broadcasts](https://database.lichess.org/#broadcasts), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 2,045 standard chess games from July–November 2026, with 490 November games scored. Each game has a long classical time control and reports a FIDE ID and a rating of at least 2300 for both players. Models forecast White win, draw, and Black win. [Methods and reproduction](#classical-chess) |
 
 Race records from private club studies remain in the source workspace. Their published study reports contain aggregate statistics. Each public example and every published study stays within its own competition.
 
@@ -50,3 +51,20 @@ npm run compare -- /tmp/isl.json --league --summary --label 'Swimming · ISL 50 
 ```
 
 Use your own results on the Lab page to run a local experiment with the eight open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)
+
+### Classical chess
+
+This is a comparison of rating models on a filtered broadcast archive. It captures tournament games whose metadata identifies a long classical time control and both players, and omits games without moves, variants, games marked online, and dates that disagree with the broadcast UTC date by more than one day. Matching date and FIDE IDs in both colors identify duplicates. The importer removes conflicting outcomes for a matching key. Rating tags select the cohort. The replay learns player strength from earlier results.
+
+The seven rating engines use their Lab defaults and treat each draw as a tied finish for the rating update. Each engine's head-to-head strength estimates pass through the same three-outcome calibration formula. A Davidson-style softmax fits rating scale, White advantage, and draw weight on September–October predictions, after a July–August warm-up. The calibration stays fixed in November. The rating engines still learn from completed dates, with every game on a date predicted before any result from that date is processed. Bradley–Terry, SpringRank, Whole-History Rating, and KickScore are outside this comparison. The always-draw and earlier-outcome-rate baselines show how much the draw frequency explains.
+
+Accuracy scores the most likely outcome, sharing credit across ties. Log loss averages the negative log probability of the actual outcome. Categorical Brier score sums the squared errors of the three probabilities, giving a 0–2 range. The report's decisive accuracy compares White versus Black probability on games with a winner. Every game has equal weight. The November holdout includes 132 White wins, 270 draws, and 88 Black wins.
+
+Download the five July–November 2026 archives and their `sha256sums.txt` from Lichess. The importer requires Python 3.11+ and `zstd`. Keep archives and normalized rows local. The report contains only aggregate scores and source metadata. [Monthly archives](https://database.lichess.org/broadcast/)
+
+```sh
+python3 tools/import-lichess-broadcast.py /path/to/archives /tmp/chess-2026.json
+node tools/compare-chess.mjs /tmp/chess-2026.json reports/chess.json
+```
+
+The chess report data is derived from Lichess Broadcasts and shared under CC BY-SA 4.0. [Source and attribution](https://database.lichess.org/#broadcasts) · [License](https://creativecommons.org/licenses/by-sa/4.0/)

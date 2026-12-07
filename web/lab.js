@@ -25,6 +25,8 @@ const modelStyles = new Map([
   ["racerank-f1", {label: "RaceRank F1", color: proprietaryBlack, access: "Proprietary", source: "#racerank-f1"}],
   ["racerank-rc", {label: "RaceRank RC", color: proprietaryBlack, access: "Proprietary", source: "#racerank-rc"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
+  ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
+  ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
 ]);
 const linePatterns = {dashed: [7, 4], dotted: [2, 4]};
 const colors = [...modelStyles.values()].map(({color}) => color);
@@ -45,6 +47,7 @@ const reportSources = new Map([
   ["cubing", ["View World Cube Association results", "https://www.worldcubeassociation.org/export/results"]],
   ["sprinting", ["View OpenTrack National Athletics League results", "https://data.opentrack.run/en-gb/o/GBR/NAL/"]],
   ["swimming", ["View International Swimming League results", "https://isl.global/archives"]],
+  ["chess", ["View Lichess Broadcast results", "https://database.lichess.org/#broadcasts"]],
 ]);
 const scoreButtons = [...document.querySelectorAll(".score-chart button[data-score]")];
 const scoreMetrics = {
@@ -91,6 +94,13 @@ function definition(term, value) {
   div.append(node("dt", term), node("dd", value));
   return div;
 }
+const isChess = report => report?.protocol.outcomes === "chess-wdl";
+const accuracyFloor = report => isChess(report) ? 1 / 3 : 0.5;
+
+function updateAccuracyScale(absolute) {
+  $("accuracy-scale-note").textContent = absolute ? "0–100% scale." : isChess(current) ? "Starts at 33⅓%." : "Starts at 50%.";
+  $("accuracy-scale-toggle").textContent = absolute ? "Show relative scale" : "Show 0–100% scale";
+}
 function opt(value, text) {
   const option = node("option", text);
   option.value = value;
@@ -123,9 +133,11 @@ function drawCalibration(report) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
   const left = 58, right = width - 18, top = 17, bottom = height - 34;
-  const minimum = Math.min(.5, ...report.models.flatMap(model => model.evaluation.calibration.filter(b => b.pairs).map(b => b.accuracy)));
+  const chess = isChess(report);
+  const floor = accuracyFloor(report);
+  const minimum = Math.min(floor, ...report.models.flatMap(model => model.evaluation.calibration.filter(b => b.pairs).map(b => b.accuracy)));
   const yMin = Math.floor(minimum * 10) / 10;
-  const X = n => left + (right - left) * (n - .5) / .5;
+  const X = n => left + (right - left) * (n - floor) / (1 - floor);
   const Y = n => bottom - (bottom - top) * (n - yMin) / (1 - yMin);
   const line = (x1, y1, x2, y2) => {
     ctx.beginPath();
@@ -143,16 +155,16 @@ function drawCalibration(report) {
     ctx.fillText(i * 10 + "%", left - 7, y + 4);
   }
   ctx.textAlign = "center";
-  for (let i = 5; i <= 10; i++) ctx.fillText(i * 10 + "%", X(i / 10), bottom + 16);
-  ctx.fillText("Predicted favorite win rate", (left + right) / 2, height - 2);
+  for (let i = Math.ceil(floor * 10); i <= 10; i++) ctx.fillText(i * 10 + "%", X(i / 10), bottom + 16);
+  ctx.fillText(chess ? "Confidence in picked outcome" : "Predicted favorite win rate", (left + right) / 2, height - 2);
   ctx.save();
   ctx.translate(11, (top + bottom) / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillText("Actual favorite win rate", 0, 0);
+  ctx.fillText(chess ? "Actual outcome accuracy" : "Actual favorite win rate", 0, 0);
   ctx.restore();
   ctx.strokeStyle = "#8995a5";
   ctx.setLineDash([4, 4]);
-  line(X(.5), Y(.5), X(1), Y(1));
+  line(X(floor), Y(floor), X(1), Y(1));
   chartLines = report.models.map((model, index) => ({
     id: model.id, color: colorFor(model.id, index), pattern: modelStyles.get(model.id)?.pattern,
     points: model.evaluation.calibration.filter(bin => bin.pairs).map(bin => ({x: X(bin.confidence), y: Y(bin.accuracy)})),
@@ -329,7 +341,7 @@ function renderScores(models, reorder = false) {
     body.append(...rows);
     return;
   }
-  const floor = coinFlip.evaluation.accuracy;
+  const floor = accuracyFloor(current);
   const leader = Math.max(floor, ...models.map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite));
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
@@ -371,12 +383,15 @@ function renderScores(models, reorder = false) {
 }
 
 function renderModelComparison(report) {
-  report.scores = [...report.models, coinFlip];
+  const chess = isChess(report);
+  report.scores = chess ? report.models : [...report.models, coinFlip];
   $("result-finding").textContent = scoreWinners(report.scores);
   renderScores(report.scores);
   renderCalibrationLegend(report.models);
   drawCalibration(report);
-  table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
+  const headings = chess ? ["Model", "Confidence in picked outcome", "Actual outcome accuracy", "Games"]
+    : ["Model", "Predicted win rate", "Actual win rate", "Pairs"];
+  table("calibration-table", headings, report.models.flatMap(model =>
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
 }
 
@@ -384,6 +399,14 @@ function render(source, sport) {
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
   current = report;
+  const chess = isChess(report);
+  $("race-score-method").hidden = chess;
+  $("chess-score-method").hidden = !chess;
+  $("calibration-help").textContent = chess
+    ? "Each dot groups predictions with similar confidence for their most likely outcome. The dashed line marks where that confidence matches the percentage of correct predictions."
+    : "Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.";
+  $("calibration").setAttribute("aria-label", chess ? "Confidence in picked outcome and actual accuracy" : "Predicted and actual favorite win rates");
+  updateAccuracyScale($("accuracy-scale-toggle").closest("table").hasAttribute("data-absolute-accuracy"));
   $("dashboard").hidden = false;
   $("result-title").textContent = report.dataset.label;
   const [sourceLabel, sourceUrl] = reportSources.get(sport) ?? [];
@@ -398,18 +421,28 @@ function render(source, sport) {
   $("racerank-rc").hidden = !hasRC;
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
-  $("coverage").textContent = hasF1
+  const chessOutcomes = chess ? report.models[0].evaluation.outcomes : undefined;
+  $("coverage").textContent = chess
+    ? `The models started with ${earlier} earlier games. We scored ${scored} games in November 2026, including ${integer.format(chessOutcomes.draw)} draws (${pct(chessOutcomes.draw / report.protocol.evaluationRaces)}).`
+    : hasF1
     ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
     : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
   renderModelComparison(report);
-  $("protocol").replaceChildren(
+  const protocol = chess ? [
+    definition("Dataset", "Lichess Broadcasts, July–November 2026. Classical games with two FIDE IDs and published ratings of at least 2300."),
+    definition("What the models learned from", "Previous game results. Each model used the same calibration method for draws and White’s advantage, fitted on September–October games."),
+    definition("How predictions were tested", "Forecast every game on a date before processing any result from that date."),
+    definition("Scored outcomes", `${integer.format(chessOutcomes.white)} White wins, ${integer.format(chessOutcomes.draw)} draws, ${integer.format(chessOutcomes.black)} Black wins`),
+    definition("Models tested", "Seven rating models with draw-aware updates and two baselines. Bradley–Terry, SpringRank, Whole-History Rating and KickScore are outside this comparison."),
+  ] : [
     definition("Dataset", report.dataset.label),
     definition("What the models learned from", hasF1 || hasRC ? "Race history with model-specific preprocessing"
       : (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
         + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
     definition("How predictions were tested", "Predicted later races before seeing their results"),
     definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
-  );
+  ];
+  $("protocol").replaceChildren(...protocol);
   const hasRaces = report.races?.length > 0;
   $("explorer").hidden = !hasRaces;
   if (hasRaces) {
@@ -499,10 +532,7 @@ async function loadReport(choice, initialAnchor) {
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
 $("accuracy-scale-toggle").addEventListener("click", event => {
-  const button = event.currentTarget;
-  const absolute = button.closest("table").toggleAttribute("data-absolute-accuracy");
-  $("accuracy-scale-note").textContent = absolute ? "0–100% scale." : "Starts at 50%.";
-  button.textContent = absolute ? "Show relative scale" : "Show 0–100% scale";
+  updateAccuracyScale(event.currentTarget.closest("table").toggleAttribute("data-absolute-accuracy"));
 });
 for (const button of scoreButtons) {
   button.addEventListener("click", () => {

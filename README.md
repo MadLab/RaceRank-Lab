@@ -2,7 +2,7 @@
 
 Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, and swimming. [Data sources](data/README.md)
+Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess. [Data sources](data/README.md)
 
 Select **Run KickScore** below the scores to add its aggregate results and calibration for the same races. The browser runs it in the background and shows its progress. Large files can take longer.
 
