@@ -24,6 +24,19 @@ npm run compare -- ./dataset.json --training each-main --output each-main.json
 
 Both runs predict and score the same class-wide finish orders. The second run gives the models separate main results for learning when two or more mains are labeled. It uses the same chronological split.
 
+## Benchmark the synthetic archive
+
+The Lab build includes a compressed download of 2,500 generated race days. Unzip it before passing it to the CLI. You can also regenerate the same dataset locally or try another seed and day count.
+
+```sh
+npm run synthetic -- --output synthetic-archive.json
+npm run compare -- synthetic-archive.json --summary --label "Synthetic archive" --data-version synthetic-archive-v1 --output synthetic-report.json
+```
+
+The generator uses a fixed seed and a [coarse historical profile](data/synthetic-profile.json) of race day gaps, fields per day, field sizes, practice and split-main rates, and newcomer frequency. The public profile pools observations across the archive and rounds the rates. To recreate it from a private dataset with the same schema, run `node tools/profile-archive.mjs PATH_TO_PRIVATE_DATASET` and review the summary before sharing it.
+
+Racers, pools, relative dates, attendance, qualifiers and finish orders are drawn from the simulator. The simulator assumes some racers improve, others decline, and recent entrants are more likely to return. It generates qualifiers and final results from separate noisy performances. This archive supports reproducible tests of ranking and split-main behavior. Synthetic scores reflect those assumptions, so use historical holdouts to validate gains on real races.
+
 ## Bring your own results
 
 Use one JSON file with this shape. Keep the racer IDs stable within each rating pool. The same day number should identify races whose result was unavailable to each other when predictions would have been made.

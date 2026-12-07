@@ -8,6 +8,7 @@
   "scripts": {
     "compare": "node tools/compare.mjs",
     "sample": "node tools/sample.mjs",
+    "synthetic": "node tools/synthetic-archive.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test"
   },

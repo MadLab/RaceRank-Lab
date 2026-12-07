@@ -1,0 +1,150 @@
+{
+  "version": "race-profile-v1",
+  "fieldsPerDay": [
+    {
+      "range": [
+        1,
+        1
+      ],
+      "weight": 48
+    },
+    {
+      "range": [
+        2,
+        2
+      ],
+      "weight": 27
+    },
+    {
+      "range": [
+        3,
+        3
+      ],
+      "weight": 15
+    },
+    {
+      "range": [
+        4,
+        4
+      ],
+      "weight": 6
+    },
+    {
+      "range": [
+        5,
+        8
+      ],
+      "weight": 4
+    }
+  ],
+  "dayGaps": [
+    {
+      "range": [
+        1,
+        1
+      ],
+      "weight": 34
+    },
+    {
+      "range": [
+        2,
+        3
+      ],
+      "weight": 22
+    },
+    {
+      "range": [
+        4,
+        7
+      ],
+      "weight": 30
+    },
+    {
+      "range": [
+        8,
+        14
+      ],
+      "weight": 6
+    },
+    {
+      "range": [
+        15,
+        35
+      ],
+      "weight": 5
+    },
+    {
+      "range": [
+        36,
+        120
+      ],
+      "weight": 2
+    }
+  ],
+  "fieldSizes": [
+    {
+      "range": [
+        2,
+        4
+      ],
+      "weight": 26,
+      "practicePercent": 60,
+      "splitPercent": 5
+    },
+    {
+      "range": [
+        5,
+        8
+      ],
+      "weight": 33,
+      "practicePercent": 30,
+      "splitPercent": 10
+    },
+    {
+      "range": [
+        9,
+        12
+      ],
+      "weight": 17,
+      "practicePercent": 15,
+      "splitPercent": 25
+    },
+    {
+      "range": [
+        13,
+        20
+      ],
+      "weight": 15,
+      "practicePercent": 5,
+      "splitPercent": 45
+    },
+    {
+      "range": [
+        21,
+        30
+      ],
+      "weight": 6,
+      "practicePercent": 5,
+      "splitPercent": 50
+    },
+    {
+      "range": [
+        31,
+        45
+      ],
+      "weight": 2,
+      "practicePercent": 0,
+      "splitPercent": 25
+    },
+    {
+      "range": [
+        46,
+        90
+      ],
+      "weight": 2,
+      "practicePercent": 0,
+      "splitPercent": 85
+    }
+  ],
+  "newcomerPercent": 11
+}

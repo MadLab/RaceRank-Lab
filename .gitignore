@@ -2,3 +2,4 @@ node_modules/
 _site/
 private/
 reports/sample.json
+synthetic-archive.json
