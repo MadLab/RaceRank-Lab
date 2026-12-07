@@ -175,13 +175,17 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .model-note { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px; }
 .model-note p { margin-block: 4px; }
 .accuracy-scale { display: block; padding-inline: 4px; font-size: 11px; font-weight: 500; white-space: normal; }
-#accuracy-scale-toggle { max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; }
-#accuracy-scale-toggle:hover { text-decoration-thickness: 2px; }
+.accuracy-scale button { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; white-space: nowrap; }
+.accuracy-scale button:hover { text-decoration-thickness: 2px; }
+.accuracy-scale button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+#accuracy-scale-note { display: block; color: var(--muted); }
+#accuracy-scale-note[hidden] { display: none; }
 .accuracy-reading { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; gap: 9px; align-items: center; }
 .accuracy-track { display: block; height: 9px; border-radius: 3px; overflow: hidden; }
-.score-chart[data-absolute-accuracy] .accuracy-track { background: #e9eef4; }
-.accuracy-track span { display: block; height: 100%; width: var(--relative-accuracy); border-radius: inherit; }
-.score-chart[data-absolute-accuracy] .accuracy-track span { width: var(--absolute-accuracy); }
+.score-chart:is([data-scale="half"], [data-scale="full"]) .accuracy-track { background: #e9eef4; }
+.accuracy-track span { display: block; height: 100%; width: var(--zoomed-accuracy); border-radius: inherit; }
+.score-chart[data-scale="half"] .accuracy-track span { width: var(--half-accuracy); }
+.score-chart[data-scale="full"] .accuracy-track span { width: var(--full-accuracy); }
 dt { color: var(--muted); font-size: 13px; }
 dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .analysis { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 14px; }

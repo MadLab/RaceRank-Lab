@@ -63,6 +63,7 @@ let renderedStudy;
 let chartLines = [];
 let hoveredModel, focusedModel, pinnedModel, highlightedModel;
 let scoreSort = {metric: "accuracy", direction: "descending"};
+let accuracyScale = "zoomed";
 function node(tag, value) {
   const el = document.createElement(tag);
   if (value != null) el.textContent = value;
@@ -99,9 +100,13 @@ const calibratedModels = models => models.filter(model => model.evaluation.calib
 const isChess = report => report?.protocol.outcomes === "chess-wdl";
 const accuracyFloor = report => isChess(report) ? 1 / 3 : 0.5;
 
-function updateAccuracyScale(absolute) {
-  $("accuracy-scale-note").textContent = absolute ? "0–100% scale." : isChess(current) ? "Starts at 33⅓%." : "Starts at 50%.";
-  $("accuracy-scale-toggle").textContent = absolute ? "Show relative scale" : "Show 0–100% scale";
+// The zoomed scale ends at the best score and starts below the worst one, so
+// every model keeps a visible bar. It always covers at least five points.
+function zoomedRange(values) {
+  const top = Math.max(...values), lowest = Math.min(...values);
+  const width = Math.max(0.05, (top - lowest) / 0.95);
+  const bottom = Math.max(0, top - width);
+  return {bottom, top: bottom + width};
 }
 function opt(value, text) {
   const option = node("option", text);
@@ -334,17 +339,25 @@ function renderScores(models, reorder = false) {
   }
   const ordered = models.map((model, index) => ({model, index}))
     .sort((a, b) => compareScores(a.model, b.model, metric, direction));
-  const positions = scorePositions(models, metric);
+  // The coin flip belongs to the 50–100% scale, where its bar starts.
+  const shown = accuracyScale === "half" ? models : models.filter(model => model.id !== coinFlip.id);
+  const positions = scorePositions(shown, metric);
   const body = $("scores");
   if (reorder) {
     const byModel = new Map([...body.rows].map(row => [row.dataset.model, row]));
     const rows = ordered.map(({model}) => byModel.get(model.id));
-    for (const row of rows) showScorePosition(row, positions.get(row.dataset.model));
+    for (const row of rows) {
+      showScorePosition(row, positions.get(row.dataset.model));
+      row.hidden = row.dataset.model === coinFlip.id && accuracyScale !== "half";
+    }
     body.append(...rows);
     return;
   }
-  const floor = accuracyFloor(current);
-  const leader = Math.max(floor, ...models.map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite));
+  const accuracies = models.filter(model => model.id !== coinFlip.id).map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite);
+  const zoomed = accuracies.length ? zoomedRange(accuracies) : {bottom: 0, top: 1};
+  const barWidth = (value, bottom, top) => Number.isFinite(value)
+    ? pct(Math.min(1, Math.max(0, (value - bottom) / (top - bottom))), 4) : "0%";
+  $("accuracy-scale-note").textContent = accuracies.length ? `Bars span ${pct(zoomed.bottom)} to ${pct(zoomed.top)}.` : "";
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -367,10 +380,9 @@ function renderScores(models, reorder = false) {
     track.setAttribute("aria-hidden", "true");
     const bar = node("span");
     bar.style.backgroundColor = colorFor(model.id, index);
-    const hasAccuracy = Number.isFinite(accuracy);
-    const relativeWidth = hasAccuracy && leader > floor ? Math.max(0, accuracy - floor) / (leader - floor) : 0;
-    bar.style.setProperty("--relative-accuracy", pct(relativeWidth, 4));
-    bar.style.setProperty("--absolute-accuracy", hasAccuracy ? pct(accuracy, 4) : "0%");
+    bar.style.setProperty("--zoomed-accuracy", barWidth(accuracy, zoomed.bottom, zoomed.top));
+    bar.style.setProperty("--half-accuracy", barWidth(accuracy, 0.5, 1));
+    bar.style.setProperty("--full-accuracy", barWidth(accuracy, 0, 1));
     track.append(bar);
     reading.append(track, node("strong", pct(accuracy, 2)));
     const plotted = node("td");
@@ -380,6 +392,7 @@ function renderScores(models, reorder = false) {
     position.setAttribute("headers", `position-heading ${name.id}`);
     row.append(position, name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
     showScorePosition(row, positions.get(model.id));
+    row.hidden = !shown.includes(model);
     return row;
   }));
 }
@@ -408,7 +421,6 @@ function render(source, sport) {
     ? "Each dot groups predictions with similar confidence for their most likely outcome. The dashed line marks where that confidence matches the percentage of correct predictions."
     : "Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.";
   $("calibration").setAttribute("aria-label", chess ? "Confidence in picked outcome and actual accuracy" : "Predicted and actual favorite win rates");
-  updateAccuracyScale($("accuracy-scale-toggle").closest("table").hasAttribute("data-absolute-accuracy"));
   $("dashboard").hidden = false;
   $("result-title").textContent = report.dataset.label;
   const [sourceLabel, sourceUrl] = reportSources.get(sport) ?? [];
@@ -532,9 +544,17 @@ async function loadReport(choice, initialAnchor) {
 
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
-$("accuracy-scale-toggle").addEventListener("click", event => {
-  updateAccuracyScale(event.currentTarget.closest("table").toggleAttribute("data-absolute-accuracy"));
-});
+const scaleButtons = [...document.querySelectorAll(".accuracy-scale button[data-scale]")];
+for (const button of scaleButtons) {
+  button.addEventListener("click", () => {
+    const {scale} = button.dataset;
+    accuracyScale = scale;
+    button.closest("table").dataset.scale = scale;
+    for (const other of scaleButtons) other.setAttribute("aria-pressed", String(other === button));
+    $("accuracy-scale-note").hidden = scale !== "zoomed";
+    if (current) renderScores(current.scores, true);
+  });
+}
 for (const button of scoreButtons) {
   button.addEventListener("click", () => {
     if (!current) return;
