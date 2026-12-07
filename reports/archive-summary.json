@@ -239,7 +239,7 @@
     {
       "id": "elo",
       "label": "Field-weighted Elo",
-      "version": "Lab Elo 1",
+      "version": "Multiplayer Elo 0.1.0",
       "settings": {
         "k": 64
       },

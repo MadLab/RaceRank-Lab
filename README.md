@@ -72,6 +72,8 @@ The Lab uses the RaceRank library for its Glicko-2 model, and RaceRank uses MadL
 
 To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
 
+The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
+
 ## Develop
 
 ```sh
