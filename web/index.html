@@ -77,10 +77,11 @@
               <th scope="col">Model</th>
               <th scope="col" aria-sort="descending">
                 <button type="button" data-score="accuracy">Accuracy <span class="sort-indicator" aria-hidden="true"></span></button>
-                <span class="accuracy-bar-scale">
-                  <span class="relative-accuracy-note">The top score fills the bar.</span>
-                  <span class="absolute-accuracy-note">0%–100% scale</span>
-                </span>
+                <label class="accuracy-scale-toggle">
+                  <input type="checkbox" id="absolute-accuracy" aria-label="Show 0–100% scale">
+                  <span><span class="accuracy-scale-verb">Show </span><span class="accuracy-scale-range">0–100%</span> scale</span>
+                </label>
+                <span class="relative-accuracy-note">The top score fills the bar.</span>
               </th>
               <th scope="col"><button type="button" data-score="logLoss">Log loss <span class="sort-indicator" aria-hidden="true"></span></button></th>
               <th scope="col"><button type="button" data-score="brier">Brier score <span class="sort-indicator" aria-hidden="true"></span></button></th>
@@ -88,7 +89,6 @@
           </thead>
           <tbody id="scores"></tbody>
         </table>
-        <label class="accuracy-scale-toggle"><input type="checkbox" id="absolute-accuracy"> Show 0–100% scale</label>
         <aside id="submit-a-model" class="model-invitation" aria-labelledby="contribution-title">
           <h3 id="contribution-title">Try to beat these models</h3>
           <p>Give us runnable code for an open-source or proprietary model and we’ll benchmark it. We keep proprietary code private and agree with you on what results we can publish.</p>

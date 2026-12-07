@@ -124,12 +124,12 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .model-access { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
 .model-note { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px; }
 .model-note p { margin-block: 4px; }
-.accuracy-bar-scale { display: grid; padding-inline: 4px; font-size: 11px; font-weight: 500; }
-.accuracy-bar-scale span { grid-area: 1 / 1; }
-.absolute-accuracy-note, .results:has(#absolute-accuracy:checked) .relative-accuracy-note { visibility: hidden; }
-.results:has(#absolute-accuracy:checked) .absolute-accuracy-note { visibility: visible; }
-.accuracy-scale-toggle { display: flex; align-items: center; gap: 7px; width: fit-content; margin-top: 9px; color: var(--muted); cursor: pointer; }
-.accuracy-scale-toggle input { margin: 0; }
+.accuracy-scale-toggle, .relative-accuracy-note { padding-inline: 4px; font-size: 11px; font-weight: 500; }
+.accuracy-scale-toggle { display: flex; align-items: center; gap: 4px; width: fit-content; margin-block: 2px; cursor: pointer; }
+.accuracy-scale-toggle input { flex: none; margin: 0; }
+.accuracy-scale-range { white-space: nowrap; }
+.relative-accuracy-note { display: block; }
+.results:has(#absolute-accuracy:checked) .relative-accuracy-note { visibility: hidden; }
 .accuracy-reading { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; gap: 9px; align-items: center; }
 .accuracy-track { display: block; height: 9px; border-radius: 3px; overflow: hidden; }
 .results:has(#absolute-accuracy:checked) .accuracy-track { background: #e9eef4; }
@@ -174,10 +174,12 @@ details .scroll { margin-top: 8px; }
   main { padding-top: 30px; }
 }
 @media (max-width: 550px) {
-  .score-chart th, .score-chart td { padding-inline: 5px; }
+  .score-chart th, .score-chart td { padding-inline: 3px; }
   .score-chart th { white-space: normal; }
   .score-chart thead th:nth-child(2), .score-chart th[scope="row"] { width: 29%; }
+  .score-chart thead th:nth-child(2) { overflow-wrap: normal; }
   .score-chart th:nth-child(3) { width: 26%; }
+  .accuracy-scale-verb { display: none; }
   .accuracy-reading { grid-template-columns: minmax(0, 1fr); gap: 3px; text-align: left; }
   .accuracy-track { grid-row: 2; height: 6px; }
   .bar nav { gap: 4px 12px; }
