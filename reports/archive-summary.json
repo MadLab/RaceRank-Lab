@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "label": "Historical archive",
+    "events": 1393,
+    "fields": 2252,
+    "usable": 2241,
+    "withoutResults": 53,
+    "version": "archive-v1"
+  },
+  "protocol": {
+    "training": "class-wide",
+    "days": 1152,
+    "tuneFrom": 6108,
+    "evaluateFrom": 7404,
+    "evaluationRaces": 612
+  },
+  "models": [
+    {
+      "id": "glicko2",
+      "label": "RaceRank Glicko-2",
+      "version": "RaceRank 0.2.0",
+      "settings": {
+        "tau": 0.8
+      },
+      "candidates": [
+        {
+          "params": {
+            "tau": 0.5
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.687909,
+            "logLoss": 0.586947,
+            "brier": 0.200911,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 28856,
+                "confidence": 0.541656,
+                "accuracy": 0.565359
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 19901,
+                "confidence": 0.647336,
+                "accuracy": 0.715743
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 14885,
+                "confidence": 0.748118,
+                "accuracy": 0.826067
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 10508,
+                "confidence": 0.845386,
+                "accuracy": 0.905881
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3603,
+                "confidence": 0.928508,
+                "accuracy": 0.936442
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "tau": 0.3
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.687907,
+            "logLoss": 0.586949,
+            "brier": 0.200912,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 28858,
+                "confidence": 0.541659,
+                "accuracy": 0.565424
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 19897,
+                "confidence": 0.647333,
+                "accuracy": 0.715736
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 14888,
+                "confidence": 0.748113,
+                "accuracy": 0.826102
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 10506,
+                "confidence": 0.845391,
+                "accuracy": 0.905768
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3604,
+                "confidence": 0.928512,
+                "accuracy": 0.936459
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "tau": 0.8
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.687936,
+            "logLoss": 0.586941,
+            "brier": 0.20091,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 28858,
+                "confidence": 0.541661,
+                "accuracy": 0.565303
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 19896,
+                "confidence": 0.647339,
+                "accuracy": 0.715671
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 14889,
+                "confidence": 0.748118,
+                "accuracy": 0.825979
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 10511,
+                "confidence": 0.845397,
+                "accuracy": 0.906003
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3599,
+                "confidence": 0.92851,
+                "accuracy": 0.936371
+              }
+            ]
+          }
+        }
+      ],
+      "validation": {
+        "races": 727,
+        "pairs": 77753,
+        "accuracy": 0.687936,
+        "logLoss": 0.586941,
+        "brier": 0.20091,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 28858,
+            "confidence": 0.541661,
+            "accuracy": 0.565303
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 19896,
+            "confidence": 0.647339,
+            "accuracy": 0.715671
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 14889,
+            "confidence": 0.748118,
+            "accuracy": 0.825979
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 10511,
+            "confidence": 0.845397,
+            "accuracy": 0.906003
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 3599,
+            "confidence": 0.92851,
+            "accuracy": 0.936371
+          }
+        ]
+      },
+      "evaluation": {
+        "races": 612,
+        "pairs": 99194,
+        "accuracy": 0.687909,
+        "logLoss": 0.589654,
+        "brier": 0.202293,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 31775,
+            "confidence": 0.544761,
+            "accuracy": 0.572573
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 23974,
+            "confidence": 0.647544,
+            "accuracy": 0.714024
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 18230,
+            "confidence": 0.747545,
+            "accuracy": 0.830993
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 16057,
+            "confidence": 0.849891,
+            "accuracy": 0.930186
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 9158,
+            "confidence": 0.933183,
+            "accuracy": 0.973247
+          }
+        ]
+      }
+    },
+    {
+      "id": "elo",
+      "label": "Field-weighted Elo",
+      "version": "Lab Elo 1",
+      "settings": {
+        "k": 64
+      },
+      "candidates": [
+        {
+          "params": {
+            "k": 32
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.674781,
+            "logLoss": 0.596294,
+            "brier": 0.204989,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 27124,
+                "confidence": 0.540535,
+                "accuracy": 0.561274
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 18270,
+                "confidence": 0.647862,
+                "accuracy": 0.694636
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 14458,
+                "confidence": 0.748043,
+                "accuracy": 0.789321
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 11478,
+                "confidence": 0.848448,
+                "accuracy": 0.866266
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 6423,
+                "confidence": 0.936582,
+                "accuracy": 0.92231
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "k": 16
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.673619,
+            "logLoss": 0.607196,
+            "brier": 0.209804,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 35578,
+                "confidence": 0.539882,
+                "accuracy": 0.586767
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 19127,
+                "confidence": 0.645947,
+                "accuracy": 0.745804
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 12120,
+                "confidence": 0.746457,
+                "accuracy": 0.830858
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 7931,
+                "confidence": 0.84512,
+                "accuracy": 0.878452
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 2997,
+                "confidence": 0.931553,
+                "accuracy": 0.928262
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "k": 64
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.68148,
+            "logLoss": 0.595919,
+            "brier": 0.204052,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 20452,
+                "confidence": 0.538668,
+                "accuracy": 0.537747
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 15435,
+                "confidence": 0.649811,
+                "accuracy": 0.645351
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 14759,
+                "confidence": 0.750187,
+                "accuracy": 0.722271
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 14189,
+                "confidence": 0.850033,
+                "accuracy": 0.8169
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 12918,
+                "confidence": 0.944684,
+                "accuracy": 0.908732
+              }
+            ]
+          }
+        }
+      ],
+      "validation": {
+        "races": 727,
+        "pairs": 77753,
+        "accuracy": 0.68148,
+        "logLoss": 0.595919,
+        "brier": 0.204052,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 20452,
+            "confidence": 0.538668,
+            "accuracy": 0.537747
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 15435,
+            "confidence": 0.649811,
+            "accuracy": 0.645351
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 14759,
+            "confidence": 0.750187,
+            "accuracy": 0.722271
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 14189,
+            "confidence": 0.850033,
+            "accuracy": 0.8169
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 12918,
+            "confidence": 0.944684,
+            "accuracy": 0.908732
+          }
+        ]
+      },
+      "evaluation": {
+        "races": 612,
+        "pairs": 99194,
+        "accuracy": 0.676662,
+        "logLoss": 0.599445,
+        "brier": 0.205544,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 20874,
+            "confidence": 0.542214,
+            "accuracy": 0.54381
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 17433,
+            "confidence": 0.649747,
+            "accuracy": 0.629152
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 17647,
+            "confidence": 0.750503,
+            "accuracy": 0.722389
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 18553,
+            "confidence": 0.851382,
+            "accuracy": 0.825203
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 24687,
+            "confidence": 0.952315,
+            "accuracy": 0.945113
+          }
+        ]
+      }
+    },
+    {
+      "id": "openskill",
+      "label": "OpenSkill Plackett–Luce",
+      "version": "openskill 5.0.1",
+      "settings": {
+        "beta": 6
+      },
+      "candidates": [
+        {
+          "params": {
+            "beta": 4.166666666666667
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.670072,
+            "logLoss": 0.783223,
+            "brier": 0.222038,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 27341,
+                "confidence": 0.537095,
+                "accuracy": 0.591072
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 14031,
+                "confidence": 0.647659,
+                "accuracy": 0.659397
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 11122,
+                "confidence": 0.748562,
+                "accuracy": 0.696278
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 9017,
+                "confidence": 0.84761,
+                "accuracy": 0.768881
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 16242,
+                "confidence": 0.971982,
+                "accuracy": 0.830255
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "beta": 3
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.671969,
+            "logLoss": 0.808075,
+            "brier": 0.223102,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 25850,
+                "confidence": 0.53709,
+                "accuracy": 0.587215
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 13681,
+                "confidence": 0.648131,
+                "accuracy": 0.657408
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 11005,
+                "confidence": 0.749227,
+                "accuracy": 0.685961
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 9481,
+                "confidence": 0.848467,
+                "accuracy": 0.762367
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 17736,
+                "confidence": 0.972717,
+                "accuracy": 0.8273
+              }
+            ]
+          }
+        },
+        {
+          "params": {
+            "beta": 6
+          },
+          "validation": {
+            "races": 727,
+            "pairs": 77753,
+            "accuracy": 0.670319,
+            "logLoss": 0.751807,
+            "brier": 0.220856,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 30277,
+                "confidence": 0.536921,
+                "accuracy": 0.598986
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 14689,
+                "confidence": 0.647205,
+                "accuracy": 0.664511
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 11026,
+                "confidence": 0.747474,
+                "accuracy": 0.72066
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 7945,
+                "confidence": 0.847205,
+                "accuracy": 0.776715
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 13816,
+                "confidence": 0.970529,
+                "accuracy": 0.832368
+              }
+            ]
+          }
+        }
+      ],
+      "validation": {
+        "races": 727,
+        "pairs": 77753,
+        "accuracy": 0.670319,
+        "logLoss": 0.751807,
+        "brier": 0.220856,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 30277,
+            "confidence": 0.536921,
+            "accuracy": 0.598986
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 14689,
+            "confidence": 0.647205,
+            "accuracy": 0.664511
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 11026,
+            "confidence": 0.747474,
+            "accuracy": 0.72066
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 7945,
+            "confidence": 0.847205,
+            "accuracy": 0.776715
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 13816,
+            "confidence": 0.970529,
+            "accuracy": 0.832368
+          }
+        ]
+      },
+      "evaluation": {
+        "races": 612,
+        "pairs": 99194,
+        "accuracy": 0.654432,
+        "logLoss": 0.728059,
+        "brier": 0.226084,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 33958,
+            "confidence": 0.540882,
+            "accuracy": 0.59416
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 20602,
+            "confidence": 0.647181,
+            "accuracy": 0.686778
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 15075,
+            "confidence": 0.748423,
+            "accuracy": 0.743151
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 12469,
+            "confidence": 0.848128,
+            "accuracy": 0.795974
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 17090,
+            "confidence": 0.964497,
+            "accuracy": 0.867057
+          }
+        ]
+      }
+    }
+  ]
+}

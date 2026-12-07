@@ -1,0 +1,19 @@
+{
+  "name": "@madlab/racerank-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A reproducible benchmark for racing rating models.",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "compare": "node tools/compare.mjs",
+    "sample": "node tools/sample.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
+    "openskill": "5.0.1"
+  },
+  "license": "Apache-2.0"
+}

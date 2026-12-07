@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare racing rating models on the same races. Explore predictions, rankings and reproducible benchmarks.">
+  <title>RaceRank Lab · Model comparison</title>
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="./">RaceRank <span>Lab</span></a>
+      <nav aria-label="Project">
+        <a href="https://madlab.github.io/RaceRank/">RaceRank Playground</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Model comparison</h1>
+        <p>Which rating model best predicts who finishes ahead?</p>
+      </div>
+      <label class="open-report">Open local report <input id="open" type="file" accept="application/json,.json"></label>
+    </div>
+    <div class="report-picker">
+      <label for="report">Benchmark report</label>
+      <select id="report">
+        <option value="sample">Sample season</option>
+        <option value="archive-summary" selected>Historical archive</option>
+        <option value="sample-split">Sample season · Separate mains</option>
+      </select>
+      <p id="coverage" aria-live="polite"></p>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div id="dashboard" hidden>
+      <section aria-label="Evaluation scores" class="scores" id="scores"></section>
+      <div class="analysis">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Calibration</h2>
+            <p>How often the favorites won at each predicted confidence level.</p>
+          </div>
+          <div id="calibration-legend" class="legend"></div>
+          <div class="plot"><canvas id="calibration" role="img" aria-label="Calibration chart. Details are available in the table."></canvas></div>
+          <details>
+            <summary>Calibration data</summary>
+            <div class="scroll"><table id="calibration-table"></table></div>
+          </details>
+        </section>
+        <section class="panel protocol" aria-labelledby="protocol-title">
+          <h2 id="protocol-title">How it was tested</h2>
+          <dl id="protocol"></dl>
+          <p>Lower log loss means better probabilities. A 50% guess on every pairing scores 0.693.</p>
+          <a href="./reports/model-comparison.txt">Read the research report</a>
+        </section>
+      </div>
+      <section class="panel explorer" id="explorer" hidden>
+        <div class="panel-head">
+          <h2>Race explorer</h2>
+          <p>Find the races and racers the models disagreed on most.</p>
+        </div>
+        <div class="filters">
+          <div><label for="racer">Filter by racer</label><select id="racer"></select></div>
+          <div><label for="race">Race · biggest disagreement first</label><select id="race"></select></div>
+        </div>
+        <div class="scroll">
+          <table id="race-table"><caption>Expected and actual finishing places</caption></table>
+        </div>
+        <details>
+          <summary>Pair predictions and rating changes</summary>
+          <div class="scroll"><table id="pair-table"><caption>Head-to-head predictions</caption></table></div>
+          <div class="scroll"><table id="movement-table"><caption>Rating before and after the race day</caption></table></div>
+        </details>
+      </section>
+      <section class="panel aggregate" id="aggregate" hidden>
+        <h2>Explore an individual race</h2>
+        <p>Race-level predictions are available in the sample report or a detailed report generated locally.</p>
+        <button type="button" id="sample">Open the sample season</button>
+      </section>
+      <section class="panel reproduce" aria-labelledby="reproduce-title">
+        <h2 id="reproduce-title">Reproduce this comparison</h2>
+        <p id="versions"></p>
+        <div class="command"><code id="command"></code><button id="copy" type="button">Copy command</button></div>
+        <p id="copied" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap footer">
+    <a href="https://madlab.com/">Made by MadLab</a>
+    <a href="./guide.txt">CLI and data format</a>
+  </footer>
+</body>
+</html>
