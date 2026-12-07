@@ -1,45 +1,25 @@
 # RaceRank Lab
 
-MadLab's open-source lab for evaluating rating systems on racing. Compare models on the same races, see where their predictions disagree, and reproduce the results locally.
+Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-[Model comparison](reports/01-model-comparison.md) · [RaceRank rule sensitivity](reports/02-rule-sensitivity.md) · [RaceRank library](https://github.com/MadLab/RaceRank)
+Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and runs every model on your device. It compares six models on the same later races, and you can save a report to reopen later. Formula 1 and World Rowing examples are ready to try on the page. [Public data sources](data/README.md)
 
-## Run a comparison
+The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
 
-Requires Node 22 or newer.
+## Run a comparison locally
+
+The CLI uses the same league comparison and is useful for repeated studies and larger archives. It requires Node 22 or newer.
 
 ```sh
 npm ci
-npm run compare -- --output sample-report.json
+npm run compare -- /path/to/results.json --league --output report.json
 ```
 
-This replays a made-up season with RaceRank Glicko-2, Glicko-1, field-weighted Elo, OpenSkill Plackett–Luce, and TrueSkill. Open the JSON report in the Lab to browse each held-out race, expected and actual finish positions, and race-day rating changes. The browser reads report files locally.
-
-To compare what the models learn from whole classes versus separate mains, run both commands on the same dataset.
-
-```sh
-npm run compare -- ./dataset.json --training class-wide --output class-wide.json
-npm run compare -- ./dataset.json --training each-main --output each-main.json
-```
-
-Both runs predict and score the same class-wide finish orders. The second run gives the models separate main results for learning when two or more mains are labeled. It uses the same chronological split.
-
-## Benchmark the synthetic archive
-
-The Lab build includes a compressed download of 2,500 generated race days. Unzip it before passing it to the CLI. You can also regenerate the same dataset locally or try another seed and day count.
-
-```sh
-npm run synthetic -- --output synthetic-archive.json
-npm run compare -- synthetic-archive.json --summary --label "Synthetic archive" --data-version synthetic-archive-v1 --output synthetic-report.json
-```
-
-The generator uses a fixed seed and a [coarse historical profile](data/synthetic-profile.json) of race day gaps, fields per day, field sizes, practice and split-main rates, and newcomer frequency. The public profile pools observations across the archive and rounds the rates. To recreate it from a private dataset with the same schema, run `node tools/profile-archive.mjs PATH_TO_PRIVATE_DATASET` and review the summary before sharing it.
-
-Racers, pools, relative dates, attendance, qualifiers and finish orders are drawn from the simulator. The simulator assumes some racers improve, others decline, and recent entrants are more likely to return. It generates qualifiers and final results from separate noisy performances. This archive supports reproducible tests of ranking and split-main behavior. Synthetic scores reflect those assumptions, so use historical holdouts to validate gains on real races.
+Add `--summary` to publish aggregate findings. Open any report using **Published studies and saved reports** on the Lab page.
 
 ## Bring your own results
 
-Use one JSON file with this shape. Keep the racer IDs stable within each rating pool. The same day number should identify races whose result was unavailable to each other when predictions would have been made.
+On the page, CSV columns map to race date, racer, and numbered finish position. Class and race ID are optional. Use a race ID when the same class races more than once that day. Dates use YYYY-MM-DD. The JSON format below works on the page and in the CLI. Keep racer IDs stable within each rating pool.
 
 ```json
 {
@@ -58,7 +38,7 @@ Use one JSON file with this shape. Keep the racer IDs stable within each rating 
 }
 ```
 
-Supply at least five days of results. Days are nonnegative offsets from the start of the dataset. Places may tie. The runner skips DNS and disqualified entries, keeps the first best place where a racer appears twice, and uses fields with at least two classified racers. Qualifying and lap data can travel in the input for later experiments. The first comparison uses finish orders alone.
+Supply at least five days of results. Days are nonnegative offsets from the start of the dataset. Places may tie. The runner skips DNS and disqualified entries, keeps the first best place where a racer appears twice, and uses fields with at least two classified racers. League comparisons read finishing orders. Dates shared by multiple races use the same pre-race ratings.
 
 Use `--summary` to write aggregate results without the dataset fingerprint or any race and racer details. The historical archive input stays private. Only its aggregate report is in this repository.
 
@@ -68,7 +48,7 @@ The first 40% of distinct race days warm up each model. The next 35% select a se
 
 Accuracy, log loss and Brier score weight each scored race equally. Calibration groups individual pairs by the confidence of the predicted favorite. Lower log loss and Brier scores are better. The CLI records versions, settings and race-level details in each detailed report.
 
-The Lab uses the RaceRank library for its Glicko-2 model, and RaceRank uses MadLab's standalone Glicko-2 library for the rating updates. RaceRank comes from the pinned GitHub release while npm publishing is pending. OpenSkill comes from npm. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
+The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and updates on calendar weeks, with unweighted head-to-head outcomes. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
 To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
 
@@ -85,6 +65,6 @@ npm test
 npm run build
 ```
 
-Serve `_site/` over HTTP to preview the same browser build GitHub Pages uses. `npm run sample` regenerates the public fixture deterministically.
+Serve `_site/` over HTTP to preview the browser build GitHub Pages uses.
 
 Apache 2.0. [MadLab](https://madlab.com/)

@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {Player, rate} from "@madlab/glicko2";
+import {benchmark} from "../lib/benchmark.js";
+import {convertCsv, parseCsv} from "../lib/csv-results.js";
+import {readDataset} from "../lib/dataset.js";
+import {standardGlicko2} from "../lib/standard-glicko2.js";
+
+test("maps named results, quoted racers, and multiple heats on one race day", () => {
+  const csv = parseCsv('Finish,Round,Driver,Category,Event Date\n1,A,"Cam, Jr.",Open,2026-01-03\n2,A,Alex,Open,2026-01-03\n2,B,"Cam, Jr.",Open,2026-01-03\n1,B,Alex,Open,2026-01-03\nDNS,B,Lee,Open,2026-01-03');
+  const {source, skipped} = convertCsv(csv, csv.mapping);
+  assert.equal(skipped, 1);
+  assert.equal(source.events.length, 1);
+  assert.equal(source.events[0].fields.length, 2);
+  assert.deepEqual(source.events[0].fields[0].finish, [{racer_id: "Cam, Jr.", place: 1}, {racer_id: "Alex", place: 2}]);
+  assert.throws(() => convertCsv(csv, {...csv.mapping, race: -1}), /repeats a racer/);
+  assert.throws(() => convertCsv(csv, {...csv.mapping, date: -1}), /Choose columns/);
+  const badDate = parseCsv("Date,Racer,Place\n2026-02-30,Cam,1");
+  assert.throws(() => convertCsv(badDate, badDate.mapping), /YYYY-MM-DD/);
+});
+
+test("standard Glicko-2 batches a week without RaceRank weighting or priors", () => {
+  const model = standardGlicko2();
+  const finish = [{id: "A", place: 1}, {id: "B", place: 2}, {id: "C", place: 3}];
+  model.observe(finish, "2026-01-05");
+  assert.equal(model.snapshot(finish, "2026-01-10").predicts("A", "B"), 0.5);
+  assert.equal(model.rating("A", "2026-01-10"), 1500);
+  const expected = rate(new Player(), [{opponent: new Player(), score: 1}, {opponent: new Player(), score: 1}]);
+  assert.equal(model.rating("A", "2026-01-12"), expected.rating);
+  assert.equal(model.rating("new racer", "2026-01-12"), 1500);
+});
+
+test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
+  const dataset = await readDataset(new URL("../data/examples/f1-recent.json", import.meta.url));
+  const report = benchmark(dataset, {league: true, details: false});
+  assert.equal(report.models.length, 6);
+  assert.equal(report.models.find(model => model.id === "standard-glicko2").label, "Glicko-2");
+  assert.equal(report.models.find(model => model.id === "glicko2").label, "RaceRank");
+  assert.equal(new Set(report.models.map(model => model.evaluation.pairs)).size, 1);
+  assert.ok(report.models.every(model => Number.isFinite(model.evaluation.logLoss)));
+});

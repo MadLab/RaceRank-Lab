@@ -1,40 +1,47 @@
-import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
-import { gzipSync } from "node:zlib";
-import { benchmark } from "../lib/benchmark.js";
-import { readDataset } from "../lib/dataset.js";
-import { generateArchive } from "../lib/synthetic-archive.js";
+import {copyFile, mkdir, readFile, rm, writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
 
 const root = new URL("../", import.meta.url);
-const site = new URL("_site/", root), reports = new URL("reports/", site);
-const datasets = new URL("datasets/", site);
+const site = new URL("_site/", root);
+const reports = new URL("reports/", site);
 await mkdir(reports, {recursive: true});
-await mkdir(datasets, {recursive: true});
-await cp(new URL("web/", root), site, {recursive: true});
+for (const file of ["index.html", "lab.css", "results-template.csv"]) {
+  await copyFile(new URL(`web/${file}`, root), new URL(file, site));
+}
 await writeFile(new URL(".nojekyll", site), "");
-await copyFile(new URL("README.md", root), new URL("guide.txt", site));
-await copyFile(new URL("reports/01-model-comparison.md", root), new URL("model-comparison.txt", reports));
-await writeFile(new URL("synthetic-archive-v1.json.gz", datasets), gzipSync(JSON.stringify(generateArchive()) + "\n"));
-
-const dataset = await readDataset(new URL("data/sample.json", root));
-for (const [name, training] of [["sample", "class-wide"], ["sample-split", "each-main"]]) {
-  const report = benchmark(dataset, {training, label: "Sample season", dataVersion: "sample-v1"});
-  await writeFile(new URL(name + ".json", reports), JSON.stringify(report) + "\n");
+await build({
+  entryPoints: ["lab.js", "league-worker.js"].map(file => fileURLToPath(new URL(`web/${file}`, root))),
+  outdir: fileURLToPath(site), bundle: true, format: "esm", target: "es2022", legalComments: "linked",
+});
+const examples = ["f1-recent", "f1-full", "rowing-worlds"];
+await mkdir(new URL("examples/", site), {recursive: true});
+for (const name of examples) {
+  await copyFile(new URL(`data/examples/${name}.json`, root), new URL(`examples/${name}.json`, site));
 }
 
-const aggregate = new URL("reports/archive-summary.json", root);
-const summary = JSON.parse(await readFile(aggregate, "utf8"));
-if (summary.races !== undefined || summary.dataset.sha256 !== undefined) {
-  throw new Error("The public archive report must use aggregate-only output.");
+const names = ["f1", "rowing"];
+for (const name of names) {
+  const input = new URL(`reports/${name}.json`, root);
+  const summary = JSON.parse(await readFile(input, "utf8"));
+  if (summary.races !== undefined || summary.dataset.sha256 !== undefined) {
+    throw new Error(`${name} must use aggregate-only output.`);
+  }
+  await copyFile(input, new URL(`${name}.json`, reports));
 }
-await copyFile(aggregate, new URL("archive-summary.json", reports));
+for (const path of ["reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json",
+  "reports/model-comparison.txt", "datasets/synthetic-archive-v1.json.gz", "guide.txt", "league.js"]) {
+  await rm(new URL(path, site), {force: true});
+}
 
-// Refresh the page assets and report URLs together when any of their contents change.
-const inputs = ["lab.css", "lab.js", "reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json"];
+// Refresh cached assets and reports together when their contents change.
+const inputs = ["lab.css", "lab.js", "league-worker.js", ...names.map(name => `reports/${name}.json`),
+  ...examples.map(name => `examples/${name}.json`)];
 const hash = createHash("sha256");
 for (const bytes of await Promise.all(inputs.map(path => readFile(new URL(path, site))))) hash.update(bytes);
 const revision = hash.digest("hex").slice(0, 16);
 const index = new URL("index.html", site);
 await writeFile(index, (await readFile(index, "utf8")).replaceAll("__BUILD_REVISION__", revision));
 
-console.log("Built the Lab with the public sample reports and aggregate archive results.");
+console.log("Built the browser runner, real race examples, and published studies.");

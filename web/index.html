@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare racing rating models on the same races. Explore predictions, rankings and reproducible benchmarks.">
-  <title>RaceRank Lab · Model comparison</title>
+  <meta name="description" content="Find the rating algorithm that best predicts your league. Run your own race results in your browser, or try real Formula 1 and World Rowing results.">
+  <title>RaceRank Lab · Which rating model predicts your league?</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
 </head>
@@ -20,56 +20,63 @@
   </header>
   <main class="wrap">
     <div class="intro">
-      <h1>Compare racing rating models</h1>
-      <p>Put different rating models through the same races. Each learns from earlier results, then predicts who will finish ahead. See how often it picked the right racer and how reliable its odds were.</p>
+      <h1>Which rating model predicts your league best?</h1>
+      <p>Bring your race results. The Lab trains each model on earlier races and scores it on the same later races.</p>
     </div>
-    <section aria-labelledby="report-label" class="panel report-picker">
-      <fieldset id="report-options">
-        <legend id="report-label">Race results to test the models</legend>
-        <div class="report-options">
-          <label class="report-option">
-            <input type="radio" name="report" value="archive-summary" checked aria-labelledby="archive-label" aria-describedby="archive-description">
-            <span>
-              <strong id="archive-label">Real races</strong>
-              <span class="report-description" id="archive-description">See overall prediction scores from the historical archive.</span>
-            </span>
-          </label>
-          <label class="report-option">
-            <input type="radio" name="report" value="sample" id="report-sample" aria-labelledby="sample-label" aria-describedby="sample-description">
-            <span>
-              <strong id="sample-label">Synthetic data · whole class</strong>
-              <span class="report-description" id="sample-description">Explore generated races. Models learn from one combined finishing order for each class.</span>
-            </span>
-          </label>
-          <label class="report-option">
-            <input type="radio" name="report" value="sample-split" aria-labelledby="split-label" aria-describedby="split-description">
-            <span>
-              <strong id="split-label">Synthetic data · separate finals</strong>
-              <span class="report-description" id="split-description">Explore the same generated races. Models learn from each final (A-main, B-main, and so on) separately.</span>
-            </span>
-          </label>
-          <label class="report-option report-option-local" id="local-option" hidden>
-            <input type="radio" name="report" value="local" id="report-local" aria-labelledby="local-label" aria-describedby="local-description">
-            <span>
-              <strong id="local-label">Your report</strong>
-              <span class="report-description" id="local-description">Results from the file you opened. The file stays in your browser.</span>
-            </span>
-          </label>
+    <section class="panel league" id="test" aria-labelledby="league-title">
+      <h2 id="league-title">Test your league</h2>
+      <p id="league-help">Choose a CSV or Lab JSON with results from at least five race days. Your file and results stay on this device.</p>
+      <div class="league-actions">
+        <label class="open-report primary">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
+        <a href="./results-template.csv" download>CSV template</a>
+      </div>
+      <details id="examples">
+        <summary>Try a real example</summary>
+        <p>Compare Grand Prix finishes or 2,000 m single sculls results from the World Rowing Championships.</p>
+        <div class="league-actions">
+          <button type="button" data-example="f1-recent">Formula 1 · 2022–2024</button>
+          <button type="button" data-example="f1-full">Formula 1 · 2006–2025</button>
+          <button type="button" data-example="rowing-worlds">World Rowing · men’s single sculls</button>
+          <a href="https://github.com/MadLab/RaceRank-Lab/blob/main/data/README.md">Data sources</a>
         </div>
-      </fieldset>
-      <p id="coverage" aria-live="polite"></p>
-      <details class="import-report">
-        <summary>Use a report from your computer</summary>
-        <p id="file-help">Choose the JSON report created by the Lab’s <a href="https://github.com/MadLab/RaceRank-Lab#run-a-comparison">command-line tool</a>. Your file stays in your browser.</p>
-        <label class="open-report">Choose a JSON report <input id="open" type="file" accept="application/json,.json" aria-describedby="file-help"></label>
       </details>
+      <form id="league-form" hidden>
+        <fieldset id="csv-mapping" hidden>
+          <legend>Match your columns</legend>
+          <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
+          <div id="mapping-fields"></div>
+        </fieldset>
+        <p id="input-preview" aria-live="polite"></p>
+        <div class="league-actions">
+          <button type="submit" class="primary" id="run-league" disabled>Compare algorithms</button>
+          <button type="button" id="cancel-league" hidden>Cancel run</button>
+          <button type="button" id="share-league" hidden>Copy example link</button>
+        </div>
+      </form>
+      <p id="league-status" role="status"></p>
+      <p id="league-error" role="alert" hidden></p>
+      <p class="roadmap">Comparisons of rule settings, such as how much qualifying counts, are planned.</p>
     </section>
+    <details class="panel report-picker" id="studies">
+      <summary>Published studies and saved reports</summary>
+      <div class="report-options" id="report-options">
+        <button type="button" data-study="f1">Formula 1 benchmark</button>
+        <button type="button" data-study="rowing">World Rowing benchmark</button>
+        <a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/07-league-examples.md">Read the study</a>
+      </div>
+      <label class="open-report">Open a saved report <input id="open" type="file" accept="application/json,.json"></label>
+    </details>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>
+      <section class="results-summary" id="results" aria-labelledby="result-title">
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="coverage"></p>
+        <p id="result-finding"></p>
+        <div class="league-actions"><button type="button" id="download-report">Save report</button><button type="button" id="share-study" hidden>Copy study link</button><span id="results-status" role="status"></span></div>
+      </section>
       <section aria-labelledby="scores-title" class="results panel">
-        <h2 id="scores-title">How often did each model pick the right racer?</h2>
-        <p id="archive-finding" hidden><strong>RaceRank uses Glicko-2.</strong> The two Glicko models were effectively tied on these historical races. Their accuracy differed by less than 0.01 percentage points, and Glicko-2 had slightly lower log loss and Brier score.</p>
-        <p>Accuracy is how often the model’s favorite finished ahead. The bars run from 0% to 100%. Log loss and Brier score measure the quality of the odds. Lower is better for both.</p>
+        <h2 id="scores-title">How often did each model pick the right competitor?</h2>
+        <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
         <table class="score-chart" aria-labelledby="scores-title">
           <thead>
             <tr><th scope="col">Model</th><th scope="col" aria-sort="descending">Accuracy</th><th scope="col">Log loss</th><th scope="col">Brier score</th></tr>
@@ -87,7 +94,7 @@
         <section class="panel" aria-labelledby="calibration-title">
           <div class="panel-head">
             <h2 id="calibration-title">Did the predicted odds match the results?</h2>
-            <p id="calibration-help">This chart shows calibration. Each dot groups predictions with similar odds. If favorites predicted at 80% won 80% of the time, the dot lands on the dashed line. A dot above the line means the model was too cautious. Below the line, it was too confident.</p>
+            <p id="calibration-help">Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.</p>
           </div>
           <div id="calibration-legend" class="legend"></div>
           <div class="plot"><canvas id="calibration" role="img" aria-label="Predicted and actual favorite win rates" aria-describedby="calibration-help"></canvas></div>
@@ -101,7 +108,6 @@
           <dl id="protocol"></dl>
           <details>
             <summary>Model explanations and source code</summary>
-            <p>These code versions power the Lab’s built-in comparisons.</p>
             <dl class="model-explanations">
               <div>
                 <dt>Field-weighted Elo</dt>
@@ -110,8 +116,14 @@
                 </dd>
               </div>
               <div>
-                <dt>RaceRank Glicko-2</dt>
-                <dd>Tracks your rating, how uncertain it is, and how much your performance tends to vary.
+                <dt>Glicko-2</dt>
+                <dd>Uses the standalone implementation with its published defaults, equal-weight head-to-head results, and one update per calendar week.
+                  <span class="model-sources"><a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 source</a></span>
+                </dd>
+              </div>
+              <div>
+                <dt>RaceRank</dt>
+                <dd>Uses Glicko-2 with RaceRank’s field weights, newcomer settings, and probability rules.
                   <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 source</a> · <a href="https://github.com/MadLab/glicko2/blob/8cfffbb2a38367eebcea0836cbe5728604334e31/js/glicko2.js">Glicko-2 0.1.0 source</a></span>
                 </dd>
               </div>
@@ -135,11 +147,8 @@
               </div>
             </dl>
           </details>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/01-model-comparison.md">Read the model comparison study</a></p>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/02-rule-sensitivity.md">Read the rule sensitivity study</a></p>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/03-trueskill.md">Read the TrueSkill comparison</a></p>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/04-glicko1.md">Read the Glicko-1 comparison</a></p>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/05-glicko-rolling.md">See how the Glicko models do across three test windows</a></p>
+          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/data/README.md">Datasets, sources, and licenses</a></p>
+
         </section>
       </div>
       <section class="panel explorer" id="explorer" hidden>
@@ -162,20 +171,6 @@
           <div class="scroll"><table id="movement-table"><caption>Rating before and after the race day</caption></table></div>
         </details>
       </section>
-      <section class="panel aggregate" id="aggregate" hidden>
-        <h2>Explore an individual race</h2>
-        <p>Use the synthetic data to see individual finish orders, predictions, and rating changes. Generated racers follow rules about skill and attendance, so use historical races to judge changes for real clubs.</p>
-        <button type="button" id="sample">Explore synthetic races</button>
-        <p>For a larger command-line comparison, download the synthetic archive of 2,500 race days.</p>
-        <a href="./datasets/synthetic-archive-v1.json.gz" download>Download synthetic data (.json.gz)</a>
-      </section>
-      <details class="panel reproduce">
-        <summary>Run this comparison yourself</summary>
-        <p>Set up the <a href="https://github.com/MadLab/RaceRank-Lab#run-a-comparison">Lab’s command-line tool</a> first. It produces a JSON report you can open on this page.</p>
-        <p id="versions"></p>
-        <div class="command"><code id="command"></code><button id="copy" type="button">Copy command</button></div>
-        <p id="copied" role="status"></p>
-      </details>
     </div>
   </main>
   <footer class="wrap footer">
@@ -184,7 +179,7 @@
     <a href="https://github.com/MadLab/RaceRank/blob/main/docs/why.md">RaceRank rule guide</a>
     <a href="https://github.com/MadLab/glicko2">Glicko-2 library</a>
     <a href="https://github.com/MadLab/Multiplayer-Elo">Multiplayer Elo library</a>
-    <a href="https://github.com/MadLab/RaceRank-Lab#bring-your-own-results">CLI and data format</a>
+    <a href="https://github.com/MadLab/RaceRank-Lab#bring-your-own-results">Data format</a>
   </footer>
 </body>
 </html>

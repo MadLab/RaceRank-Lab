@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "A reproducible benchmark for racing rating models.",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "compare": "node tools/compare.mjs",
     "sample": "node tools/sample.mjs",
@@ -19,7 +21,11 @@
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
     "openskill": "5.0.1",
+    "papaparse": "5.5.3",
     "ts-trueskill": "5.1.0"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
 }

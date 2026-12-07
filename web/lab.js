@@ -1,6 +1,9 @@
+import {initLeague} from "./league.js";
+
 const $ = id => document.getElementById(id);
 const modelStyles = new Map([
-  ["glicko2", {label: "Glicko-2", color: "#2453af"}],
+  ["glicko2", {label: "RaceRank", color: "#2453af"}],
+  ["standard-glicko2", {label: "Glicko-2", color: "#13748c"}],
   ["elo", {label: "Elo", color: "#087b66"}],
   ["openskill", {label: "OpenSkill", color: "#9d4b11"}],
   ["trueskill", {label: "TrueSkill", color: "#794ab0"}],
@@ -13,10 +16,10 @@ const pct = (value, digits = 1) => Number.isFinite(value) ? (value * 100).toFixe
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
-const reportOptions = $("report-options");
+const studies = new Set([...document.querySelectorAll("[data-study]")].map(button => button.dataset.study));
 
 let current;
-let localReport;
+let study;
 let sequence = 0;
 function node(tag, value) {
   const el = document.createElement(tag);
@@ -143,15 +146,23 @@ function compareAccuracy(a, b) {
 function render(source, selected) {
   const report = {...source, models: [...source.models].sort(compareAccuracy)};
   current = report;
+  study = studies.has(selected) ? selected : undefined;
   $("dashboard").hidden = false;
-  const isArchive = selected === "archive-summary";
-  const isSample = selected === "sample" || selected === "sample-split";
-  $("archive-finding").hidden = !isArchive;
-  const datasetLabel = isSample ? "Synthetic data" : report.dataset.label;
+  $("result-title").textContent = report.dataset.label;
+  $("results-status").textContent = "";
+  $("share-study").hidden = !study;
+  const [first] = report.models;
+  const lowestLoss = Math.min(...report.models.map(({evaluation}) => evaluation.logLoss ?? Infinity));
+  const bestOdds = report.models.filter(({evaluation}) => evaluation.logLoss === lowestLoss).map(model => model.label);
+  const mostAccurate = report.models.filter(({evaluation}) => evaluation.accuracy === first.evaluation.accuracy).map(model => model.label);
+  const list = new Intl.ListFormat("en");
+  $("result-finding").textContent = Number.isFinite(lowestLoss)
+    ? `Highest accuracy · ${list.format(mostAccurate)} (${pct(first.evaluation.accuracy, 2)}). Lowest log loss · ${list.format(bestOdds)} (${decimal(lowestLoss, 4)}).`
+    : "These results contained no decisive comparisons in the test period.";
   $("coverage").textContent = [
-    integer.format(report.dataset.events) + " events",
-    integer.format(report.dataset.usable) + " class results used",
-    integer.format(report.protocol.evaluationRaces) + " class results tested",
+    integer.format(report.dataset.usable) + " results used",
+    ...(report.protocol.qualifying ? [integer.format(report.protocol.qualifyingFields) + " with qualifying"] : []),
+    integer.format(report.models[0].evaluation.races) + " results scored",
   ].join(" · ");
   $("scores").replaceChildren(...report.models.map((model, i) => {
     const {accuracy, logLoss, brier} = model.evaluation;
@@ -184,33 +195,26 @@ function render(source, selected) {
   table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
   $("protocol").replaceChildren(
-    definition("Race results", report.dataset.version ? datasetLabel + " · " + report.dataset.version : datasetLabel),
-    definition("What the models learned from", report.protocol.training === "each-main" ? "Separate mains when available" : "Whole-class finishing orders"),
+    definition("Dataset", report.dataset.label),
+    definition("What the models learned from", (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
+      + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
     definition("How predictions were tested", "Predicted later races before seeing their results"),
     definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
   );
   const hasRaces = report.races?.length > 0;
   $("explorer").hidden = !hasRaces;
-  $("aggregate").hidden = hasRaces;
   if (hasRaces) {
     const names = new Set(report.races.flatMap(row => row.racers[report.models[0].id].map(r => r.id)));
     $("racer").replaceChildren(opt("", "All racers"), ...[...names].sort((a, b) => a.localeCompare(b)).map(name => opt(name, name)));
     listRaces();
   }
-  $("versions").textContent = report.models.map(model => {
-    const settings = Object.entries(model.settings).map(([key, value]) => key + " " + decimal(value, value % 1 ? 3 : 0));
-    return model.version + " (" + settings.join(", ") + ")";
-  }).join(" · ");
-  $("command").textContent = "npm run compare --" + (isSample ? "" : " ./dataset.json")
-    + (isArchive ? ' --summary --label "Historical archive" --data-version archive-v1' : "")
-    + " --training " + report.protocol.training + " --output report.json";
-  $("copied").textContent = "";
+
 }
 
 function checkReport(report) {
   if (report?.schemaVersion !== 1 || !report.dataset || !report.protocol || !Array.isArray(report.models) || !report.models.length
       || report.models.some(model => !model.settings || !Array.isArray(model.evaluation?.calibration))) {
-    throw new Error("Open a version 1 JSON report generated by the RaceRank Lab CLI.");
+    throw new Error("Open a version 1 JSON report saved from RaceRank Lab.");
   }
   return report;
 }
@@ -228,7 +232,7 @@ async function loadReport(name) {
     const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
-    if (request === sequence) render(report, name);
+    if (request === sequence) showReport(report, name);
   } catch (error) {
     if (request === sequence) {
       $("coverage").textContent = "";
@@ -237,14 +241,15 @@ async function loadReport(name) {
   }
 }
 
-reportOptions.addEventListener("change", event => {
-  const name = event.target.value;
-  if (name === "local") {
-    ++sequence;
-    $("error").hidden = true;
-    render(localReport, name);
-  } else loadReport(name);
-});
+function showReport(report, selected) {
+  render(report, selected);
+  $("result-title").focus();
+}
+
+for (const button of document.querySelectorAll("[data-study]")) {
+  button.addEventListener("click", () => loadReport(button.dataset.study));
+}
+
 $("open").addEventListener("change", async () => {
   const [file] = $("open").files;
   if (!file) return;
@@ -254,33 +259,42 @@ $("open").addEventListener("change", async () => {
   try {
     const report = checkReport(JSON.parse(await file.text()));
     if (request !== sequence) return;
-    localReport = report;
-    $("local-label").textContent = report.dataset.label || "Your report";
-    $("local-option").hidden = false;
-    $("report-local").checked = true;
-    render(report, "local");
+    showReport(report, "local");
   } catch {
     if (request === sequence) {
       if ($("dashboard").hidden) $("coverage").textContent = "";
-      showError(new Error("Could not open this file. Choose a JSON report created by the RaceRank Lab command-line tool."));
+      showError(new Error("Could not open this file. Choose a JSON report saved from RaceRank Lab."));
     }
   }
 });
-$("sample").addEventListener("click", () => {
-  $("report-sample").checked = true;
-  loadReport("sample");
-});
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
-$("copy").addEventListener("click", async () => {
+$("download-report").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.download = "racerank-report.json";
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], {type: "application/json"}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+$("share-study").addEventListener("click", async () => {
+  const url = new URL("./", location.href);
+  url.searchParams.set("study", study);
+  url.hash = "results";
   try {
-    await navigator.clipboard.writeText($("command").textContent);
-    $("copied").textContent = "Command copied.";
+    await navigator.clipboard.writeText(url.href);
+    $("results-status").textContent = "Study link copied.";
   } catch {
-    $("copied").textContent = "Select the command to copy it.";
+    $("results-status").textContent = url.href;
   }
 });
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
-const initialReport = reportOptions.querySelector("input[checked]");
-initialReport.checked = true;
-loadReport(initialReport.value);
+initLeague(report => {
+  ++sequence;
+  $("error").hidden = true;
+  showReport(report, "local");
+});
+const chosenStudy = new URLSearchParams(location.search).get("study");
+if (studies.has(chosenStudy)) {
+  $("studies").open = true;
+  loadReport(chosenStudy);
+}
