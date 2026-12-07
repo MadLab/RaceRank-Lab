@@ -23,27 +23,6 @@
       <h1>Compare your rating models</h1>
       <p>See which algorithm works best for your league or sport.</p>
     </div>
-    <section class="panel report-picker" aria-labelledby="league-title">
-      <div class="league" id="test">
-        <h2 id="league-title">Use your own results</h2>
-        <p id="league-help">Use a CSV or Lab JSON with results from at least five race days. The comparison runs on your device. <a href="./results-template.csv" download>Download a CSV template</a>.</p>
-        <div class="league-actions">
-          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-        </div>
-        <form id="league-form" hidden>
-          <fieldset id="csv-mapping" hidden>
-            <legend>Match your columns</legend>
-            <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
-            <div id="mapping-fields"></div>
-          </fieldset>
-          <p id="input-preview" aria-live="polite"></p>
-        </form>
-        <p id="league-status" role="status"></p>
-        <p id="league-error" role="alert" hidden></p>
-        <button type="button" id="cancel-league" hidden>Cancel run</button>
-        <p class="roadmap">Comparisons of rule settings are planned.</p>
-      </div>
-    </section>
     <fieldset id="report-options" class="sport-picker">
       <legend>Explore sports</legend>
       <div class="report-options">
@@ -58,8 +37,12 @@
     </fieldset>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>
+      <div id="report-placeholder" class="report-placeholder panel" aria-hidden="true" hidden>
+        <p>On your marks…</p>
+        <div class="report-placeholder-bars"><span></span><span></span><span></span></div>
+      </div>
       <section class="results-summary" id="results" aria-labelledby="result-title">
-        <h2 id="result-title" tabindex="-1"></h2>
+        <h2 id="result-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
         <p id="coverage"></p>
         <p id="result-finding"></p>
       </section>
@@ -190,6 +173,27 @@
         </details>
       </section>
     </div>
+    <section class="report-picker" aria-labelledby="league-title">
+      <div class="league" id="test">
+        <h2 id="league-title">Use your own results</h2>
+        <p id="league-help">Use a CSV or Lab JSON with results from at least five race days. The comparison runs on your device. <a href="./results-template.csv" download>Download a CSV template</a>.</p>
+        <div class="league-actions">
+          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
+        </div>
+        <form id="league-form" hidden>
+          <fieldset id="csv-mapping" hidden>
+            <legend>Match your columns</legend>
+            <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
+            <div id="mapping-fields"></div>
+          </fieldset>
+          <p id="input-preview" aria-live="polite"></p>
+        </form>
+        <p id="league-status" role="status"></p>
+        <p id="league-error" role="alert" hidden></p>
+        <button type="button" id="cancel-league" hidden>Cancel run</button>
+        <p class="roadmap">Comparisons of rule settings are planned.</p>
+      </div>
+    </section>
     <section id="submit-a-model" class="panel panel-head contribution" aria-labelledby="contribution-title">
       <h2 id="contribution-title">Submit a rating model</h2>
       <p>Anyone can submit an open-source or proprietary model. We need runnable code and instructions so we can benchmark it ourselves.</p>

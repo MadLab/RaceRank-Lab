@@ -24,6 +24,8 @@ const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(di
 const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
 const choices = [...document.querySelectorAll('input[name="dataset"]')];
+const exampleReports = new Map();
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const scoreButtons = [...document.querySelectorAll(".score-chart button[data-score]")];
 const scoreMetrics = {
   accuracy: {label: "Highest accuracy", direction: "descending", format: value => pct(value, 2)},
@@ -34,7 +36,7 @@ const winnerList = new Intl.ListFormat("en");
 
 let current;
 let sequence = 0;
-let renderedStudy, pointerChoice;
+let renderedStudy;
 let chartLines = [];
 let hoveredModel, focusedModel, pinnedModel, highlightedModel;
 let scoreSort = {metric: "accuracy", direction: "descending"};
@@ -254,7 +256,22 @@ function scoreWinners(models) {
   return winners.join(" ") || "These results contained no decisive comparisons in the test period.";
 }
 
-function renderScores(models) {
+function moveScoreRows(body, rows) {
+  const first = reducedMotion.matches ? [] : rows.map(row => row.getBoundingClientRect().top);
+  for (const row of rows) {
+    for (const animation of row.getAnimations()) animation.cancel();
+  }
+  body.append(...rows);
+  const offsets = first.map((top, i) => top - rows[i].getBoundingClientRect().top);
+  offsets.forEach((offset, i) => {
+    if (Math.abs(offset) >= 1) {
+      rows[i].animate([{transform: `translateY(${offset}px)`}, {transform: "translateY(0)"}],
+        {duration: 185, easing: "ease-out"});
+    }
+  });
+}
+
+function renderScores(models, animate = false) {
   const {metric, direction} = scoreSort;
   for (const button of scoreButtons) {
     if (button.dataset.score === metric) button.parentElement.setAttribute("aria-sort", direction);
@@ -262,10 +279,17 @@ function renderScores(models) {
   }
   const ordered = models.map((model, index) => ({model, index}))
     .sort((a, b) => compareScores(a.model, b.model, metric, direction));
-  $("scores").replaceChildren(...ordered.map(({model, index}) => {
+  const body = $("scores");
+  if (animate) {
+    const byModel = new Map([...body.rows].map(row => [row.dataset.model, row]));
+    moveScoreRows(body, ordered.map(({model}) => byModel.get(model.id)));
+    return;
+  }
+  body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
     const row = node("tr");
+    row.dataset.model = model.id;
     const name = node("th");
     name.scope = "row";
     name.append(modelName(model.id, label));
@@ -293,11 +317,11 @@ function renderScores(models) {
 }
 
 function render(source) {
+  const replacing = Boolean(current);
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
   current = report;
   $("dashboard").hidden = false;
-  $("dataset-status").textContent = "";
   $("result-title").textContent = report.dataset.label;
   const hasF1 = report.models.some(model => model.id === "racerank-f1");
   const hasRC = report.models.some(model => model.id === "racerank-rc");
@@ -329,7 +353,11 @@ function render(source) {
     $("racer").replaceChildren(opt("", "All racers"), ...[...names].sort((a, b) => a.localeCompare(b)).map(name => opt(name, name)));
     listRaces();
   }
-
+  if (replacing && !reducedMotion.matches) {
+    for (const id of ["results", "scores", "calibration"]) {
+      $(id).animate([{opacity: 0.8}, {opacity: 1}], {duration: 170, easing: "ease-out"});
+    }
+  }
 }
 
 function checkReport(report) {
@@ -344,30 +372,51 @@ function showError(error) {
   $("error").hidden = false;
 }
 
-function revealSportResults() {
-  $("result-title").focus({preventScroll: true});
-  $("report-options").scrollIntoView({block: "start"});
+function setReportLoading(label = "") {
+  const loading = Boolean(label);
+  $("dashboard").hidden = !loading && !current;
+  $("dashboard").setAttribute("aria-busy", String(loading));
+  $("report-placeholder").hidden = !loading;
+  $("dataset-status").textContent = label;
 }
 
-async function loadReport(name, reveal = false) {
+function getExampleReport(name) {
+  const existing = exampleReports.get(name);
+  if (existing) return existing;
+  const latestReports = {f1: "f1-2026", rc: "rc-tuned"};
+  const reportFile = latestReports[name] ?? name;
+  const request = fetch("./reports/" + reportFile + ".json" + buildRevision, {cache: "no-cache"})
+    .then(response => {
+      if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
+      return response.json();
+    })
+    .then(checkReport)
+    .catch(error => {
+      exampleReports.delete(name);
+      throw error;
+    });
+  exampleReports.set(name, request);
+  return request;
+}
+
+async function loadReport(choice, {animate = true, initialAnchor} = {}) {
   const request = ++sequence;
+  const name = choice.value;
   $("error").hidden = true;
-  $("dashboard").hidden = true;
-  $("dataset-status").textContent = "Loading results…";
+  setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
+  const reveal = animate && !reducedMotion.matches ? new Promise(resolve => setTimeout(resolve, 260)) : undefined;
   try {
-    const latestReports = {f1: "f1-2026", rc: "rc-tuned"};
-    const reportFile = latestReports[name] ?? name;
-    const response = await fetch("./reports/" + reportFile + ".json" + buildRevision, {cache: "no-cache"});
-    if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
-    const report = checkReport(await response.json());
+    const [report] = await Promise.all([getExampleReport(name), reveal]);
     if (request === sequence) {
-      renderedStudy = name;
       render(report);
-      if (reveal) revealSportResults();
+      renderedStudy = name;
+      setReportLoading();
+      initialAnchor?.scrollIntoView();
     }
   } catch (error) {
     if (request === sequence) {
-      $("dataset-status").textContent = "";
+      setReportLoading();
+      for (const option of choices) option.checked = option.value === renderedStudy;
       showError(error);
     }
   }
@@ -383,7 +432,7 @@ for (const button of scoreButtons) {
       ? (scoreSort.direction === "ascending" ? "descending" : "ascending")
       : scoreMetrics[metric].direction;
     scoreSort = {metric, direction};
-    renderScores(current.models);
+    renderScores(current.models, true);
   });
 }
 $("calibration").addEventListener("pointermove", event => {
@@ -403,18 +452,14 @@ const stopLeague = initLeague(report => {
   $("error").hidden = true;
   for (const choice of choices) choice.checked = false;
   render(report);
+  setReportLoading();
   $("result-title").focus();
 });
 
 for (const choice of choices) {
-  choice.addEventListener("click", event => {
-    pointerChoice = event.detail > 0 ? choice : undefined;
-    if (pointerChoice && renderedStudy === choice.value && !$("dashboard").hidden) revealSportResults();
-  });
   choice.addEventListener("change", () => {
     stopLeague();
-    loadReport(choice.value, pointerChoice === choice);
-    pointerChoice = undefined;
+    loadReport(choice);
   });
 }
 const params = new URLSearchParams(location.search);
@@ -423,4 +468,5 @@ const requested = params.get("study") || oldExamples[params.get("example")];
 const initial = choices.find(choice => choice.value === (requested === "f1-recent" ? "f1" : requested))
   || choices.find(choice => choice.defaultChecked);
 initial.checked = true;
-loadReport(initial.value);
+const initialAnchor = document.getElementById(location.hash.slice(1));
+loadReport(initial, {animate: false, initialAnchor: $("dashboard").contains(initialAnchor) ? initialAnchor : undefined});
