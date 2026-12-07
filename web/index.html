@@ -66,11 +66,16 @@
     </section>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>
-      <section aria-labelledby="scores-title" class="results">
-        <h2 id="scores-title">Prediction scores</h2>
+      <section aria-labelledby="scores-title" class="results panel">
+        <h2 id="scores-title">How often did each model pick the right racer?</h2>
         <p id="archive-finding" hidden><strong>RaceRank uses Glicko-2.</strong> The two Glicko models were effectively tied on these historical races. Their accuracy differed by less than 0.01 percentage points, and Glicko-2 had slightly lower log loss and Brier score.</p>
-        <p>Models are ordered by accuracy, how often the predicted favorite finished ahead. Log loss and Brier score measure the quality of the odds. Lower is better for both.</p>
-        <div class="scores" id="scores"></div>
+        <p>Accuracy is how often the model’s favorite finished ahead. The bars run from 0% to 100%. Log loss and Brier score measure the quality of the odds. Lower is better for both.</p>
+        <table class="score-chart" aria-labelledby="scores-title">
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col" aria-sort="descending">Accuracy</th><th scope="col">Log loss</th><th scope="col">Brier score</th></tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table>
         <details>
           <summary>How the scores are calculated</summary>
           <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
@@ -79,13 +84,13 @@
         </details>
       </section>
       <div class="analysis">
-        <section class="panel">
+        <section class="panel" aria-labelledby="calibration-title">
           <div class="panel-head">
-            <h2>Calibration</h2>
-            <p>At 70% confidence, favorites should finish ahead about seven times in ten. Points near the dashed line match the outcomes. Below it, the model was too confident. Above it, it was too cautious.</p>
+            <h2 id="calibration-title">Did the predicted odds match the results?</h2>
+            <p id="calibration-help">This chart shows calibration. Each dot groups predictions with similar odds. If favorites predicted at 80% won 80% of the time, the dot lands on the dashed line. A dot above the line means the model was too cautious. Below the line, it was too confident.</p>
           </div>
           <div id="calibration-legend" class="legend"></div>
-          <div class="plot"><canvas id="calibration" role="img" aria-label="Calibration chart. Details are available in the table."></canvas></div>
+          <div class="plot"><canvas id="calibration" role="img" aria-label="Predicted and actual favorite win rates" aria-describedby="calibration-help"></canvas></div>
           <details>
             <summary>Calibration data</summary>
             <div class="scroll"><table id="calibration-table"></table></div>

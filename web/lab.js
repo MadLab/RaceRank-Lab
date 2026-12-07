@@ -59,7 +59,7 @@ function drawCalibration(report) {
   canvas.height = Math.floor(height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
-  const left = 42, right = width - 15, top = 17, bottom = height - 34;
+  const left = 58, right = width - 18, top = 17, bottom = height - 34;
   const minimum = Math.min(.5, ...report.models.flatMap(model => model.evaluation.calibration.filter(b => b.pairs).map(b => b.accuracy)));
   const yMin = Math.floor(minimum * 10) / 10;
   const X = n => left + (right - left) * (n - .5) / .5;
@@ -81,7 +81,12 @@ function drawCalibration(report) {
   }
   ctx.textAlign = "center";
   for (let i = 5; i <= 10; i++) ctx.fillText(i * 10 + "%", X(i / 10), bottom + 16);
-  ctx.fillText("Model confidence", (left + right) / 2, height - 2);
+  ctx.fillText("Predicted favorite win rate", (left + right) / 2, height - 2);
+  ctx.save();
+  ctx.translate(11, (top + bottom) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Actual favorite win rate", 0, 0);
+  ctx.restore();
   ctx.strokeStyle = "#697f99";
   ctx.setLineDash([4, 4]);
   line(X(.5), Y(.5), X(1), Y(1));
@@ -149,15 +154,25 @@ function render(source, selected) {
     integer.format(report.protocol.evaluationRaces) + " class results tested",
   ].join(" · ");
   $("scores").replaceChildren(...report.models.map((model, i) => {
-    const div = node("article");
-    div.className = "score";
-    div.style.setProperty("--model", colorFor(model.id, i));
-    const metrics = node("dl");
-    metrics.append(definition("Log loss", decimal(model.evaluation.logLoss, 4)), definition("Brier score", decimal(model.evaluation.brier, 4)));
+    const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
-    div.append(node("h3", label), node("strong", pct(model.evaluation.accuracy, 2)),
-      node("small", "Accuracy · higher is better"), metrics);
-    return div;
+    const row = node("tr");
+    const name = node("th", label);
+    name.scope = "row";
+    const reading = node("div");
+    reading.className = "accuracy-reading";
+    const track = node("span");
+    track.className = "accuracy-track";
+    track.setAttribute("aria-hidden", "true");
+    const bar = node("span");
+    bar.style.backgroundColor = colorFor(model.id, i);
+    bar.style.width = Number.isFinite(accuracy) ? pct(accuracy, 4) : "0%";
+    track.append(bar);
+    reading.append(track, node("strong", pct(accuracy, 2)));
+    const plotted = node("td");
+    plotted.append(reading);
+    row.append(name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
+    return row;
   }));
   $("calibration-legend").replaceChildren(...report.models.map((model, i) => {
     const item = node("span"), dot = node("i");
@@ -166,7 +181,7 @@ function render(source, selected) {
     return item;
   }));
   drawCalibration(report);
-  table("calibration-table", ["Model", "Confidence", "Favorite won", "Pairs"], report.models.flatMap(model =>
+  table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
   $("protocol").replaceChildren(
     definition("Race results", report.dataset.version ? datasetLabel + " · " + report.dataset.version : datasetLabel),
