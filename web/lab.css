@@ -74,6 +74,7 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .report-picker summary { margin-top: 0; }
 .sport-picker { position: relative; min-inline-size: 0; margin: 0 0 9px; padding: 0; border: 0; }
 .sport-picker legend { padding: 0; margin-bottom: 3px; font-size: 14px; font-weight: 700; }
+.sport-picker .intro { margin: 0 0 6px; font-size: 14px; }
 .report-options { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 4px 4px 2px; }
 .report-option { position: relative; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; cursor: pointer; }
 .report-option:hover { background: #ecf2fc; }
