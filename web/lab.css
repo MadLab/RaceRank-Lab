@@ -82,11 +82,11 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
   background: var(--bar-color);
   width: var(--bar-width);
   transform-origin: left;
-  animation: race-in 200ms ease-out var(--bar-delay) both;
+  animation: race-in 420ms ease-in-out var(--bar-delay) both;
 }
 .report-placeholder-bars span:nth-child(1) { --bar-color: #1859b5; --bar-width: 78%; --bar-delay: 0ms; }
-.report-placeholder-bars span:nth-child(2) { --bar-color: #007c83; --bar-width: 63%; --bar-delay: 25ms; }
-.report-placeholder-bars span:nth-child(3) { --bar-color: #ad5100; --bar-width: 70%; --bar-delay: 50ms; }
+.report-placeholder-bars span:nth-child(2) { --bar-color: #007c83; --bar-width: 63%; --bar-delay: 75ms; }
+.report-placeholder-bars span:nth-child(3) { --bar-color: #ad5100; --bar-width: 70%; --bar-delay: 150ms; }
 @keyframes race-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) {
   .report-placeholder-bars span::after { animation: none; }

@@ -266,7 +266,7 @@ function moveScoreRows(body, rows) {
   offsets.forEach((offset, i) => {
     if (Math.abs(offset) >= 1) {
       rows[i].animate([{transform: `translateY(${offset}px)`}, {transform: "translateY(0)"}],
-        {duration: 185, easing: "ease-out"});
+        {duration: 330, easing: "ease-out"});
     }
   });
 }
@@ -355,7 +355,7 @@ function render(source) {
   }
   if (replacing && !reducedMotion.matches) {
     for (const id of ["results", "scores", "calibration"]) {
-      $(id).animate([{opacity: 0.8}, {opacity: 1}], {duration: 170, easing: "ease-out"});
+      $(id).animate([{opacity: 0.9}, {opacity: 1}], {duration: 190, easing: "ease-out"});
     }
   }
 }
@@ -404,7 +404,7 @@ async function loadReport(choice, {animate = true, initialAnchor} = {}) {
   const name = choice.value;
   $("error").hidden = true;
   setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
-  const reveal = animate && !reducedMotion.matches ? new Promise(resolve => setTimeout(resolve, 260)) : undefined;
+  const reveal = animate && !reducedMotion.matches ? new Promise(resolve => setTimeout(resolve, 600)) : undefined;
   try {
     const [report] = await Promise.all([getExampleReport(name), reveal]);
     if (request === sequence) {
