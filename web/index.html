@@ -24,9 +24,8 @@
     </div>
   </header>
   <main class="wrap">
-    <fieldset id="report-options" class="sport-picker">
-      <legend>Explore sports</legend>
-      <p class="intro">Choose a sport, or open your own league’s results, to see which rating models predict it most accurately (each learns from earlier results, then is scored on predicting later ones).</p>
+    <fieldset id="report-options" class="sport-picker" aria-labelledby="sports-title" aria-describedby="sports-intro">
+      <legend><span id="sports-title">Explore sports</span> <span id="sports-intro" class="intro">Choose a sport, or open your own league’s results, to see which rating models predict it most accurately.</span></legend>
       <div class="report-options">
         <label class="report-option"><input type="radio" name="dataset" value="rc" checked><span>RC Racing</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="f1"><span>Formula 1</span></label>
