@@ -26,6 +26,6 @@ Within each competition, all models predict the same later finishing orders. For
 
 The standalone Glicko-2 entry uses its standard rating defaults, equal-weight head-to-head outcomes, and calendar-week updates. RaceRank is a separate entry with its own field weights, newcomer priors, and probability rules. The Lab estimates outcome probabilities from each model’s predicted field. Each race contributes equal weight to the headline scores.
 
-SpringRank, Whole-History Rating and KickScore run offline for all eight examples and score the same evaluation fields as the browser models. Each fits strictly earlier results before each day’s forecasts. The reports record the number of capped fits. KickScore reached its cap in one of 185 RC fits. [SpringRank and Whole-History Rating settings](../tools/offline/README.md) · [KickScore settings](../tools/kickscore/README.md)
+SpringRank, Whole-History Rating and KickScore are precomputed for all eight examples and score the same evaluation fields as the other models. Each fits strictly earlier results before each day’s forecasts. The reports record the number of capped fits. KickScore reached its cap in one of 185 RC fits. [SpringRank and Whole-History Rating settings](../tools/offline/README.md) · [KickScore settings](../tools/kickscore/README.md)
 
 [Run a league comparison on RaceRank Lab](https://madlab.github.io/RaceRank-Lab/#test) · [Sources and reproduction](../data/README.md)

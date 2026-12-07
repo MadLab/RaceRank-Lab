@@ -6,6 +6,7 @@ import {bradleyTerry} from "../lib/bradley-terry.js";
 import {convertCsv, parseCsv} from "../lib/csv-results.js";
 import {readDataset} from "../lib/dataset.js";
 import {standardGlicko2} from "../lib/standard-glicko2.js";
+import {leagueModels} from "../lib/models.js";
 
 test("maps named results, quoted racers, and multiple heats on one race day", () => {
   const csv = parseCsv('Finish,Round,Driver,Category,Event Date\n1,A,"Cam, Jr.",Open,2026-01-03\n2,A,Alex,Open,2026-01-03\n2,B,"Cam, Jr.",Open,2026-01-03\n1,B,Alex,Open,2026-01-03\nDNS,B,Lee,Open,2026-01-03');
@@ -34,13 +35,36 @@ test("standard Glicko-2 batches a week without RaceRank weighting or priors", ()
 test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
   const dataset = await readDataset(new URL("../data/examples/f1-recent.json", import.meta.url));
   const report = benchmark(dataset, {league: true, details: false});
-  assert.equal(report.models.length, 8);
+  assert.equal(report.models.length, 10);
   assert.equal(report.models.find(model => model.id === "standard-glicko2").label, "Glicko-2");
   assert.equal(report.models.find(model => model.id === "glicko2").label, "RaceRank");
   assert.equal(report.models.find(model => model.id === "elo-mmr").label, "Elo-MMR");
   assert.equal(report.models.find(model => model.id === "bradley-terry").label, "Bradley–Terry");
+  assert.equal(report.models.find(model => model.id === "springrank").label, "SpringRank");
+  assert.equal(report.models.find(model => model.id === "whole-history-rating").label, "Whole-History Rating");
   assert.equal(new Set(report.models.map(model => model.evaluation.pairs)).size, 1);
   assert.ok(report.models.every(model => Number.isFinite(model.evaluation.logLoss)));
+});
+
+test("history models score from earlier days and expose ratings after the full day", () => {
+  const order = (first, second) => [{id: first, place: 1}, {id: second, place: 2}];
+  const races = [
+    {id: "first", day: 1, pool: "open", field: order("A", "B")},
+    {id: "same-day", day: 1, pool: "open", field: order("A", "B")},
+    {id: "other-pool", day: 2, pool: "other", field: order("A", "B")},
+    {id: "next-day", day: 2, pool: "open", field: order("A", "B")},
+  ];
+  for (const id of ["springrank", "whole-history-rating"]) {
+    const model = leagueModels.find(entry => entry.id === id);
+    const {reports, evaluation} = replay(races, model, model.candidates[0], {tuneFrom: 1, evaluateFrom: 1, details: true});
+    assert.equal(evaluation.pairs, 4);
+    assert.equal(reports.get("first").pairs[0].probability, 0.5);
+    assert.deepEqual(reports.get("first"), reports.get("same-day"));
+    assert.equal(reports.get("other-pool").pairs[0].probability, 0.5);
+    assert.ok(reports.get("next-day").pairs[0].probability > 0.5);
+    assert.ok(reports.get("first").racers[0].after > reports.get("first").racers[0].before);
+    assert.equal(reports.get("first").racers[0].after, reports.get("next-day").racers[0].before);
+  }
 });
 
 test("Bradley–Terry fits earlier days and treats tied results symmetrically", () => {

@@ -1,6 +1,6 @@
 import {readFile} from "node:fs/promises";
-import {fitSpringRank} from "@madlab/springrank-js";
 import {replay} from "../../lib/benchmark.js";
+import {springRank, springRankSettings as settings} from "../../lib/history-models.js";
 
 const [input] = process.argv.slice(2);
 if (!input) throw new Error("Usage: node tools/offline/springrank.mjs TARGETS.json");
@@ -13,33 +13,12 @@ if (races.some((race, index) => index && race.day < races[index - 1].day)) {
   throw new Error("The target races must be in chronological order");
 }
 
-const settings = {alpha: 0, maxBeta: 20, tolerance: 1e-10};
 let fits = 0, nonconverged = 0;
 const model = {
-  create() {
-    const comparisons = [];
-    let fitted, lastFitSize;
-    return {
-      snapshot() {
-        if (comparisons.length !== lastFitSize) {
-          fitted = fitSpringRank(comparisons, settings);
-          lastFitSize = comparisons.length;
-          fits++;
-          if (!fitted.diagnostics.converged) nonconverged++;
-        }
-        return {predicts: fitted.predict};
-      },
-      observe(field) {
-        for (const [index, a] of field.entries()) {
-          for (const b of field.slice(index + 1)) {
-            if (a.place === b.place) continue;
-            const [winner, loser] = a.place < b.place ? [a.id, b.id] : [b.id, a.id];
-            comparisons.push({winner, loser});
-          }
-        }
-      },
-    };
-  },
+  create: params => springRank(params, ({converged}) => {
+    fits++;
+    if (!converged) nonconverged++;
+  }),
 };
 const {evaluation} = replay(races, model, settings, {tuneFrom: targets.from, evaluateFrom: targets.from});
 if (evaluation.races !== targets.expected.races || evaluation.pairs !== targets.expected.pairs) {

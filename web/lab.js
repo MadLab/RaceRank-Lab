@@ -12,9 +12,9 @@ const modelStyles = new Map([
   ["elo-mmr", {label: "Elo-MMR", color: "#915a16", pattern: "dotted", access: "Open source", source: "https://github.com/chad3814/elo-mmr"}],
   ["bradley-terry", {label: "Bradley–Terry", color: "#7257b5", pattern: "dashed", access: "Open source",
     source: "https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f"}],
-  ["whole-history-rating", {label: "Whole-History Rating", color: "#007e78", pattern: "dotted", access: "Open source · Offline benchmark",
+  ["whole-history-rating", {label: "Whole-History Rating", color: "#007e78", pattern: "dotted", access: "Open source",
     source: "https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971"}],
-  ["springrank", {label: "SpringRank", color: "#6c6722", pattern: "dashed", access: "Open source · Offline benchmark",
+  ["springrank", {label: "SpringRank", color: "#6c6722", pattern: "dashed", access: "Open source",
     source: "https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45"}],
   ["kickscore", {label: "KickScore", color: "#a33176", access: "Open source · Offline benchmark",
     source: "https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264"}],
@@ -65,7 +65,7 @@ function node(tag, value) {
   if (value != null) el.textContent = value;
   return el;
 }
-function modelName(id, label) {
+function modelName(id, label, source = modelStyles.get(id)?.source) {
   if (id === coinFlip.id) {
     const name = node("button", label);
     name.type = "button";
@@ -81,7 +81,6 @@ function modelName(id, label) {
     });
     return name;
   }
-  const source = modelStyles.get(id)?.source;
   if (!source) return node("span", label);
   const link = node("a", label);
   link.href = source;
@@ -340,7 +339,7 @@ function renderScores(models, reorder = false) {
     const name = node("th");
     name.scope = "row";
     name.id = `score-model-${model.id}`;
-    name.append(modelName(model.id, label));
+    name.append(modelName(model.id, label, model.source));
     const accessType = modelStyles.get(model.id)?.access;
     if (accessType) {
       const access = node("small", accessType);

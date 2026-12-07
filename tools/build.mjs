@@ -36,7 +36,7 @@ for (const path of ["reports/sample.json", "reports/sample-split.json", "reports
 }
 
 // Refresh cached assets and reports together when their contents change.
-const inputs = ["lab.css", "lab.js", "league-worker.js", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
+const inputs = ["lab.css", "lab.js", "league-worker.js", "results-template.csv", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
 const hash = createHash("sha256");
 for (const bytes of await Promise.all(inputs.map(path => readFile(new URL(path, site))))) hash.update(bytes);
 const revision = hash.digest("hex").slice(0, 16);

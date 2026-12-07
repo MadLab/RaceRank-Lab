@@ -1,6 +1,6 @@
 # Whole-History Rating and SpringRank benchmarks
 
-The published Whole-History Rating rows use the MIT-licensed Python implementation at release `v3.7.1` and NumPy `2.3.5`. Comparisons with uploaded results in the browser use the eight browser models. [Pinned Whole-History Rating source](https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971)
+The published Whole-History Rating rows use the MIT-licensed Python implementation at release `v3.7.1` and NumPy `2.3.5`. The browser and league CLI use the pinned MadLab JavaScript port for Whole-History Rating. [Python reference](https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971) · [JavaScript port](https://github.com/MadLab/whole-history-rating-js/tree/a1856170665f356956caf31fe5a891eed93d155f)
 
 Run from the Lab directory with Node 22 or newer and Python 3.11 or newer.
 

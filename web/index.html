@@ -42,7 +42,7 @@
         <div class="league-actions">
           <h2 id="league-title">Compare your own league</h2>
           <label class="file-picker">Open file <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-          <a href="./results-template.csv" download>Download a sample CSV</a>
+          <a href="./results-template.csv?v=__BUILD_REVISION__" download>Download a sample CSV</a>
         </div>
         <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device. Replace the sample rows with your results and keep the header.</p>
         <p>The fictional sample favors RaceRank’s race-day updates to illustrate how they differ from weekly Glicko-2.</p>
@@ -147,13 +147,13 @@
               </div>
               <div>
                 <dt>Whole-History Rating</dt>
-                <dd>Estimates how racers’ strengths change over time. The published benchmark uses the Python implementation and only results from earlier days for each forecast.
-                  <span class="model-sources"><a href="https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971">Pinned Whole-History Rating implementation</a></span>
+                <dd>Estimates how racers’ strengths change over time. The published comparisons use the Python reference. Your results use the JavaScript port.
+                  <span class="model-sources"><a href="https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971">Python reference</a> · <a href="https://github.com/MadLab/whole-history-rating-js/tree/a1856170665f356956caf31fe5a891eed93d155f">JavaScript port</a></span>
                 </dd>
               </div>
               <div>
                 <dt>SpringRank</dt>
-                <dd>Fits racer strengths by treating past wins as connections between racers. The published benchmark uses the JavaScript port and fits each division from earlier results.
+                <dd>Fits racer strengths by treating past wins as connections between racers. The JavaScript port fits each division from earlier results.
                   <span class="model-sources"><a href="https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45">Pinned SpringRank implementation</a></span>
                 </dd>
               </div>

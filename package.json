@@ -22,6 +22,7 @@
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "git+https://github.com/MadLab/RaceRank.git#v0.2.0",
     "@madlab/springrank-js": "git+https://github.com/MadLab/springrank-js.git#a61f28015620eb92cbbead827c93a8caaec44e45",
+    "@madlab/whole-history-rating-js": "git+https://github.com/MadLab/whole-history-rating-js.git#a1856170665f356956caf31fe5a891eed93d155f",
     "bradley-terry": "git+https://github.com/willcoffey/bradley-terry.git#5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f",
     "elo-mmr": "1.3.1",
     "esbuild": "0.25.12",
