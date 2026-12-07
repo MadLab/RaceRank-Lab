@@ -58,7 +58,7 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .report-picker fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
 .report-picker legend { padding: 0; margin-bottom: 12px; font-size: 18px; font-weight: 700; }
 .report-picker summary { margin-top: 0; }
-.report-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.report-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .report-option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .report-option:has(input:checked) { border-color: var(--accent); background: #edf3ff; }
 .report-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }

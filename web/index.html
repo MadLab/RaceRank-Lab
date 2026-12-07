@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find the rating algorithm that best predicts your league. Use your own results or compare models on RC Racing, Formula 1, and World Rowing.">
+  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore RC racing, Formula 1, rowing, and speedcubing.">
   <title>RaceRank Lab · Compare your rating models</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
@@ -57,6 +57,10 @@
           <label class="report-option">
             <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
             <span><strong id="dataset-rowing">World Rowing</strong><span class="report-description" id="dataset-rowing-info">151 men’s single sculls races from six World Championships.</span></span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="dataset" value="cubing" aria-labelledby="dataset-cubing" aria-describedby="dataset-cubing-info">
+            <span><strong id="dataset-cubing">3×3 Speedcubing</strong><span class="report-description" id="dataset-cubing-info">24 world and continental finals. Six held out for testing.</span></span>
           </label>
         </div>
       </fieldset>

@@ -7,8 +7,18 @@
 | RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | RC classes only. The comparison uses finishing orders from 1,332 rating-eligible results and scores 336 later results. |
 | Formula 1 · 2026 | [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), [CC BY 4.0](https://github.com/f1db/f1db/blob/v2026.23.0/LICENSE). | All seven models predict the same classified Grand Prix finishes. The 2026 races were held out of development. Each model could learn from a race after predicting it. The Lab publishes aggregate results for RaceRank F1, RacingRank’s proprietary model. |
 | World Rowing Championships · men’s single sculls | [CC0 Rowing World Championships archive](https://github.com/lindig/rowing-championships/tree/1a69e30c07c8b7c454e8aa28c5c13bd84ba40c79), derived from the [World Rowing Championship Pacing Profile Project](https://github.com/danichusfu/rowing_pacing_profiles). | Senior men’s single sculls at six World Championships between 2010 and 2017. Each field uses official race grouping and positions derived from recorded 2,000 m finish times. The Lab uses athlete and birthday to link records during preparation and ships only stable IDs and places. |
+| 3×3 Speedcubing | [World Cube Association results](https://www.worldcubeassociation.org/export/results) | 24 world and continental 3×3 finals from 2014–2025. We used official finishing positions for competitors with a valid average, linked appearances by WCA ID, and gave each competition its published start date. The Lab publishes aggregate scores. |
 
 Race records from private club studies remain in the source workspace. Their published study reports contain aggregate statistics. Each public example and every published study stays within its own competition.
+
+The speedcubing sample uses the competition IDs below. The WCA competition results endpoint is `/api/v0/competitions/{id}/results`. Keep event `333`, final round `f`, and average greater than zero. Use the published `pos` as the finishing place.
+
+```text
+Euro2014 AsianChampionship2014 WC2015 Euro2016 AsianChampionship2016 WC2017
+Euro2018 AsianChampionship2018 SouthAmericanChampionship2018 WC2019
+NAC2022 Euro2022 SAC2022 RubiksWCAAsianChampionship2022 WCAAfricanChampionship2022 OC2022
+WC2023 NAC2024 SAC2024 Euro2024 RubiksWCAAfricanChampionship2024 RubiksWCAAsianChampionship2024 OC2024 WC2025
+```
 
 ## Reproduce the named studies
 
