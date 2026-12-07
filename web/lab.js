@@ -147,7 +147,7 @@ function render(source, selected) {
   const isArchive = selected === "archive-summary";
   const isSample = selected === "sample" || selected === "sample-split";
   $("archive-finding").hidden = !isArchive;
-  const datasetLabel = isSample ? "Simulated season" : report.dataset.label;
+  const datasetLabel = isSample ? "Synthetic data" : report.dataset.label;
   $("coverage").textContent = [
     integer.format(report.dataset.events) + " events",
     integer.format(report.dataset.usable) + " class results used",

@@ -1,0 +1,1828 @@
+{
+  "schemaVersion": 1,
+  "datasets": [
+    {
+      "schemaVersion": 1,
+      "dataset": {
+        "label": "Historical archive",
+        "days": 1152,
+        "ratedOnly": false
+      },
+      "protocol": {
+        "fractions": [
+          0.4,
+          0.55,
+          0.7,
+          0.85,
+          1
+        ],
+        "tuningMetric": "logLoss",
+        "blockSize": 14,
+        "samples": 4000,
+        "glicko1Candidates": [
+          {
+            "startingRd": 150,
+            "c": 5
+          },
+          {
+            "startingRd": 150,
+            "c": 10
+          },
+          {
+            "startingRd": 150,
+            "c": 20
+          },
+          {
+            "startingRd": 200,
+            "c": 5
+          },
+          {
+            "startingRd": 200,
+            "c": 10
+          },
+          {
+            "startingRd": 200,
+            "c": 20
+          },
+          {
+            "startingRd": 350,
+            "c": 5
+          },
+          {
+            "startingRd": 350,
+            "c": 10
+          },
+          {
+            "startingRd": 350,
+            "c": 20
+          }
+        ],
+        "glicko2Candidates": [
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.12
+          }
+        ],
+        "reference": {
+          "tau": 0.5,
+          "startingRd": 200,
+          "startingVolatility": 0.06
+        }
+      },
+      "windows": [
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 20
+            },
+            "validation": {
+              "races": 288,
+              "pairs": 11646,
+              "accuracy": 0.7053121221958776,
+              "logLoss": 0.5694413785517985,
+              "brier": 0.1936894812461146
+            },
+            "test": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6830463673094084,
+              "logLoss": 0.5884603886177783,
+              "brier": 0.2016442159852501
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.12
+            },
+            "validation": {
+              "races": 288,
+              "pairs": 11646,
+              "accuracy": 0.705683538346796,
+              "logLoss": 0.5694686173706577,
+              "brier": 0.19368539211800923
+            },
+            "test": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6826408459851638,
+              "logLoss": 0.5889265268457053,
+              "brier": 0.2018283016441064
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 288,
+              "pairs": 11646,
+              "accuracy": 0.7044297466008147,
+              "logLoss": 0.5719702770223895,
+              "brier": 0.19490342167298655
+            },
+            "test": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6853326318777151,
+              "logLoss": 0.587448715116604,
+              "brier": 0.20098351668567302
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10
+            },
+            "validation": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6856765946146168,
+              "logLoss": 0.585509119949831,
+              "brier": 0.20040544872630117
+            },
+            "test": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6737296252677171,
+              "logLoss": 0.6049199311267043,
+              "brier": 0.20857565281367121
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6855392377333759,
+              "logLoss": 0.5855178347282972,
+              "brier": 0.20041793993451668
+            },
+            "test": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6738583487595816,
+              "logLoss": 0.6048465818008139,
+              "brier": 0.20855297879936185
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 311,
+              "pairs": 36518,
+              "accuracy": 0.6853326318777151,
+              "logLoss": 0.587448715116604,
+              "brier": 0.20098351668567302
+            },
+            "test": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6688700095964736,
+              "logLoss": 0.6069910501647833,
+              "brier": 0.20956968156203534
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 20
+            },
+            "validation": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6771310955155964,
+              "logLoss": 0.6041801491059721,
+              "brier": 0.20830946059721053
+            },
+            "test": {
+              "races": 356,
+              "pairs": 62907,
+              "accuracy": 0.694668134464289,
+              "logLoss": 0.5783712048935894,
+              "brier": 0.19741157214716246
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.12
+            },
+            "validation": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6729830933537261,
+              "logLoss": 0.6041615374848653,
+              "brier": 0.20830560804727805
+            },
+            "test": {
+              "races": 356,
+              "pairs": 62907,
+              "accuracy": 0.6952373410331071,
+              "logLoss": 0.5785817428319269,
+              "brier": 0.19750041595364745
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 384,
+              "pairs": 65876,
+              "accuracy": 0.6688700095964736,
+              "logLoss": 0.6069910501647833,
+              "brier": 0.20956968156203534
+            },
+            "test": {
+              "races": 356,
+              "pairs": 62907,
+              "accuracy": 0.69779390665771,
+              "logLoss": 0.5816904674474156,
+              "brier": 0.19875684006058325
+            }
+          }
+        }
+      ],
+      "totals": {
+        "glicko1": {
+          "races": 1051,
+          "pairs": 165301,
+          "accuracy": 0.6835789269317947,
+          "logLoss": 0.5910566920598482,
+          "brier": 0.20274302715152442
+        },
+        "glicko2": {
+          "races": 1051,
+          "pairs": 165301,
+          "accuracy": 0.6836987653975748,
+          "logLoss": 0.5912391414925715,
+          "brier": 0.2028193089912184
+        },
+        "reference": {
+          "races": 1051,
+          "pairs": 165301,
+          "accuracy": 0.6835386897898768,
+          "logLoss": 0.5926383635355097,
+          "brier": 0.20336638103771035
+        }
+      },
+      "differences": {
+        "tunedVersusGlicko1": {
+          "accuracy": {
+            "difference": 0.00011983846578046217,
+            "interval": [
+              -0.0007005592214017771,
+              0.0010003870077079941
+            ]
+          },
+          "logLoss": {
+            "difference": 0.00018244943272279138,
+            "interval": [
+              0.00006099636738891319,
+              0.00030284313810747594
+            ]
+          },
+          "brier": {
+            "difference": 0.00007628183969381048,
+            "interval": [
+              0.00002423672496683298,
+              0.00012638291451527836
+            ]
+          }
+        },
+        "tunedVersusReference": {
+          "accuracy": {
+            "difference": 0.00016007560769872313,
+            "interval": [
+              -0.004502348849436676,
+              0.0044933535987218415
+            ]
+          },
+          "logLoss": {
+            "difference": -0.0013992220429378034,
+            "interval": [
+              -0.0032174518700667978,
+              0.0004892547189478811
+            ]
+          },
+          "brier": {
+            "difference": -0.0005470720464918901,
+            "interval": [
+              -0.0013724830324046164,
+              0.0002724141847137287
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "dataset": {
+        "label": "Rating-eligible historical archive",
+        "days": 1019,
+        "ratedOnly": true
+      },
+      "protocol": {
+        "fractions": [
+          0.4,
+          0.55,
+          0.7,
+          0.85,
+          1
+        ],
+        "tuningMetric": "logLoss",
+        "blockSize": 14,
+        "samples": 4000,
+        "glicko1Candidates": [
+          {
+            "startingRd": 150,
+            "c": 5
+          },
+          {
+            "startingRd": 150,
+            "c": 10
+          },
+          {
+            "startingRd": 150,
+            "c": 20
+          },
+          {
+            "startingRd": 200,
+            "c": 5
+          },
+          {
+            "startingRd": 200,
+            "c": 10
+          },
+          {
+            "startingRd": 200,
+            "c": 20
+          },
+          {
+            "startingRd": 350,
+            "c": 5
+          },
+          {
+            "startingRd": 350,
+            "c": 10
+          },
+          {
+            "startingRd": 350,
+            "c": 20
+          }
+        ],
+        "glicko2Candidates": [
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.12
+          }
+        ],
+        "reference": {
+          "tau": 0.5,
+          "startingRd": 200,
+          "startingVolatility": 0.06
+        }
+      },
+      "windows": [
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 20
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.7036716450728816,
+              "logLoss": 0.5754506705083944,
+              "brier": 0.19564874804496943
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6700186143021288,
+              "logLoss": 0.5962596759922117,
+              "brier": 0.20491617874425191
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.12
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.7040443942020662,
+              "logLoss": 0.5754506992541695,
+              "brier": 0.19562403474928483
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6694269087691733,
+              "logLoss": 0.5967625094179804,
+              "brier": 0.20512428857561157
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.7004189694142321,
+              "logLoss": 0.5783991349291295,
+              "brier": 0.19716693538671806
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6770098665274282,
+              "logLoss": 0.5930600708567697,
+              "brier": 0.20335931334523868
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6768954570092316,
+              "logLoss": 0.5925624059496387,
+              "brier": 0.20327079147072524
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6711407264917043,
+              "logLoss": 0.6032219391374279,
+              "brier": 0.20841178193785798
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6772345275875081,
+              "logLoss": 0.5926056304537423,
+              "brier": 0.20330255928615917
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6712272517371307,
+              "logLoss": 0.6031784384806144,
+              "brier": 0.2083931959423717
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6770098665274282,
+              "logLoss": 0.5930600708567697,
+              "brier": 0.20335931334523868
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6683157663891593,
+              "logLoss": 0.603886391382846,
+              "brier": 0.20864590667360075
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6711407264917043,
+              "logLoss": 0.6032219391374279,
+              "brier": 0.20841178193785798
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.7001514637690756,
+              "logLoss": 0.5762200237951249,
+              "brier": 0.19657180360164886
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6712272517371307,
+              "logLoss": 0.6031784384806144,
+              "brier": 0.2083931959423717
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.6993537579790358,
+              "logLoss": 0.5760893509328098,
+              "brier": 0.19651223279598104
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6683157663891593,
+              "logLoss": 0.603886391382846,
+              "brier": 0.20864590667360075
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.6994262534798966,
+              "logLoss": 0.5792793000905068,
+              "brier": 0.1978079386921287
+            }
+          }
+        }
+      ],
+      "totals": {
+        "glicko1": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6801316163929135,
+          "logLoss": 0.5923773237188761,
+          "brier": 0.20351963213860455
+        },
+        "glicko2": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6797237645121902,
+          "logLoss": 0.5924747335002666,
+          "brier": 0.20355796612202698
+        },
+        "reference": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6810184627348979,
+          "logLoss": 0.5926175492348646,
+          "brier": 0.20352236806941834
+        }
+      },
+      "differences": {
+        "tunedVersusGlicko1": {
+          "accuracy": {
+            "difference": -0.0004078518807237492,
+            "interval": [
+              -0.0017176110858030886,
+              0.0007664000256086051
+            ]
+          },
+          "logLoss": {
+            "difference": 0.00009740978138971913,
+            "interval": [
+              -0.0000064673721773654425,
+              0.00019878059905807703
+            ]
+          },
+          "brier": {
+            "difference": 0.00003833398342250365,
+            "interval": [
+              -0.000004574870294177869,
+              0.00008142133983910619
+            ]
+          }
+        },
+        "tunedVersusReference": {
+          "accuracy": {
+            "difference": -0.0012946982227078224,
+            "interval": [
+              -0.005739096309095015,
+              0.003542466086315625
+            ]
+          },
+          "logLoss": {
+            "difference": -0.0001428157345985551,
+            "interval": [
+              -0.001640618964187411,
+              0.0013136500179721194
+            ]
+          },
+          "brier": {
+            "difference": 0.00003559805260873605,
+            "interval": [
+              -0.0006065020703149315,
+              0.0006826529527978481
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "dataset": {
+        "label": "Rating-eligible archive with qualifying",
+        "days": 1019,
+        "ratedOnly": true,
+        "qualifyingFields": 1475
+      },
+      "protocol": {
+        "fractions": [
+          0.4,
+          0.55,
+          0.7,
+          0.85,
+          1
+        ],
+        "tuningMetric": "logLoss",
+        "blockSize": 14,
+        "samples": 4000,
+        "glicko1Candidates": [
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0.25
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0.5
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 1
+          }
+        ],
+        "glicko2Candidates": [
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0.25
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0.5
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 1
+          }
+        ],
+        "reference": {
+          "tau": 0.5,
+          "startingRd": 350,
+          "startingVolatility": 0.06,
+          "qualifyingWeight": 0
+        }
+      },
+      "windows": [
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.6933616510577615,
+              "logLoss": 0.5690116456721124,
+              "brier": 0.192895428003037
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6842908899346213,
+              "logLoss": 0.586866275292255,
+              "brier": 0.1993128922377307
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.6964854643485539,
+              "logLoss": 0.5687844030529184,
+              "brier": 0.1927978653555986
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6858898001024065,
+              "logLoss": 0.5866923564573318,
+              "brier": 0.1992908275929422
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 254,
+              "pairs": 11294,
+              "accuracy": 0.7025539934353774,
+              "logLoss": 0.5762952548498631,
+              "brier": 0.19632355291223696
+            },
+            "test": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6772345275875081,
+              "logLoss": 0.5926056304537423,
+              "brier": 0.20330255928615917
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 0.5
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6848979890328327,
+              "logLoss": 0.5863705610385358,
+              "brier": 0.19987213928698896
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6807285080974597,
+              "logLoss": 0.5946760172221552,
+              "brier": 0.204564823436981
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0.5
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6852458099085872,
+              "logLoss": 0.5862704779396475,
+              "brier": 0.19986446351216927
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6811431500564289,
+              "logLoss": 0.5945622145199405,
+              "brier": 0.20452675144705398
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 270,
+              "pairs": 34111,
+              "accuracy": 0.6772345275875081,
+              "logLoss": 0.5926056304537423,
+              "brier": 0.20330255928615917
+            },
+            "test": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6712272517371307,
+              "logLoss": 0.6031784384806144,
+              "brier": 0.2083931959423717
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6816511872062948,
+              "logLoss": 0.5946301952213477,
+              "brier": 0.20409259009604677
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.7116520243214162,
+              "logLoss": 0.567429993059023,
+              "brier": 0.19267545423656732
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.68089866132119,
+              "logLoss": 0.5944879612867098,
+              "brier": 0.20405025438877747
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.7094956961163468,
+              "logLoss": 0.5672479424525971,
+              "brier": 0.1926104071727149
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 322,
+              "pairs": 63241,
+              "accuracy": 0.6712272517371307,
+              "logLoss": 0.6031784384806144,
+              "brier": 0.2083931959423717
+            },
+            "test": {
+              "races": 281,
+              "pairs": 62319,
+              "accuracy": 0.6993537579790358,
+              "logLoss": 0.5760893509328098,
+              "brier": 0.19651223279598104
+            }
+          }
+        }
+      ],
+      "totals": {
+        "glicko1": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6917838931546946,
+          "logLoss": 0.5834907215624605,
+          "brier": 0.1991135815479617
+        },
+        "glicko2": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6917372634072324,
+          "logLoss": 0.5833363587034142,
+          "brier": 0.1990717775848552
+        },
+        "reference": {
+          "races": 873,
+          "pairs": 159671,
+          "accuracy": 0.6821384919817781,
+          "logLoss": 0.5911891008309147,
+          "brier": 0.2029945446922994
+        }
+      },
+      "differences": {
+        "tunedVersusGlicko1": {
+          "accuracy": {
+            "difference": -0.000046629747462143806,
+            "interval": [
+              -0.0010312051724442807,
+              0.0009051853726681507
+            ]
+          },
+          "logLoss": {
+            "difference": -0.00015436285904694492,
+            "interval": [
+              -0.0002743861716965546,
+              -0.000034961075725117135
+            ]
+          },
+          "brier": {
+            "difference": -0.0000418039631064016,
+            "interval": [
+              -0.00008293311496826206,
+              0.000001377880091770084
+            ]
+          }
+        },
+        "tunedVersusReference": {
+          "accuracy": {
+            "difference": 0.009598771425453862,
+            "interval": [
+              0.004695214249255425,
+              0.01391370607643523
+            ]
+          },
+          "logLoss": {
+            "difference": -0.007852742127500135,
+            "interval": [
+              -0.011349294407059637,
+              -0.00440502121562815
+            ]
+          },
+          "brier": {
+            "difference": -0.003922767107444079,
+            "interval": [
+              -0.005346186045977384,
+              -0.002537419847785688
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "dataset": {
+        "label": "Synthetic archive",
+        "days": 2500,
+        "ratedOnly": false
+      },
+      "protocol": {
+        "fractions": [
+          0.4,
+          0.55,
+          0.7,
+          0.85,
+          1
+        ],
+        "tuningMetric": "logLoss",
+        "blockSize": 14,
+        "samples": 4000,
+        "glicko1Candidates": [
+          {
+            "startingRd": 150,
+            "c": 5
+          },
+          {
+            "startingRd": 150,
+            "c": 10
+          },
+          {
+            "startingRd": 150,
+            "c": 20
+          },
+          {
+            "startingRd": 200,
+            "c": 5
+          },
+          {
+            "startingRd": 200,
+            "c": 10
+          },
+          {
+            "startingRd": 200,
+            "c": 20
+          },
+          {
+            "startingRd": 350,
+            "c": 5
+          },
+          {
+            "startingRd": 350,
+            "c": 10
+          },
+          {
+            "startingRd": 350,
+            "c": 20
+          }
+        ],
+        "glicko2Candidates": [
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 150,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 200,
+            "startingVolatility": 0.12
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.035
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.12
+          }
+        ],
+        "reference": {
+          "tau": 0.5,
+          "startingRd": 200,
+          "startingVolatility": 0.06
+        }
+      },
+      "windows": [
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 5
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.7586572686277608,
+              "logLoss": 0.5098338919146805,
+              "brier": 0.16909514947197435
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7566427886688593,
+              "logLoss": 0.50681191118719,
+              "brier": 0.16770119618602095
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.035
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.757865961232253,
+              "logLoss": 0.5120934845748147,
+              "brier": 0.16979855998026222
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.755358461739679,
+              "logLoss": 0.5093247312539841,
+              "brier": 0.16850281992997898
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.7517728258089368,
+              "logLoss": 0.5284024561225651,
+              "brier": 0.1752397991580565
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.751460509258998,
+              "logLoss": 0.5274790445332626,
+              "brier": 0.17476877141763125
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 5
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7566427886688593,
+              "logLoss": 0.50681191118719,
+              "brier": 0.16770119618602095
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7659606191190428,
+              "logLoss": 0.5036355450235459,
+              "brier": 0.16642054653228472
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.035
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.755358461739679,
+              "logLoss": 0.5093247312539841,
+              "brier": 0.16850281992997898
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7635081518696373,
+              "logLoss": 0.5061091206007509,
+              "brier": 0.16722634981631362
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.751460509258998,
+              "logLoss": 0.5274790445332626,
+              "brier": 0.17476877141763125
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7549597554257663,
+              "logLoss": 0.5237385288209027,
+              "brier": 0.17320987820862876
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 5
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7659606191190428,
+              "logLoss": 0.5036355450235459,
+              "brier": 0.16642054653228472
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7650336619268882,
+              "logLoss": 0.499217499756606,
+              "brier": 0.16494387589543968
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.035
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7635081518696373,
+              "logLoss": 0.5061091206007509,
+              "brier": 0.16722634981631362
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7631374372912998,
+              "logLoss": 0.5017145301236245,
+              "brier": 0.16574223048007355
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 200,
+              "startingVolatility": 0.06
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7549597554257663,
+              "logLoss": 0.5237385288209027,
+              "brier": 0.17320987820862876
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7572118319364526,
+              "logLoss": 0.5185263228226511,
+              "brier": 0.17121453563980524
+            }
+          }
+        }
+      ],
+      "totals": {
+        "glicko1": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.762596784008494,
+          "logLoss": 0.5032220208923469,
+          "brier": 0.16635421051442484
+        },
+        "glicko2": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.7607110523333999,
+          "logLoss": 0.5057162075785567,
+          "brier": 0.1671561870606586
+        },
+        "reference": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.7545534509712603,
+          "logLoss": 0.5232484354277002,
+          "brier": 0.17306392637740411
+        }
+      },
+      "differences": {
+        "tunedVersusGlicko1": {
+          "accuracy": {
+            "difference": -0.001885731675093523,
+            "interval": [
+              -0.0034186529750648165,
+              -0.0006131234640733542
+            ]
+          },
+          "logLoss": {
+            "difference": 0.0024941866862107295,
+            "interval": [
+              0.0022239919274691265,
+              0.0027524990777361555
+            ]
+          },
+          "brier": {
+            "difference": 0.0008019765462339336,
+            "interval": [
+              0.0006908404975297632,
+              0.0009082978018593692
+            ]
+          }
+        },
+        "tunedVersusReference": {
+          "accuracy": {
+            "difference": 0.006157601362140034,
+            "interval": [
+              0.0024814601388200514,
+              0.009546472762331117
+            ]
+          },
+          "logLoss": {
+            "difference": -0.017532227849142528,
+            "interval": [
+              -0.0191395802269454,
+              -0.015853260062625656
+            ]
+          },
+          "brier": {
+            "difference": -0.005907739316745684,
+            "interval": [
+              -0.006582734899426236,
+              -0.0051995055014861175
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "dataset": {
+        "label": "Synthetic archive with qualifying",
+        "days": 2500,
+        "ratedOnly": false,
+        "qualifyingFields": 4889
+      },
+      "protocol": {
+        "fractions": [
+          0.4,
+          0.55,
+          0.7,
+          0.85,
+          1
+        ],
+        "tuningMetric": "logLoss",
+        "blockSize": 14,
+        "samples": 4000,
+        "glicko1Candidates": [
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0.25
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 0.5
+          },
+          {
+            "startingRd": 350,
+            "c": 10,
+            "qualifyingWeight": 1
+          }
+        ],
+        "glicko2Candidates": [
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0.25
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 0.5
+          },
+          {
+            "tau": 0.5,
+            "startingRd": 350,
+            "startingVolatility": 0.06,
+            "qualifyingWeight": 1
+          }
+        ],
+        "reference": {
+          "tau": 0.5,
+          "startingRd": 350,
+          "startingVolatility": 0.06,
+          "qualifyingWeight": 0
+        }
+      },
+      "windows": [
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.7615189981354084,
+              "logLoss": 0.5002583729296673,
+              "brier": 0.1655743232331082
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7599197525782723,
+              "logLoss": 0.4966841561834798,
+              "brier": 0.16398330039649978
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.7608369119034238,
+              "logLoss": 0.5012548444908268,
+              "brier": 0.1658937669910641
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7595238217549519,
+              "logLoss": 0.4978019473134947,
+              "brier": 0.16435707541895772
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 729,
+              "pairs": 70294,
+              "accuracy": 0.755953680424688,
+              "logLoss": 0.5228894337023244,
+              "brier": 0.17344544613157767
+            },
+            "test": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.753148638776392,
+              "logLoss": 0.5208674896580571,
+              "brier": 0.17247143079331906
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7599197525782723,
+              "logLoss": 0.4966841561834798,
+              "brier": 0.16398330039649978
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.766295696427257,
+              "logLoss": 0.4932881912374368,
+              "brier": 0.1625522201720972
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.7595238217549519,
+              "logLoss": 0.4978019473134947,
+              "brier": 0.16435707541895772
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7657553886373488,
+              "logLoss": 0.49444047489815407,
+              "brier": 0.162931376335148
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 728,
+              "pairs": 87609,
+              "accuracy": 0.753148638776392,
+              "logLoss": 0.5208674896580571,
+              "brier": 0.17247143079331906
+            },
+            "test": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7588732779622,
+              "logLoss": 0.517715487934269,
+              "brier": 0.17122500756809228
+            }
+          }
+        },
+        {
+          "glicko1": {
+            "settings": {
+              "startingRd": 350,
+              "c": 10,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.766295696427257,
+              "logLoss": 0.4932881912374368,
+              "brier": 0.1625522201720972
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7675207305712797,
+              "logLoss": 0.4881812977634303,
+              "brier": 0.1606826903684622
+            }
+          },
+          "glicko2": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 1
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7657553886373488,
+              "logLoss": 0.49444047489815407,
+              "brier": 0.162931376335148
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7662449125150834,
+              "logLoss": 0.48934765147816645,
+              "brier": 0.16105726564425524
+            }
+          },
+          "reference": {
+            "settings": {
+              "tau": 0.5,
+              "startingRd": 350,
+              "startingVolatility": 0.06,
+              "qualifyingWeight": 0
+            },
+            "validation": {
+              "races": 759,
+              "pairs": 95966,
+              "accuracy": 0.7588732779622,
+              "logLoss": 0.517715487934269,
+              "brier": 0.17122500756809228
+            },
+            "test": {
+              "races": 731,
+              "pairs": 78771,
+              "accuracy": 0.7595242593814308,
+              "logLoss": 0.5136761799981443,
+              "brier": 0.1697943023459451
+            }
+          }
+        }
+      ],
+      "totals": {
+        "glicko1": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.7646067031167161,
+          "logLoss": 0.4927197166437583,
+          "brier": 0.162405781992164
+        },
+        "glicko2": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.7638713765833542,
+          "logLoss": 0.49386531619588064,
+          "brier": 0.1627816621863522
+        },
+        "reference": {
+          "races": 2218,
+          "pairs": 262346,
+          "accuracy": 0.7572088641164786,
+          "logLoss": 0.5174187896266085,
+          "brier": 0.17116258673426696
+        }
+      },
+      "differences": {
+        "tunedVersusGlicko1": {
+          "accuracy": {
+            "difference": -0.0007353265333621308,
+            "interval": [
+              -0.001823432666485203,
+              -0.00004948404233254606
+            ]
+          },
+          "logLoss": {
+            "difference": 0.0011455995521226288,
+            "interval": [
+              0.001066273937092178,
+              0.0012252320297208817
+            ]
+          },
+          "brier": {
+            "difference": 0.0003758801941883355,
+            "interval": [
+              0.0003456653400622779,
+              0.0004061269667430462
+            ]
+          }
+        },
+        "tunedVersusReference": {
+          "accuracy": {
+            "difference": 0.006662512466875412,
+            "interval": [
+              0.0031803453521229877,
+              0.010021025796851938
+            ]
+          },
+          "logLoss": {
+            "difference": -0.023553473430728288,
+            "interval": [
+              -0.02517861779200656,
+              -0.021917628039731678
+            ]
+          },
+          "brier": {
+            "difference": -0.008380924547914764,
+            "interval": [
+              -0.009075578277728015,
+              -0.007669122662819926
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { Player as GlickoPlayer, idle as idleGlicko, rate as rateGlicko } from "@madlab/glicko2/glicko1";
 import { benchmark, replay } from "../lib/benchmark.js";
 import { readDataset, trainingFields } from "../lib/dataset.js";
+import { studyGlicko } from "../lib/glicko-study.js";
 import { models } from "../lib/models.js";
 
 const field = [
@@ -26,8 +30,12 @@ test("same-day predictions precede all updates and the model sees only the lineu
     };
   }};
   const races = [3, 3, 4].map(day => ({day, pool: "example", field}));
-  const result = replay(races, model, {}, {tuneFrom: 1, evaluateFrom: 3});
+  const scores = [];
+  const result = replay(races, model, {}, {tuneFrom: 1, evaluateFrom: 3, onScore(day, score) {
+    scores.push([day, score.pairs, score.accuracy]);
+  }});
   assert.deepEqual(seen, [0, 0, 2]);
+  assert.deepEqual(scores, [[3, 6, 0.5], [3, 6, 0.5], [4, 6, 0.5]]);
   assert.equal(result.evaluation.logLoss, 0.693147);
   assert.equal(result.evaluation.accuracy, 0.5);
 });
@@ -89,4 +97,61 @@ test("Glicko-1 learns from one batch of field-weighted opponents", () => {
   assert.equal(state.rating("A"), expected.rating);
   assert.equal(snapshot.predicts("A", "D"), 0.5);
   assert.ok(state.snapshot(lineup, date).predicts("A", "D") > 0.5);
+});
+
+test("rolling Glicko settings depend only on races before the scored window", () => {
+  const races = Array.from({length: 24}, (_, day) => ({
+    day, pool: "example", field, date: new Date(Date.UTC(2024, 0, day + 1)).toISOString().slice(0, 10),
+  }));
+  const original = studyGlicko({races}, "Example");
+  const changed = races.map(race => race.day < 20 ? race : {...race, field: field.map(racer => ({
+    ...racer, place: field.length + 1 - racer.place,
+  }))});
+  const altered = studyGlicko({races: changed}, "Example");
+  assert.equal(original.windows.length, 3);
+  assert.deepEqual(original.windows.slice(0, 2), altered.windows.slice(0, 2));
+  for (const id of ["glicko1", "glicko2", "reference"]) {
+    const a = original.windows.at(-1)[id], b = altered.windows.at(-1)[id];
+    assert.deepEqual(a.settings, b.settings);
+    assert.deepEqual(a.validation, b.validation);
+    assert.notEqual(a.test.logLoss, b.test.logLoss);
+    assert.equal(original.totals[id].races, 11);
+    assert.equal(original.totals[id].pairs, 66);
+  }
+});
+
+test("rating-eligible replay excludes both unrated events and unrated fields", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "racerank-lab-rated-"));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const path = join(dir, "races.json");
+  const events = Array.from({length: 7}, (_, day) => ({
+    day,
+    ...(day === 0 && {rating_eligible: false}),
+    fields: [{field_id: `race-${day}`, pool_id: "club", ...(day === 1 && {rating_eligible: false}),
+      finish: field.map(({id, place}) => ({racer_id: id, place})),
+      qualifying: [{racer_id: "D", place: 1}, {racer_id: "A", place: 2}, {racer_id: "absent", place: 3}]}],
+  }));
+  await writeFile(path, JSON.stringify({schema_version: 1, events}));
+  const all = await readDataset(path);
+  const rated = await readDataset(path, {ratedOnly: true});
+  assert.equal(all.races.length, 7);
+  assert.deepEqual(rated.races, all.races.slice(2));
+  const withQualifying = await readDataset(path, {ratedOnly: true, includeQualifying: true});
+  assert.deepEqual(withQualifying.races[0].qualifying, [["D", 1], ["A", 2]]);
+});
+
+test("qualifying affects both Glicko models only after the race day is learned", () => {
+  const date = "2024-01-01";
+  const race = {qualifying: field.map(({id, place}) => [id, field.length + 1 - place])};
+  for (const id of ["glicko1", "glicko2"]) {
+    const model = models.find(model => model.id === id);
+    const settings = model.candidates[0];
+    const finishOnly = model.create(settings);
+    const withQualifying = model.create({...settings, qualifyingWeight: 1});
+    assert.equal(withQualifying.snapshot(field, date).predicts("A", "D"), 0.5);
+    finishOnly.observe(field, date, race);
+    withQualifying.observe(field, date, race);
+    assert.ok(finishOnly.snapshot(field, date).predicts("A", "D") > 0.5);
+    assert.equal(withQualifying.snapshot(field, date).predicts("A", "D"), 0.5);
+  }
 });

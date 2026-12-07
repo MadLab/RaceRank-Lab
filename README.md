@@ -76,7 +76,7 @@ The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo libr
 
 TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 
-Glicko-1 uses the original Glicko entry point from MadLab’s Glicko-2 package. The Lab uses RaceRank’s field weights and forecasting rules for the comparison. [Glicko-1 release](https://github.com/MadLab/glicko2/releases/tag/v0.2.0) · [Glicko-1 comparison](reports/04-glicko1.md)
+Glicko-1 uses the original Glicko entry point from MadLab’s Glicko-2 package. The Lab uses RaceRank’s field weights and forecasting rules for the comparison. [Glicko-1 release](https://github.com/MadLab/glicko2/releases/tag/v0.2.0) · [Glicko-1 comparison](reports/04-glicko1.md) · [Rolling Glicko benchmark](reports/05-glicko-rolling.md)
 
 ## Develop
 

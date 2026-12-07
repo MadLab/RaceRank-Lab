@@ -37,15 +37,15 @@
           <label class="report-option">
             <input type="radio" name="report" value="sample" id="report-sample" aria-labelledby="sample-label" aria-describedby="sample-description">
             <span>
-              <strong id="sample-label">Simulated season · whole class</strong>
-              <span class="report-description" id="sample-description">Explore individual races. Models learn from one combined finishing order for each class.</span>
+              <strong id="sample-label">Synthetic data · whole class</strong>
+              <span class="report-description" id="sample-description">Explore generated races. Models learn from one combined finishing order for each class.</span>
             </span>
           </label>
           <label class="report-option">
             <input type="radio" name="report" value="sample-split" aria-labelledby="split-label" aria-describedby="split-description">
             <span>
-              <strong id="split-label">Simulated season · separate finals</strong>
-              <span class="report-description" id="split-description">Explore the same races. Models learn from each final (A-main, B-main, and so on) separately.</span>
+              <strong id="split-label">Synthetic data · separate finals</strong>
+              <span class="report-description" id="split-description">Explore the same generated races. Models learn from each final (A-main, B-main, and so on) separately.</span>
             </span>
           </label>
           <label class="report-option report-option-local" id="local-option" hidden>
@@ -139,6 +139,7 @@
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/02-rule-sensitivity.md">Read the rule sensitivity study</a></p>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/03-trueskill.md">Read the TrueSkill comparison</a></p>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/04-glicko1.md">Read the Glicko-1 comparison</a></p>
+          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/05-glicko-rolling.md">See how the Glicko models do across three test windows</a></p>
         </section>
       </div>
       <section class="panel explorer" id="explorer" hidden>
@@ -163,10 +164,10 @@
       </section>
       <section class="panel aggregate" id="aggregate" hidden>
         <h2>Explore an individual race</h2>
-        <p>Try the simulated season to see individual finish orders, predictions, and rating changes.</p>
-        <button type="button" id="sample">Explore the simulated season</button>
-        <p>For a larger command-line comparison, download the simulated archive of 2,500 race days.</p>
-        <a href="./datasets/synthetic-archive-v1.json.gz" download>Download simulated races (.json.gz)</a>
+        <p>Use the synthetic data to see individual finish orders, predictions, and rating changes. Generated racers follow rules about skill and attendance, so use historical races to judge changes for real clubs.</p>
+        <button type="button" id="sample">Explore synthetic races</button>
+        <p>For a larger command-line comparison, download the synthetic archive of 2,500 race days.</p>
+        <a href="./datasets/synthetic-archive-v1.json.gz" download>Download synthetic data (.json.gz)</a>
       </section>
       <details class="panel reproduce">
         <summary>Run this comparison yourself</summary>

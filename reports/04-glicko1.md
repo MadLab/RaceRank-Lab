@@ -28,7 +28,7 @@ Settings were selected separately for each archive by log loss on the tuning win
 
 Each archive contributes one chronological holdout. Pairings share racers and race days, so the pair counts measure how much the benchmark scored and cannot be treated as independent evidence. The whole-archive averages measure race-day forecasting. They can hide differences in how quickly ratings respond when a racer returns after a long break or their pace changes.
 
-A follow-up should repeat the comparison across several chronological holdouts, estimate the uncertainty of the score differences using blocks of race days, and score returning racers separately. Simulated seasons with known changes in skill can also test how quickly the ratings catch up. The current synthetic result reflects the races produced by this generator.
+The rolling follow-up repeats the comparison across three chronological holdouts and estimates the uncertainty of the score differences using blocks of race days. Separate tests on returning racers and simulated seasons with known changes in skill can test how quickly ratings catch up. The synthetic result reflects the races produced by this generator. [Rolling Glicko benchmark](05-glicko-rolling.md)
 
 The earlier RaceRank rule study gives a starting point. Raising newcomer rating deviation from 200 to 350 improved both accuracy and log loss on both archives. Giving each opponent full weight improved log loss but reduced accuracy, and changing the probability pull improved log loss while leaving the picks unchanged. Those were exploratory tests on these same archives. A direct follow-up should give both Glicko versions the same tuning opportunities and compare them on fresh races. [RaceRank rule sensitivity study](02-rule-sensitivity.md)
 
