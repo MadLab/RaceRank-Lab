@@ -30,9 +30,11 @@ main { padding-block: 46px 38px; }
 .intro { max-width: 860px; }
 h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065em; }
 .intro p { max-width: 66ch; margin-top: 12px; color: var(--muted); font-size: 16px; }
-.league { margin-bottom: 18px; }
 .league p { color: var(--muted); margin-top: 7px; }
-.league-actions { margin-block: 12px; }
+.league-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.league-actions h2 { font-size: 15px; letter-spacing: normal; }
+.league-actions .file-picker { padding: 5px 9px; }
+.league-actions a { font-size: 13px; }
 .league form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .league fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .league legend { font-weight: 700; }
@@ -42,7 +44,6 @@ h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065
 #league-error { color: #8d261b; }
 #league-status { overflow-wrap: anywhere; }
 #league-status:empty { display: none; }
-.roadmap { font-size: 13px; }
 .results-summary { margin-bottom: 15px; }
 .results-summary p { margin-top: 5px; }
 h2 { font-size: 21px; letter-spacing: -.035em; line-height: 1.24; }
@@ -54,8 +55,7 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .file-picker { position: relative; display: inline-block; }
 .file-picker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .file-picker input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-.report-picker { margin-block: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
-.report-picker .league { margin-bottom: 0; }
+.report-picker { margin: 0 0 20px; padding: 10px 0; border-block: 1px solid var(--line); }
 .report-picker fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
 .report-picker summary { margin-top: 0; }
 .sport-picker { position: relative; min-inline-size: 0; margin: 22px 0 12px; padding: 0; border: 0; }
@@ -70,39 +70,40 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 #coverage { margin-top: 8px; }
 #coverage:empty { display: none; }
 #dashboard { position: relative; }
-#dashboard[aria-busy="true"] > :not(.report-placeholder) { visibility: hidden; }
-.report-placeholder { position: absolute; inset: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--muted); }
-.report-placeholder-bars { display: grid; gap: 14px; max-width: 32rem; margin: 16px 0 4px; }
-.report-placeholder-bars span { height: 8px; border-radius: 9px; background: #e9eef4; overflow: hidden; }
-.report-placeholder-bars span::after {
+#dashboard[aria-busy="true"] > :not(.report-placeholder, .results),
+#dashboard[aria-busy="true"] .results > :not(h2, p, .score-chart) { visibility: hidden; }
+.report-placeholder { position: absolute; inset: 0 0 auto; display: grid; gap: 12px; padding-top: 6px; }
+.report-placeholder span { width: min(14rem, 65%); height: 10px; border-radius: 9px; background: #e9eef4; }
+.report-placeholder span + span { width: min(23rem, 79%); height: 8px; }
+#dashboard[aria-busy="true"] #scores :is(th, td) { position: relative; color: transparent; background: transparent; }
+#dashboard[aria-busy="true"] #scores :is(th, td) > * { visibility: hidden; }
+#dashboard[aria-busy="true"] #scores :is(th, td)::before {
   content: "";
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--bar-color);
-  width: var(--bar-width);
-  transform-origin: left;
-  animation: race-in 420ms ease-in-out var(--bar-delay) both;
+  position: absolute;
+  inset-block-start: calc(50% - 4px);
+  inset-inline-end: 10px;
+  width: min(4ch, calc(100% - 20px));
+  height: 8px;
+  border-radius: 9px;
+  background: #e9eef4;
+  pointer-events: none;
 }
-.report-placeholder-bars span:nth-child(1) { --bar-color: #1859b5; --bar-width: 78%; --bar-delay: 0ms; }
-.report-placeholder-bars span:nth-child(2) { --bar-color: #007c83; --bar-width: 63%; --bar-delay: 75ms; }
-.report-placeholder-bars span:nth-child(3) { --bar-color: #ad5100; --bar-width: 70%; --bar-delay: 150ms; }
-@keyframes race-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .report-placeholder-bars span::after { animation: none; }
-}
+#dashboard[aria-busy="true"] #scores .score-position::before { inset-inline: calc(50% - 4px) auto; width: 8px; }
+#dashboard[aria-busy="true"] #scores th::before { inset-inline: 10px auto; width: min(70%, calc(100% - 20px)); }
+#dashboard[aria-busy="true"] #scores td:nth-child(3)::before { inset-inline: 10px; width: auto; }
 .report-picker p, .panel-head p, .protocol p { color: var(--muted); }
 .report-picker p { font-size: 13px; }
 .results { margin-bottom: 18px; }
 .results > p { margin-block: 6px 14px; }
 .results p { max-width: 76ch; }
 .results details p, .explorer details p { margin-block: 8px; }
+.model-invitation { margin-top: 16px; padding-top: 12px; }
+.model-invitation p { margin-top: 5px; color: var(--muted); font-size: 13px; }
 .score-chart .score-position { width: 2.8em; padding-inline: 4px; text-align: center; font-weight: 650; }
 .score-chart thead th:nth-child(2), .score-chart th[scope="row"] { width: 24%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .score-chart th[scope="row"] { color: var(--ink); }
 .score-chart th:nth-child(3) { width: 48%; text-align: left; }
-.score-chart tr[data-leader] .score-position { color: var(--accent); background: #edf3ff; }
-.score-chart tr[data-leader] th[scope="row"] { background: #f6f9ff; }
+.score-chart tr[data-leader] .score-position { color: var(--accent); }
 .score-chart thead button {
   display: inline-flex;
   align-items: center;
@@ -143,7 +144,6 @@ canvas { display: block; width: 100%; height: 100%; }
 .model-sources { display: block; margin-top: 4px; }
 .model-sources a { display: inline; margin: 0; font-size: inherit; }
 .explorer { margin-top: 14px; }
-.contribution { margin-top: 18px; }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-block: 15px; }
 .filters label { margin-bottom: 4px; }
 .filters select { max-width: 100%; }

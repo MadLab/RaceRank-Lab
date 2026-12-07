@@ -37,12 +37,30 @@
       </div>
       <p id="dataset-status" role="status"></p>
     </fieldset>
+    <section class="report-picker" aria-labelledby="league-title">
+      <div class="league" id="test">
+        <div class="league-actions">
+          <h2 id="league-title">Use your own results</h2>
+          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
+          <a href="./results-template.csv" download>CSV template</a>
+        </div>
+        <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device.</p>
+        <form id="league-form" hidden>
+          <fieldset id="csv-mapping" hidden>
+            <legend>Match your columns</legend>
+            <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
+            <div id="mapping-fields"></div>
+          </fieldset>
+          <p id="input-preview" aria-live="polite"></p>
+        </form>
+        <p id="league-status" role="status"></p>
+        <p id="league-error" role="alert" hidden></p>
+        <button type="button" id="cancel-league" hidden>Cancel run</button>
+      </div>
+    </section>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>
-      <div id="report-placeholder" class="report-placeholder panel" aria-hidden="true" hidden>
-        <p>On your marks…</p>
-        <div class="report-placeholder-bars"><span></span><span></span><span></span></div>
-      </div>
+      <div id="report-placeholder" class="report-placeholder" aria-hidden="true" hidden><span></span><span></span></div>
       <section class="results-summary" id="results" aria-labelledby="result-title">
         <h2 id="result-title" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
         <p id="coverage"></p>
@@ -63,6 +81,11 @@
           </thead>
           <tbody id="scores"></tbody>
         </table>
+        <aside id="submit-a-model" class="model-invitation" aria-labelledby="contribution-title">
+          <h3 id="contribution-title">Try to beat these models</h3>
+          <p>Give us runnable code for an open-source or proprietary model and we’ll benchmark it. We keep proprietary code private and agree with you on what results we can publish.</p>
+          <p><a href="https://github.com/MadLab/RaceRank-Lab/issues/new">Suggest an open-source model on GitHub</a> · <a href="https://madlab.com/listens">Arrange a private submission</a><span id="comparison-source" hidden> · <a id="comparison-source-link"></a></span></p>
+        </aside>
         <details>
           <summary>How the scores are calculated</summary>
           <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
@@ -162,7 +185,6 @@
               </div>
             </dl>
           </details>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/data/README.md">Datasets, sources, and licenses</a></p>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/07-league-examples.md">Benchmark methods</a></p>
 
         </section>
@@ -188,33 +210,6 @@
         </details>
       </section>
     </div>
-    <section class="report-picker" aria-labelledby="league-title">
-      <div class="league" id="test">
-        <h2 id="league-title">Use your own results</h2>
-        <p id="league-help">Use a CSV or Lab JSON with results from at least five race days. The comparison runs on your device. <a href="./results-template.csv" download>Download a CSV template</a>.</p>
-        <div class="league-actions">
-          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-        </div>
-        <form id="league-form" hidden>
-          <fieldset id="csv-mapping" hidden>
-            <legend>Match your columns</legend>
-            <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
-            <div id="mapping-fields"></div>
-          </fieldset>
-          <p id="input-preview" aria-live="polite"></p>
-        </form>
-        <p id="league-status" role="status"></p>
-        <p id="league-error" role="alert" hidden></p>
-        <button type="button" id="cancel-league" hidden>Cancel run</button>
-        <p class="roadmap">Comparisons of rule settings are planned.</p>
-      </div>
-    </section>
-    <section id="submit-a-model" class="panel panel-head contribution" aria-labelledby="contribution-title">
-      <h2 id="contribution-title">Submit a rating model</h2>
-      <p>Anyone can submit an open-source or proprietary model. We need runnable code and instructions so we can benchmark it ourselves.</p>
-      <p>We’ll keep proprietary code private and agree with you on what benchmark results we can publish.</p>
-      <p><a href="https://github.com/MadLab/RaceRank-Lab/issues/new">Suggest an open-source model on GitHub</a> · <a href="https://madlab.com/listens">Contact us to arrange a private submission</a></p>
-    </section>
   </main>
   <footer class="wrap footer">
     <a href="https://madlab.com/">Made by MadLab</a>

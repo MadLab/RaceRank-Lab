@@ -29,7 +29,16 @@ const shortModel = id => modelStyles.get(id)?.label ?? id;
 const buildRevision = new URL(import.meta.url).search;
 const choices = [...document.querySelectorAll('input[name="dataset"]')];
 const exampleReports = new Map();
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const exampleRequests = new Map();
+const reportSources = new Map([
+  ["f1", ["View F1DB data", "https://github.com/f1db/f1db/releases/tag/v2026.23.0"]],
+  ["climbing", ["View World Climbing results", "https://www.worldclimbing.com/calendar"]],
+  ["skating", ["View ISU results", "https://live.isuresults.eu/"]],
+  ["rowing", ["View Rowing World Championships data", "https://github.com/lindig/rowing-championships/tree/1a69e30c07c8b7c454e8aa28c5c13bd84ba40c79"]],
+  ["cubing", ["View World Cube Association results", "https://www.worldcubeassociation.org/export/results"]],
+  ["sprinting", ["View OpenTrack National Athletics League results", "https://data.opentrack.run/en-gb/o/GBR/NAL/"]],
+  ["swimming", ["View International Swimming League results", "https://isl.global/archives"]],
+]);
 const scoreButtons = [...document.querySelectorAll(".score-chart button[data-score]")];
 const scoreMetrics = {
   accuracy: {label: "Highest accuracy", direction: "descending", format: value => pct(value, 2)},
@@ -260,21 +269,6 @@ function scoreWinners(models) {
   return winners.join(" ") || "These results contained no decisive comparisons in the test period.";
 }
 
-function moveScoreRows(body, rows) {
-  const first = reducedMotion.matches ? [] : rows.map(row => row.getBoundingClientRect().top);
-  for (const row of rows) {
-    for (const animation of row.getAnimations()) animation.cancel();
-  }
-  body.append(...rows);
-  const offsets = first.map((top, i) => top - rows[i].getBoundingClientRect().top);
-  offsets.forEach((offset, i) => {
-    if (Math.abs(offset) >= 1) {
-      rows[i].animate([{transform: `translateY(${offset}px)`}, {transform: "translateY(0)"}],
-        {duration: 330, easing: "ease-out"});
-    }
-  });
-}
-
 function scorePositions(models, metric) {
   const positions = new Map();
   const ranked = [...models].sort((a, b) => compareScores(a, b, metric, scoreMetrics[metric].direction));
@@ -297,7 +291,7 @@ function showScorePosition(row, position) {
   row.toggleAttribute("data-leader", position === 1);
 }
 
-function renderScores(models, animate = false) {
+function renderScores(models, reorder = false) {
   const {metric, direction} = scoreSort;
   for (const button of scoreButtons) {
     if (button.dataset.score === metric) button.parentElement.setAttribute("aria-sort", direction);
@@ -307,11 +301,11 @@ function renderScores(models, animate = false) {
     .sort((a, b) => compareScores(a.model, b.model, metric, direction));
   const positions = scorePositions(models, metric);
   const body = $("scores");
-  if (animate) {
+  if (reorder) {
     const byModel = new Map([...body.rows].map(row => [row.dataset.model, row]));
     const rows = ordered.map(({model}) => byModel.get(model.id));
     for (const row of rows) showScorePosition(row, positions.get(row.dataset.model));
-    moveScoreRows(body, rows);
+    body.append(...rows);
     return;
   }
   body.replaceChildren(...ordered.map(({model, index}) => {
@@ -350,14 +344,18 @@ function renderScores(models, animate = false) {
   }));
 }
 
-function render(source) {
-  const replacing = Boolean(current);
-  const fromPlaceholder = $("dashboard").getAttribute("aria-busy") === "true";
+function render(source, sport) {
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
   current = report;
   $("dashboard").hidden = false;
   $("result-title").textContent = report.dataset.label;
+  const [sourceLabel, sourceUrl] = reportSources.get(sport) ?? [];
+  const sourceLink = $("comparison-source-link");
+  sourceLink.textContent = sourceLabel ?? "";
+  if (sourceUrl) sourceLink.href = sourceUrl;
+  else sourceLink.removeAttribute("href");
+  $("comparison-source").hidden = !sourceUrl;
   const hasF1 = report.models.some(model => model.id === "racerank-f1");
   const hasRC = report.models.some(model => model.id === "racerank-rc");
   $("racerank-f1").hidden = !hasF1;
@@ -388,19 +386,6 @@ function render(source) {
     $("racer").replaceChildren(opt("", "All racers"), ...[...names].sort((a, b) => a.localeCompare(b)).map(name => opt(name, name)));
     listRaces();
   }
-  if (!reducedMotion.matches) {
-    if (replacing) {
-      for (const id of ["results", "calibration"]) {
-        $(id).animate([{opacity: 0.9}, {opacity: 1}], {duration: 190, easing: "ease-out"});
-      }
-    }
-    if (fromPlaceholder) {
-      for (const [index, row] of [...$("scores").rows].entries()) {
-        row.animate([{transform: "translateY(24px)", opacity: 0}, {transform: "translateY(0)", opacity: 1}],
-          {duration: 275, delay: Math.min(index, 8) * 22, easing: "ease-out", fill: "backwards"});
-      }
-    }
-  }
 }
 
 function checkReport(report) {
@@ -420,11 +405,13 @@ function setReportLoading(label = "") {
   $("dashboard").hidden = !loading && !current;
   $("dashboard").setAttribute("aria-busy", String(loading));
   $("report-placeholder").hidden = !loading;
+  $("scores").setAttribute("aria-hidden", String(loading));
+  for (const button of scoreButtons) button.disabled = loading;
   $("dataset-status").textContent = label;
 }
 
 function getExampleReport(name) {
-  const existing = exampleReports.get(name);
+  const existing = exampleRequests.get(name);
   if (existing) return existing;
   const latestReports = {f1: "f1-2026", rc: "rc-tuned"};
   const reportFile = latestReports[name] ?? name;
@@ -434,24 +421,25 @@ function getExampleReport(name) {
       return response.json();
     })
     .then(checkReport)
-    .catch(error => {
-      exampleReports.delete(name);
-      throw error;
-    });
-  exampleReports.set(name, request);
+    .then(report => {
+      exampleReports.set(name, report);
+      return report;
+    })
+    .finally(() => exampleRequests.delete(name));
+  exampleRequests.set(name, request);
   return request;
 }
 
-async function loadReport(choice, {animate = true, initialAnchor} = {}) {
+async function loadReport(choice, initialAnchor) {
   const request = ++sequence;
   const name = choice.value;
   $("error").hidden = true;
-  setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
-  const reveal = animate && !reducedMotion.matches ? new Promise(resolve => setTimeout(resolve, 600)) : undefined;
+  const cached = exampleReports.get(name);
+  if (!cached) setReportLoading(`Loading ${choice.labels[0].textContent.trim()} results…`);
   try {
-    const [report] = await Promise.all([getExampleReport(name), reveal]);
+    const report = cached ?? await getExampleReport(name);
     if (request === sequence) {
-      render(report);
+      render(report, name);
       renderedStudy = name;
       setReportLoading();
       initialAnchor?.scrollIntoView();
@@ -512,4 +500,4 @@ const initial = choices.find(choice => choice.value === (requested === "f1-recen
   || choices.find(choice => choice.defaultChecked);
 initial.checked = true;
 const initialAnchor = document.getElementById(location.hash.slice(1));
-loadReport(initial, {animate: false, initialAnchor: $("dashboard").contains(initialAnchor) ? initialAnchor : undefined});
+loadReport(initial, $("dashboard").contains(initialAnchor) ? initialAnchor : undefined);
