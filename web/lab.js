@@ -4,8 +4,10 @@ const integer = new Intl.NumberFormat("en");
 const pct = value => Number.isFinite(value) ? (value * 100).toFixed(1) + "%" : "—";
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => ({glicko2: "Glicko-2", elo: "Elo", openskill: "OpenSkill", trueskill: "TrueSkill"}[id] ?? id);
+const buildRevision = new URL(import.meta.url).search;
 
 let current;
+let localReport;
 let sequence = 0;
 function node(tag, value) {
   const el = document.createElement(tag);
@@ -100,7 +102,7 @@ function renderRace() {
   table("race-table", ["Racer", "Actual", ...models.map(([, label]) => label)], visible.map(row => [
     row.id, row.place, ...models.map(([model]) => decimal(forModel(row.id, model).expectedPlace, 1)),
   ]));
-  table("pair-table", ["Pair", "Winner", ...models.map(([, label]) => label)], race.pairs
+  table("pair-table", ["Pair", "Finished ahead", ...models.map(([, label]) => label)], race.pairs
     .filter(pair => !chosen || pair.a === chosen || pair.b === chosen).slice(0, 10)
     .map(pair => [pair.a + " ahead of " + pair.b, pair.winner, ...models.map(([id]) => pct(pair.probabilities[id]))]));
   table("movement-table", ["Racer", ...models.map(([, label]) => label)], visible.map(row => [
@@ -122,10 +124,14 @@ function listRaces() {
 function render(report) {
   current = report;
   $("dashboard").hidden = false;
+  const selected = $("report").value;
+  const isArchive = selected === "archive-summary";
+  const isSample = selected === "sample" || selected === "sample-split";
+  const datasetLabel = isSample ? "Simulated season" : report.dataset.label;
   $("coverage").textContent = [
-    integer.format(report.dataset.events) + " source events",
-    integer.format(report.dataset.usable) + " usable class results",
-    integer.format(report.protocol.evaluationRaces) + " evaluated",
+    integer.format(report.dataset.events) + " events",
+    integer.format(report.dataset.usable) + " class results used",
+    integer.format(report.protocol.evaluationRaces) + " class results tested",
   ].join(" · ");
   $("scores").replaceChildren(...report.models.map((model, i) => {
     const div = node("article");
@@ -147,10 +153,10 @@ function render(report) {
   table("calibration-table", ["Model", "Confidence", "Favorite won", "Pairs"], report.models.flatMap(model =>
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
   $("protocol").replaceChildren(
-    definition("Dataset", report.dataset.version ? report.dataset.label + " · " + report.dataset.version : report.dataset.label),
-    definition("Training input", report.protocol.training === "each-main" ? "Separate mains when available" : "Class-wide finishing order"),
-    definition("Evaluation", "Later dates, predicted before results"),
-    definition("Scored comparisons", integer.format(report.models[0].evaluation.pairs)),
+    definition("Race results", report.dataset.version ? datasetLabel + " · " + report.dataset.version : datasetLabel),
+    definition("What the models learned from", report.protocol.training === "each-main" ? "Separate mains when available" : "Whole-class finishing orders"),
+    definition("How predictions were tested", "Predicted later races before seeing their results"),
+    definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
   );
   const hasRaces = report.races?.length > 0;
   $("explorer").hidden = !hasRaces;
@@ -164,8 +170,6 @@ function render(report) {
     const settings = Object.entries(model.settings).map(([key, value]) => key + " " + decimal(value, value % 1 ? 3 : 0));
     return model.version + " (" + settings.join(", ") + ")";
   }).join(" · ");
-  const isArchive = $("report").value === "archive-summary";
-  const isSample = $("report").value === "sample" || $("report").value === "sample-split";
   $("command").textContent = "npm run compare --" + (isSample ? "" : " ./dataset.json")
     + (isArchive ? ' --summary --label "Historical archive" --data-version archive-v1' : "")
     + " --training " + report.protocol.training + " --output report.json";
@@ -183,39 +187,62 @@ function showError(error) {
   $("error").textContent = error.message;
   $("error").hidden = false;
 }
+
+function describeSelectedReport() {
+  $("report-description").textContent = $("report").selectedOptions[0].dataset.description;
+}
+
 async function loadReport(name) {
   const request = ++sequence;
   $("error").hidden = true;
+  $("dashboard").hidden = true;
+  describeSelectedReport();
+  $("coverage").textContent = "Loading results…";
   try {
-    const response = await fetch("./reports/" + name + ".json");
-    if (!response.ok) throw new Error("Unable to load the benchmark report.");
+    const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
+    if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
     if (request === sequence) render(report);
   } catch (error) {
-    if (request === sequence) showError(error);
+    if (request === sequence) {
+      $("coverage").textContent = "";
+      showError(error);
+    }
   }
 }
 
 $("report").addEventListener("change", () => {
   const name = $("report").value;
-  if (name !== "local") loadReport(name);
+  if (name === "local") {
+    ++sequence;
+    $("error").hidden = true;
+    describeSelectedReport();
+    render(localReport);
+  } else loadReport(name);
 });
 $("open").addEventListener("change", async () => {
   const [file] = $("open").files;
   if (!file) return;
-  ++sequence;
+  const request = ++sequence;
+  $("open").value = "";
   $("error").hidden = true;
   try {
     const report = checkReport(JSON.parse(await file.text()));
+    if (request !== sequence) return;
+    localReport = report;
     const picker = $("report");
     picker.querySelector('[value="local"]')?.remove();
-    picker.append(opt("local", report.dataset.label || "Local report"));
+    const local = opt("local", report.dataset.label || "Your report");
+    local.dataset.description = "This report came from your computer. Your file stays in this browser.";
+    picker.append(local);
     picker.value = "local";
+    describeSelectedReport();
     render(report);
-  } catch (error) {
-    showError(error);
-  } finally {
-    $("open").value = "";
+  } catch {
+    if (request === sequence) {
+      if ($("dashboard").hidden) $("coverage").textContent = "";
+      showError(new Error("Could not open this file. Choose a JSON report created by the RaceRank Lab command-line tool."));
+    }
   }
 });
 $("sample").addEventListener("click", () => {

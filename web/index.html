@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare racing rating models on the same races. Explore predictions, rankings and reproducible benchmarks.">
   <title>RaceRank Lab · Model comparison</title>
-  <link rel="stylesheet" href="./lab.css">
-  <script type="module" src="./lab.js"></script>
+  <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
+  <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,29 +20,44 @@
   </header>
   <main class="wrap">
     <div class="intro">
-      <div>
-        <h1>Model comparison</h1>
-        <p>Which rating model best predicts who finishes ahead?</p>
+      <h1>Compare racing rating models</h1>
+      <p>Put different rating models through the same races. Each learns from earlier results, then predicts who will finish ahead. See how often it picked the right racer and how reliable its odds were.</p>
+    </div>
+    <section aria-labelledby="report-label" class="panel report-picker">
+      <div class="report-selection">
+        <label for="report" id="report-label">Choose a comparison</label>
+        <select id="report" aria-describedby="report-description">
+          <option value="archive-summary" selected data-description="See how the models performed on real race results. Only summary scores are public for this archive.">Historical races · Summary</option>
+          <option value="sample" data-description="Explore individual races in a simulated season. Each model learns from the full finishing order for each class.">Simulated season · Whole class</option>
+          <option value="sample-split" data-description="A main is a final, such as an A-main or B-main. Models learn from each main separately and are scored against the same whole-class finishes as in the other simulated report.">Simulated season · Separate mains</option>
+        </select>
+        <p id="report-description" aria-live="polite">See how the models performed on real race results. Only summary scores are public for this archive.</p>
+        <p id="coverage" aria-live="polite"></p>
       </div>
-      <label class="open-report">Open local report <input id="open" type="file" accept="application/json,.json"></label>
-    </div>
-    <div class="report-picker">
-      <label for="report">Benchmark report</label>
-      <select id="report">
-        <option value="sample">Sample season</option>
-        <option value="archive-summary" selected>Historical archive</option>
-        <option value="sample-split">Sample season · Separate mains</option>
-      </select>
-      <p id="coverage" aria-live="polite"></p>
-    </div>
+      <details class="import-report">
+        <summary>Use a report from your computer</summary>
+        <p id="file-help">Choose the JSON report created by the Lab’s <a href="https://github.com/MadLab/RaceRank-Lab#run-a-comparison">command-line tool</a>. Your file stays in your browser.</p>
+        <label class="open-report">Choose a JSON report <input id="open" type="file" accept="application/json,.json" aria-describedby="file-help"></label>
+      </details>
+    </section>
     <p id="error" role="alert" hidden></p>
     <div id="dashboard" hidden>
-      <section aria-label="Evaluation scores" class="scores" id="scores"></section>
+      <section aria-labelledby="scores-title" class="results">
+        <h2 id="scores-title">Prediction scores</h2>
+        <p>Accuracy measures how often the predicted favorite finished ahead. Log loss and Brier score measure the quality of the odds. Lower is better for both.</p>
+        <div class="scores" id="scores"></div>
+        <details>
+          <summary>How the scores are calculated</summary>
+          <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
+          <p>Brier score squares the gap between the prediction and what happened. An 80% prediction scores (0.8 − 1)² = 0.04 if the racer finishes ahead and (0.8 − 0)² = 0.64 otherwise. A 50% guess every time gives log loss of 0.693 and a Brier score of 0.25.</p>
+          <p>Each race gets equal weight in these scores. Tied finishes are skipped when scoring predictions. An even-odds pick earns half credit for accuracy.</p>
+        </details>
+      </section>
       <div class="analysis">
         <section class="panel">
           <div class="panel-head">
             <h2>Calibration</h2>
-            <p>How often the favorites won at each predicted confidence level.</p>
+            <p>At 70% confidence, favorites should finish ahead about seven times in ten. Points near the dashed line match the outcomes. Below it, the model was too confident. Above it, it was too cautious.</p>
           </div>
           <div id="calibration-legend" class="legend"></div>
           <div class="plot"><canvas id="calibration" role="img" aria-label="Calibration chart. Details are available in the table."></canvas></div>
@@ -54,7 +69,15 @@
         <section class="panel protocol" aria-labelledby="protocol-title">
           <h2 id="protocol-title">How it was tested</h2>
           <dl id="protocol"></dl>
-          <p>Lower log loss means better probabilities. A 50% guess on every pairing scores 0.693.</p>
+          <details>
+            <summary>How the rating models differ</summary>
+            <dl class="model-explanations">
+              <div><dt>Field-weighted Elo</dt><dd>Gains or loses rating points based on who you beat and how surprising that was. Each opponent counts for less in a bigger field.</dd></div>
+              <div><dt>RaceRank Glicko-2</dt><dd>Tracks your rating, how uncertain it is, and how much your performance tends to vary.</dd></div>
+              <div><dt>TrueSkill</dt><dd>Estimates each racer’s skill and uncertainty, then updates those estimates together from the finishing order.</dd></div>
+              <div><dt>OpenSkill Plackett–Luce</dt><dd>Models the finishing order one spot at a time, from first place through the remaining racers.</dd></div>
+            </dl>
+          </details>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/01-model-comparison.md">Read the model comparison study</a></p>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/02-rule-sensitivity.md">Read the rule sensitivity study</a></p>
           <p><a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/03-trueskill.md">Read the TrueSkill comparison</a></p>
@@ -63,34 +86,37 @@
       <section class="panel explorer" id="explorer" hidden>
         <div class="panel-head">
           <h2>Race explorer</h2>
-          <p>Find the races and racers the models disagreed on most.</p>
+          <p>Compare what happened with each model’s average predicted finishing place. An expected place of 2.4 is an average across possible outcomes. The list starts with races where the models disagreed most.</p>
         </div>
         <div class="filters">
           <div><label for="racer">Filter by racer</label><select id="racer"></select></div>
-          <div><label for="race">Race · biggest disagreement first</label><select id="race"></select></div>
+          <div><label for="race">Race</label><select id="race"></select></div>
         </div>
         <div class="scroll">
           <table id="race-table"><caption>Expected and actual finishing places</caption></table>
         </div>
         <details>
           <summary>Pair predictions and rating changes</summary>
+          <p>Expected place is 1 plus the sum of the chances that each other racer finishes ahead.</p>
+          <p>Each percentage is the chance that the first racer listed finishes ahead of the second. Rating numbers use each model’s own scale.</p>
           <div class="scroll"><table id="pair-table"><caption>Head-to-head predictions</caption></table></div>
           <div class="scroll"><table id="movement-table"><caption>Rating before and after the race day</caption></table></div>
         </details>
       </section>
       <section class="panel aggregate" id="aggregate" hidden>
         <h2>Explore an individual race</h2>
-        <p>Race-level predictions are available in the sample report or a detailed report generated locally.</p>
-        <button type="button" id="sample">Open the sample season</button>
-        <p>Run a larger benchmark with a generated archive of 2,500 race days.</p>
-        <a href="./datasets/synthetic-archive-v1.json.gz" download>Download the synthetic archive (.json.gz)</a>
+        <p>Try the simulated season to see individual finish orders, predictions, and rating changes.</p>
+        <button type="button" id="sample">Explore the simulated season</button>
+        <p>For a larger command-line comparison, download the simulated archive of 2,500 race days.</p>
+        <a href="./datasets/synthetic-archive-v1.json.gz" download>Download simulated races (.json.gz)</a>
       </section>
-      <section class="panel reproduce" aria-labelledby="reproduce-title">
-        <h2 id="reproduce-title">Reproduce this comparison</h2>
+      <details class="panel reproduce">
+        <summary>Run this comparison yourself</summary>
+        <p>Set up the <a href="https://github.com/MadLab/RaceRank-Lab#run-a-comparison">Lab’s command-line tool</a> first. It produces a JSON report you can open on this page.</p>
         <p id="versions"></p>
         <div class="command"><code id="command"></code><button id="copy" type="button">Copy command</button></div>
         <p id="copied" role="status"></p>
-      </section>
+      </details>
     </div>
   </main>
   <footer class="wrap footer">
@@ -99,7 +125,7 @@
     <a href="https://github.com/MadLab/RaceRank/blob/main/docs/why.md">RaceRank rule guide</a>
     <a href="https://github.com/MadLab/glicko2">Glicko-2 library</a>
     <a href="https://github.com/MadLab/Multiplayer-Elo">Multiplayer Elo library</a>
-    <a href="./guide.txt">CLI and data format</a>
+    <a href="https://github.com/MadLab/RaceRank-Lab#bring-your-own-results">CLI and data format</a>
   </footer>
 </body>
 </html>

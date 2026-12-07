@@ -1,4 +1,5 @@
 import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { benchmark } from "../lib/benchmark.js";
 import { readDataset } from "../lib/dataset.js";
@@ -27,4 +28,13 @@ if (summary.races !== undefined || summary.dataset.sha256 !== undefined) {
   throw new Error("The public archive report must use aggregate-only output.");
 }
 await copyFile(aggregate, new URL("archive-summary.json", reports));
+
+// Refresh the page assets and report URLs together when any of their contents change.
+const inputs = ["lab.css", "lab.js", "reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json"];
+const hash = createHash("sha256");
+for (const bytes of await Promise.all(inputs.map(path => readFile(new URL(path, site))))) hash.update(bytes);
+const revision = hash.digest("hex").slice(0, 16);
+const index = new URL("index.html", site);
+await writeFile(index, (await readFile(index, "utf8")).replaceAll("__BUILD_REVISION__", revision));
+
 console.log("Built the Lab with the public sample reports and aggregate archive results.");
