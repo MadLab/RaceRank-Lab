@@ -34,7 +34,6 @@ export function initLeague(onReport) {
     form.hidden = true;
     $("input-preview").textContent = "";
     $("csv-mapping").hidden = true;
-    $("download-report").hidden = true;
     showError("");
     status.textContent = "Reading results…";
     return id;
@@ -119,7 +118,6 @@ export function initLeague(onReport) {
     showError("");
     try {
       worker = new Worker(new URL(`./league-worker.js${revision}`, import.meta.url), {type: "module"});
-      $("download-report").hidden = true;
       cancel.hidden = false;
       status.textContent = "Running the comparison…";
       worker.addEventListener("message", ({data}) => {

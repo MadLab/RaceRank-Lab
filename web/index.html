@@ -28,7 +28,7 @@
         <h2 id="league-title">Use your own results</h2>
         <p id="league-help">Use a CSV or Lab JSON with results from at least five race days. The comparison runs on your device. <a href="./results-template.csv" download>Download a CSV template</a>.</p>
         <div class="league-actions">
-          <label class="open-report">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
+          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
         </div>
         <form id="league-form" hidden>
           <fieldset id="csv-mapping" hidden>
@@ -168,13 +168,6 @@
         </details>
       </section>
     </div>
-    <details class="report-files">
-      <summary>Saved reports</summary>
-      <div class="report-file-actions">
-        <label class="open-report">Open a saved report <input id="open" type="file" accept="application/json,.json"></label>
-        <button type="button" id="download-report" hidden>Save report</button>
-      </div>
-    </details>
   </main>
   <footer class="wrap footer">
     <a href="https://madlab.com/">Made by MadLab</a>

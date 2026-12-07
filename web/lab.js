@@ -149,13 +149,12 @@ function compareAccuracy(a, b) {
     || (a.evaluation.logLoss ?? Infinity) - (b.evaluation.logLoss ?? Infinity);
 }
 
-function render(source, selected) {
+function render(source) {
   const report = {...source, models: [...source.models].sort(compareAccuracy)};
   current = report;
   $("dashboard").hidden = false;
   $("dataset-status").textContent = "";
   $("result-title").textContent = report.dataset.label;
-  $("download-report").hidden = selected !== "local";
   const [first] = report.models;
   const lowestLoss = Math.min(...report.models.map(({evaluation}) => evaluation.logLoss ?? Infinity));
   const bestOdds = report.models.filter(({evaluation}) => evaluation.logLoss === lowestLoss).map(model => model.label);
@@ -220,7 +219,7 @@ function render(source, selected) {
 function checkReport(report) {
   if (report?.schemaVersion !== 1 || !report.dataset || !report.protocol || !Array.isArray(report.models) || !report.models.length
       || report.models.some(model => !model.settings || !Array.isArray(model.evaluation?.calibration))) {
-    throw new Error("Open a version 1 JSON report saved from RaceRank Lab.");
+    throw new Error("This comparison uses an unsupported format.");
   }
   return report;
 }
@@ -238,7 +237,7 @@ async function loadReport(name) {
     const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
-    if (request === sequence) render(report, name);
+    if (request === sequence) render(report);
   } catch (error) {
     if (request === sequence) {
       $("dataset-status").textContent = "";
@@ -247,44 +246,15 @@ async function loadReport(name) {
   }
 }
 
-function showLocalReport(report) {
-  for (const choice of choices) choice.checked = false;
-  render(report, "local");
-  $("result-title").focus();
-}
-
-$("open").addEventListener("change", async () => {
-  const [file] = $("open").files;
-  if (!file) return;
-  const request = ++sequence;
-  $("open").value = "";
-  stopLeague();
-  $("error").hidden = true;
-  try {
-    const report = checkReport(JSON.parse(await file.text()));
-    if (request !== sequence) return;
-    showLocalReport(report);
-  } catch {
-    if (request === sequence) {
-      if ($("dashboard").hidden) $("coverage").textContent = "";
-      showError(new Error("Could not open this file. Choose a JSON report saved from RaceRank Lab."));
-    }
-  }
-});
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
-$("download-report").addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.download = "racerank-report.json";
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], {type: "application/json"}));
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-});
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
 const stopLeague = initLeague(report => {
   ++sequence;
   $("error").hidden = true;
-  showLocalReport(report);
+  for (const choice of choices) choice.checked = false;
+  render(report);
+  $("result-title").focus();
 });
 
 for (const choice of choices) {

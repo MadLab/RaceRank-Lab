@@ -32,7 +32,7 @@ h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065
 .intro p { max-width: 66ch; margin-top: 12px; color: var(--muted); font-size: 16px; }
 .league { margin-bottom: 18px; }
 .league p { color: var(--muted); margin-top: 7px; }
-.league-actions, .report-file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 15px; margin-block: 12px; }
+.league-actions { margin-block: 12px; }
 .league form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .league fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .league legend { font-weight: 700; }
@@ -48,12 +48,12 @@ h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.065
 h2 { font-size: 21px; letter-spacing: -.035em; line-height: 1.24; }
 h3 { font-size: 15px; line-height: 1.35; }
 label { display: block; font-size: 13px; font-weight: 700; }
-button, select, .open-report { font: inherit; font-size: 14px; color: var(--ink); padding: 8px 12px; border: 1px solid #b9c6d6; border-radius: 6px; background: #fff; }
-button, .open-report { font-weight: 650; cursor: pointer; }
-button:hover, .open-report:hover { background: #ecf2fc; }
-.open-report { position: relative; display: inline-block; }
-.open-report:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.open-report input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+button, select, .file-picker { font: inherit; font-size: 14px; color: var(--ink); padding: 8px 12px; border: 1px solid #b9c6d6; border-radius: 6px; background: #fff; }
+button, .file-picker { font-weight: 650; cursor: pointer; }
+button:hover, .file-picker:hover { background: #ecf2fc; }
+.file-picker { position: relative; display: inline-block; }
+.file-picker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.file-picker input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .report-picker { margin-block: 24px; }
 .report-picker fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
 .report-picker legend { padding: 0; margin-bottom: 12px; font-size: 18px; font-weight: 700; }
@@ -111,7 +111,6 @@ details summary { cursor: pointer; width: fit-content; font-size: 13px; font-wei
 details .scroll { margin-top: 8px; }
 #error { padding: 12px; color: #8d261b; background: #fff0eb; border: 1px solid #f7cdc1; border-radius: 6px; margin-bottom: 14px; }
 .footer { display: flex; flex-wrap: wrap; gap: 15px; padding-block: 18px 28px; border-top: 1px solid var(--line); font-size: 13px; }
-.report-files { margin-top: 18px; }
 @media (max-width: 780px) {
   .wrap { width: calc(100% - 32px); }
   .report-options { grid-template-columns: 1fr; }
