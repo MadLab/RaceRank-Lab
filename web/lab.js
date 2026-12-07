@@ -64,6 +64,14 @@ function node(tag, value) {
   return el;
 }
 function modelName(id, label) {
+  if (id === coinFlip.id) {
+    const name = node("span", label);
+    const coin = node("span", "\u00a0🪙");
+    coin.setAttribute("aria-hidden", "true");
+    name.title = "Source: your own wallet";
+    name.append(coin);
+    return name;
+  }
   const source = modelStyles.get(id)?.source;
   if (!source) return node("span", label);
   const link = node("a", label);
