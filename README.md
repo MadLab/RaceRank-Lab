@@ -68,7 +68,9 @@ The first 40% of distinct race days warm up each model. The next 35% select a se
 
 Accuracy, log loss and Brier score weight each scored race equally. Calibration groups individual pairs by the confidence of the predicted favorite. Lower log loss and Brier scores are better. The CLI records versions, settings and race-level details in each detailed report.
 
-The Lab uses the RaceRank library for its Glicko-2 model. RaceRank comes from the pinned GitHub release while npm publishing is pending. OpenSkill comes from npm. For the reasoning behind RaceRank's defaults, see the [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md). To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
+The Lab uses the RaceRank library for its Glicko-2 model, and RaceRank uses MadLab's standalone Glicko-2 library for the rating updates. RaceRank comes from the pinned GitHub release while npm publishing is pending. OpenSkill comes from npm. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
+
+To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
 
 ## Develop
 
