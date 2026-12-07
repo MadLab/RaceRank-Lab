@@ -487,6 +487,122 @@
         "maxFinalGradient": 0.054236,
         "crossComponentPairs": 0
       }
+    },
+    {
+      "id": "springrank",
+      "label": "SpringRank",
+      "version": "SpringRank JS 0.1.0",
+      "settings": {
+        "alpha": 0,
+        "maxBeta": 20,
+        "tolerance": 1e-10
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.667556,
+        "logLoss": 0.652184,
+        "brier": 0.217717,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 3260,
+            "confidence": 0.523856,
+            "accuracy": 0.521166
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 1568,
+            "confidence": 0.650977,
+            "accuracy": 0.610332
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 1663,
+            "confidence": 0.75206,
+            "accuracy": 0.693325
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2061,
+            "confidence": 0.852452,
+            "accuracy": 0.765648
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 2740,
+            "confidence": 0.951953,
+            "accuracy": 0.862774
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 185,
+        "nonconverged": 0
+      }
+    },
+    {
+      "id": "kickscore",
+      "label": "KickScore",
+      "version": "KickScore 0.2.0",
+      "settings": {
+        "observation": "probit",
+        "kernel": "exponential",
+        "variance": 1,
+        "lengthScaleDays": 730,
+        "fitter": "recursive",
+        "fitMethod": "ep",
+        "learningRate": 0.5,
+        "tolerance": 0.001,
+        "maxIterations": 180
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.670792,
+        "logLoss": 0.640099,
+        "brier": 0.216685,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2340,
+            "confidence": 0.548741,
+            "accuracy": 0.546368
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2333,
+            "confidence": 0.649977,
+            "accuracy": 0.604372
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2129,
+            "confidence": 0.750217,
+            "accuracy": 0.694223
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2255,
+            "confidence": 0.847369,
+            "accuracy": 0.766741
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 2235,
+            "confidence": 0.95165,
+            "accuracy": 0.864877
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 185,
+        "nonconverged": 1
+      }
     }
   ]
 }

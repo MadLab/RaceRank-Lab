@@ -1453,6 +1453,61 @@
         "fits": 9,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "springrank",
+      "label": "SpringRank",
+      "version": "SpringRank JS 0.1.0",
+      "settings": {
+        "alpha": 0,
+        "maxBeta": 20,
+        "tolerance": 1e-10
+      },
+      "evaluation": {
+        "races": 41,
+        "pairs": 546,
+        "accuracy": 0.719919,
+        "logLoss": 0.647266,
+        "brier": 0.18874,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 131,
+            "confidence": 0.521777,
+            "accuracy": 0.519084
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 59,
+            "confidence": 0.645184,
+            "accuracy": 0.661017
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 66,
+            "confidence": 0.75368,
+            "accuracy": 0.666667
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 83,
+            "confidence": 0.852249,
+            "accuracy": 0.831325
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 207,
+            "confidence": 0.966315,
+            "accuracy": 0.845411
+          }
+        ]
+      },
+      "offlineFit": {
+        "source": "https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45",
+        "policy": "Growing history; fit only with finished races on earlier dates",
+        "fits": 9,
+        "nonconverged": 0
+      }
     }
   ]
 }

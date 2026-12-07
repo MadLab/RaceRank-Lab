@@ -2,7 +2,7 @@
 
 These tools produce an aggregate model entry for an existing RaceRank Lab report. The entry uses the official MIT-licensed KickScore implementation at v0.2.0 and Git commit `078898901de05740c83864416c397929517c2264`. [Upstream source](https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264) · [License](https://github.com/lucasmaystre/kickscore/blob/078898901de05740c83864416c397929517c2264/LICENSE)
 
-Each untied pair in a race is one binary probit result. The model estimates one independent time series per racer in each division. Settings use a recursive fitter, an exponential covariance kernel with unit variance and a length scale of 730 days, and expectation propagation with damping. The same preset applies to all examples.
+Each untied pair in a race is one binary probit result. The model estimates one independent time series per racer in each division. Settings use a recursive fitter, an exponential covariance kernel with unit variance and a length scale of 730 days, and expectation propagation with damping. All examples use the same model preset. The RC report uses an iteration cap of 180. One of 185 fits reached that cap, and increasing the cap from 60 changed accuracy by 0.006 percentage points.
 
 For each scored day and division, the model is fitted on all available results from earlier dates. It predicts all events in that division on that day before any of their results are added. The model is then allowed to learn from that day's results for future dates. Previous scored dates become history. This uses growing history with no retrospective smoothing through future observations. The Python dependencies are for offline use.
 

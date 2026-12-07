@@ -1,4 +1,4 @@
-# Whole-History Rating benchmark
+# Whole-History Rating and SpringRank benchmarks
 
 The published Whole-History Rating rows use the MIT-licensed Python implementation at release `v3.7.1` and NumPy `2.3.5`. Comparisons with uploaded results in the browser use the eight browser models. [Pinned Whole-History Rating source](https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971)
 
@@ -19,3 +19,7 @@ For each classified field, the runner makes one match for each pair with differe
 The runner uses the upstream uncertainty-integrated point prediction. An unseen racer starts at the upstream neutral rating. Two known racers with no prior chain of comparisons receive even odds. Each scored field contributes equal weight to accuracy, log loss, and Brier score.
 
 The pinned default WHR drift parameter is `w2 = 300`. The runner warm-starts after the first scored day. It stops at gradient infinity norm below `0.01` or at the fixed cap of 100 initial iterations and 30 per later fit. Some fits reach the cap, so the reported scores describe this bounded computation. The runner reports how often a fit reached the cap and its largest final gradient. All settings are fixed before scoring.
+
+## SpringRank
+
+Run `npm ci` and pass the same exported targets to `node tools/offline/springrank.mjs /tmp/rowing-targets.json`. The runner uses the pinned JavaScript port with no regularization and fits the probability scale from the earlier matchups. Each untied pair contributes one win, each division is fitted independently, and all races on a date are predicted before learning any of their results. The runner uses the Lab’s shared scoring and checks both the scored race count and pair count. [Pinned SpringRank source](https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45)
