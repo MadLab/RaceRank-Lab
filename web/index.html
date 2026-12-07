@@ -40,11 +40,11 @@
     <section class="report-picker" aria-labelledby="league-title">
       <div class="league" id="test">
         <div class="league-actions">
-          <h2 id="league-title">Use your own results</h2>
-          <label class="file-picker">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-          <a href="./results-template.csv" download>CSV template</a>
+          <h2 id="league-title">Compare your own league</h2>
+          <label class="file-picker">Open file <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
+          <a href="./results-template.csv" download>Download a sample CSV</a>
         </div>
-        <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device.</p>
+        <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device. Replace the sample rows with your results and keep the header.</p>
         <form id="league-form" hidden>
           <fieldset id="csv-mapping" hidden>
             <legend>Match your columns</legend>
