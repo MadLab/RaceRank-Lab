@@ -2,7 +2,7 @@
 
 MadLab's open-source lab for evaluating rating systems on racing. Compare models on the same races, see where their predictions disagree, and reproduce the results locally.
 
-[First comparison](reports/01-model-comparison.md) · [RaceRank library and Playground](https://github.com/MadLab/RaceRank)
+[Model comparison](reports/01-model-comparison.md) · [RaceRank rule sensitivity](reports/02-rule-sensitivity.md) · [RaceRank library and Playground](https://github.com/MadLab/RaceRank)
 
 ## Run a comparison
 

@@ -9,6 +9,7 @@
     "compare": "node tools/compare.mjs",
     "sample": "node tools/sample.mjs",
     "synthetic": "node tools/synthetic-archive.mjs",
+    "study:rules": "node tools/study-rules.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test"
   },

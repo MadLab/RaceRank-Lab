@@ -1,0 +1,1411 @@
+{
+  "schemaVersion": 1,
+  "datasets": [
+    {
+      "dataset": {
+        "label": "Historical archive",
+        "events": 1393,
+        "fields": 2252,
+        "usable": 2241,
+        "withoutResults": 53
+      },
+      "protocol": {
+        "days": 1152,
+        "holdoutFraction": 0.25
+      },
+      "cases": [
+        {
+          "id": "default",
+          "name": "Defaults with age weighting off",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.688178,
+            "logLoss": 0.589674,
+            "brier": 0.202301,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31781,
+                "confidence": 0.544758,
+                "accuracy": 0.572402
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 23970,
+                "confidence": 0.647528,
+                "accuracy": 0.713976
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18229,
+                "confidence": 0.747516,
+                "accuracy": 0.831313
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16065,
+                "confidence": 0.849891,
+                "accuracy": 0.930159
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9149,
+                "confidence": 0.933172,
+                "accuracy": 0.97333
+              }
+            ]
+          }
+        },
+        {
+          "id": "field-equal",
+          "name": "Equal total weight for every field",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.679682,
+            "logLoss": 0.61437,
+            "brier": 0.212554,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 54782,
+                "confidence": 0.543575,
+                "accuracy": 0.630983
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 27536,
+                "confidence": 0.644148,
+                "accuracy": 0.827426
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 12585,
+                "confidence": 0.743668,
+                "accuracy": 0.922924
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 4060,
+                "confidence": 0.834833,
+                "accuracy": 0.944089
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 231,
+                "confidence": 0.91272,
+                "accuracy": 0.974026
+              }
+            ]
+          }
+        },
+        {
+          "id": "field-full",
+          "name": "One game per opponent",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.683739,
+            "logLoss": 0.589411,
+            "brier": 0.201521,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 23294,
+                "confidence": 0.54364,
+                "accuracy": 0.550807
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 19119,
+                "confidence": 0.649091,
+                "accuracy": 0.657043
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 17027,
+                "confidence": 0.748938,
+                "accuracy": 0.739531
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16858,
+                "confidence": 0.851356,
+                "accuracy": 0.849389
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 22896,
+                "confidence": 0.949833,
+                "accuracy": 0.953616
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-rd-100",
+          "name": "Starting uncertainty 100",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.682795,
+            "logLoss": 0.599999,
+            "brier": 0.206566,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 34332,
+                "confidence": 0.544643,
+                "accuracy": 0.57461
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 25614,
+                "confidence": 0.647638,
+                "accuracy": 0.731163
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 19182,
+                "confidence": 0.747168,
+                "accuracy": 0.849286
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 14728,
+                "confidence": 0.847644,
+                "accuracy": 0.936719
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 5338,
+                "confidence": 0.928164,
+                "accuracy": 0.973398
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-rd-350",
+          "name": "Starting uncertainty 350",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.690723,
+            "logLoss": 0.586728,
+            "brier": 0.201031,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31920,
+                "confidence": 0.544126,
+                "accuracy": 0.581532
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 21160,
+                "confidence": 0.647093,
+                "accuracy": 0.701181
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 17407,
+                "confidence": 0.748865,
+                "accuracy": 0.813294
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16727,
+                "confidence": 0.850411,
+                "accuracy": 0.915526
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 11980,
+                "confidence": 0.936618,
+                "accuracy": 0.96995
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-fixed",
+          "name": "Fixed starting rating of 1500",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.68825,
+            "logLoss": 0.590144,
+            "brier": 0.202519,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31751,
+                "confidence": 0.544702,
+                "accuracy": 0.572911
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 24153,
+                "confidence": 0.647289,
+                "accuracy": 0.714031
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18237,
+                "confidence": 0.747434,
+                "accuracy": 0.831277
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16063,
+                "confidence": 0.84983,
+                "accuracy": 0.930337
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 8990,
+                "confidence": 0.932959,
+                "accuracy": 0.973526
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-2",
+          "name": "Two-year age half-life",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.684787,
+            "logLoss": 0.59034,
+            "brier": 0.202585,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31979,
+                "confidence": 0.544549,
+                "accuracy": 0.571172
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 24111,
+                "confidence": 0.647317,
+                "accuracy": 0.714446
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18152,
+                "confidence": 0.747637,
+                "accuracy": 0.83236
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15936,
+                "confidence": 0.850079,
+                "accuracy": 0.931288
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9016,
+                "confidence": 0.933194,
+                "accuracy": 0.973381
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-4",
+          "name": "Four-year age half-life",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.685427,
+            "logLoss": 0.589985,
+            "brier": 0.20243,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31849,
+                "confidence": 0.544596,
+                "accuracy": 0.571494
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 24114,
+                "confidence": 0.647488,
+                "accuracy": 0.714689
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18157,
+                "confidence": 0.747742,
+                "accuracy": 0.831745
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15998,
+                "confidence": 0.850024,
+                "accuracy": 0.930616
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9076,
+                "confidence": 0.933196,
+                "accuracy": 0.973557
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-8",
+          "name": "Eight-year age half-life",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.686271,
+            "logLoss": 0.589815,
+            "brier": 0.202358,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31809,
+                "confidence": 0.544664,
+                "accuracy": 0.572527
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 24027,
+                "confidence": 0.647477,
+                "accuracy": 0.713489
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18222,
+                "confidence": 0.747615,
+                "accuracy": 0.831687
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16020,
+                "confidence": 0.849972,
+                "accuracy": 0.930712
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9116,
+                "confidence": 0.933169,
+                "accuracy": 0.973344
+              }
+            ]
+          }
+        },
+        {
+          "id": "volatility-uncapped",
+          "name": "Remove the volatility cap",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.688178,
+            "logLoss": 0.589674,
+            "brier": 0.202301,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 31781,
+                "confidence": 0.544758,
+                "accuracy": 0.572402
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 23970,
+                "confidence": 0.647528,
+                "accuracy": 0.713976
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18229,
+                "confidence": 0.747516,
+                "accuracy": 0.831313
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16065,
+                "confidence": 0.849891,
+                "accuracy": 0.930159
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9149,
+                "confidence": 0.933172,
+                "accuracy": 0.97333
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull-none",
+          "name": "No pull toward 50%",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.688178,
+            "logLoss": 0.589259,
+            "brier": 0.202008,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 24323,
+                "confidence": 0.543598,
+                "accuracy": 0.551803
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 21068,
+                "confidence": 0.649052,
+                "accuracy": 0.668882
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 19447,
+                "confidence": 0.749635,
+                "accuracy": 0.777549
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 18587,
+                "confidence": 0.850827,
+                "accuracy": 0.886749
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 15769,
+                "confidence": 0.939835,
+                "accuracy": 0.963346
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull-fixed",
+          "name": "Fixed pull toward 50%",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.688178,
+            "logLoss": 0.588472,
+            "brier": 0.201856,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 26445,
+                "confidence": 0.544168,
+                "accuracy": 0.556986
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 22452,
+                "confidence": 0.648833,
+                "accuracy": 0.684705
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 19788,
+                "confidence": 0.748952,
+                "accuracy": 0.795785
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 18318,
+                "confidence": 0.850227,
+                "accuracy": 0.908614
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 12191,
+                "confidence": 0.934819,
+                "accuracy": 0.969076
+              }
+            ]
+          }
+        },
+        {
+          "id": "displayed",
+          "name": "Rounded and capped display probability",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.687407,
+            "logLoss": 0.590758,
+            "brier": 0.202675,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 34408,
+                "confidence": 0.544813,
+                "accuracy": 0.578921
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 23407,
+                "confidence": 0.652371,
+                "accuracy": 0.724997
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 16165,
+                "confidence": 0.747985,
+                "accuracy": 0.837798
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16065,
+                "confidence": 0.844909,
+                "accuracy": 0.930159
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9149,
+                "confidence": 0.9,
+                "accuracy": 0.97333
+              }
+            ]
+          }
+        },
+        {
+          "id": "practice-half",
+          "name": "Half weight for practice",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.683783,
+            "logLoss": 0.591851,
+            "brier": 0.203237,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 32103,
+                "confidence": 0.544825,
+                "accuracy": 0.576161
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 23974,
+                "confidence": 0.647677,
+                "accuracy": 0.714482
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18170,
+                "confidence": 0.747535,
+                "accuracy": 0.831921
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15900,
+                "confidence": 0.849848,
+                "accuracy": 0.930189
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 9047,
+                "confidence": 0.932933,
+                "accuracy": 0.974356
+              }
+            ]
+          }
+        },
+        {
+          "id": "practice-none",
+          "name": "Skip practice in training",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.676814,
+            "logLoss": 0.596065,
+            "brier": 0.205118,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 32355,
+                "confidence": 0.544473,
+                "accuracy": 0.573976
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 24085,
+                "confidence": 0.647488,
+                "accuracy": 0.71476
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 18071,
+                "confidence": 0.747487,
+                "accuracy": 0.831443
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15751,
+                "confidence": 0.84965,
+                "accuracy": 0.928957
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 8932,
+                "confidence": 0.933165,
+                "accuracy": 0.975369
+              }
+            ]
+          }
+        },
+        {
+          "id": "each-main",
+          "name": "Train on separate mains",
+          "evaluation": {
+            "races": 612,
+            "pairs": 99194,
+            "accuracy": 0.679822,
+            "logLoss": 0.600583,
+            "brier": 0.206809,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 37127,
+                "confidence": 0.544803,
+                "accuracy": 0.561047
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 27599,
+                "confidence": 0.647054,
+                "accuracy": 0.694482
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 19976,
+                "confidence": 0.746567,
+                "accuracy": 0.801312
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 12171,
+                "confidence": 0.843364,
+                "accuracy": 0.893189
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 2321,
+                "confidence": 0.92506,
+                "accuracy": 0.958208
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "dataset": {
+        "label": "Synthetic archive",
+        "events": 3176,
+        "fields": 4889,
+        "usable": 4889,
+        "withoutResults": 0
+      },
+      "protocol": {
+        "days": 2500,
+        "holdoutFraction": 0.25
+      },
+      "cases": [
+        {
+          "id": "default",
+          "name": "Defaults with age weighting off",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.758779,
+            "logLoss": 0.519623,
+            "brier": 0.171572,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 50011,
+                "confidence": 0.548204,
+                "accuracy": 0.59269
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 42944,
+                "confidence": 0.647945,
+                "accuracy": 0.775848
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31629,
+                "confidence": 0.74639,
+                "accuracy": 0.898005
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 17762,
+                "confidence": 0.843202,
+                "accuracy": 0.96926
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3860,
+                "confidence": 0.924201,
+                "accuracy": 0.995596
+              }
+            ]
+          }
+        },
+        {
+          "id": "field-equal",
+          "name": "Equal total weight for every field",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.756201,
+            "logLoss": 0.572637,
+            "brier": 0.192583,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 81689,
+                "confidence": 0.546167,
+                "accuracy": 0.65671
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 46242,
+                "confidence": 0.644382,
+                "accuracy": 0.871416
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 16134,
+                "confidence": 0.736987,
+                "accuracy": 0.968514
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 2133,
+                "confidence": 0.827611,
+                "accuracy": 0.997656
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 8,
+                "confidence": 0.903354,
+                "accuracy": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "field-full",
+          "name": "One game per opponent",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.749366,
+            "logLoss": 0.504603,
+            "brier": 0.168065,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 34611,
+                "confidence": 0.547908,
+                "accuracy": 0.56014
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 32925,
+                "confidence": 0.649872,
+                "accuracy": 0.688626
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31255,
+                "confidence": 0.749086,
+                "accuracy": 0.805151
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 27038,
+                "confidence": 0.848428,
+                "accuracy": 0.893742
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 20377,
+                "confidence": 0.944254,
+                "accuracy": 0.962899
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-rd-100",
+          "name": "Starting uncertainty 100",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.75086,
+            "logLoss": 0.533365,
+            "brier": 0.177101,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 53780,
+                "confidence": 0.54757,
+                "accuracy": 0.598568
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 43334,
+                "confidence": 0.647836,
+                "accuracy": 0.779111
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31272,
+                "confidence": 0.746494,
+                "accuracy": 0.893003
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15634,
+                "confidence": 0.840536,
+                "accuracy": 0.965844
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 2186,
+                "confidence": 0.921712,
+                "accuracy": 0.994968
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-rd-350",
+          "name": "Starting uncertainty 350",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.760746,
+            "logLoss": 0.514268,
+            "brier": 0.169919,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 52108,
+                "confidence": 0.548034,
+                "accuracy": 0.600695
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 40207,
+                "confidence": 0.646752,
+                "accuracy": 0.782202
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 28091,
+                "confidence": 0.747261,
+                "accuracy": 0.891602
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 19601,
+                "confidence": 0.846072,
+                "accuracy": 0.965002
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 6199,
+                "confidence": 0.927396,
+                "accuracy": 0.993547
+              }
+            ]
+          }
+        },
+        {
+          "id": "newcomer-fixed",
+          "name": "Fixed starting rating of 1500",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.759197,
+            "logLoss": 0.518856,
+            "brier": 0.17119,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 50277,
+                "confidence": 0.548159,
+                "accuracy": 0.595998
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 42948,
+                "confidence": 0.648022,
+                "accuracy": 0.779803
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31581,
+                "confidence": 0.746054,
+                "accuracy": 0.897787
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 17545,
+                "confidence": 0.843359,
+                "accuracy": 0.969165
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3855,
+                "confidence": 0.924168,
+                "accuracy": 0.995331
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-2",
+          "name": "Two-year age half-life",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.750909,
+            "logLoss": 0.533816,
+            "brier": 0.177332,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 58251,
+                "confidence": 0.547541,
+                "accuracy": 0.613775
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 44031,
+                "confidence": 0.647031,
+                "accuracy": 0.798937
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 27616,
+                "confidence": 0.744938,
+                "accuracy": 0.908423
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 13643,
+                "confidence": 0.842694,
+                "accuracy": 0.972587
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 2665,
+                "confidence": 0.923482,
+                "accuracy": 0.995122
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-4",
+          "name": "Four-year age half-life",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.756957,
+            "logLoss": 0.52707,
+            "brier": 0.174491,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 54288,
+                "confidence": 0.548013,
+                "accuracy": 0.605401
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 44132,
+                "confidence": 0.647378,
+                "accuracy": 0.791852
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 29682,
+                "confidence": 0.745383,
+                "accuracy": 0.905667
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 15038,
+                "confidence": 0.843087,
+                "accuracy": 0.972071
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3066,
+                "confidence": 0.923763,
+                "accuracy": 0.995108
+              }
+            ]
+          }
+        },
+        {
+          "id": "age-8",
+          "name": "Eight-year age half-life",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.758893,
+            "logLoss": 0.523098,
+            "brier": 0.172884,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 52062,
+                "confidence": 0.548137,
+                "accuracy": 0.598075
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 43681,
+                "confidence": 0.647589,
+                "accuracy": 0.786063
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 30879,
+                "confidence": 0.745874,
+                "accuracy": 0.902717
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16182,
+                "confidence": 0.843296,
+                "accuracy": 0.970708
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3402,
+                "confidence": 0.92397,
+                "accuracy": 0.995297
+              }
+            ]
+          }
+        },
+        {
+          "id": "volatility-uncapped",
+          "name": "Remove the volatility cap",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.758779,
+            "logLoss": 0.519623,
+            "brier": 0.171572,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 50011,
+                "confidence": 0.548204,
+                "accuracy": 0.59269
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 42944,
+                "confidence": 0.647945,
+                "accuracy": 0.775848
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31629,
+                "confidence": 0.74639,
+                "accuracy": 0.898005
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 17762,
+                "confidence": 0.843202,
+                "accuracy": 0.96926
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3860,
+                "confidence": 0.924201,
+                "accuracy": 0.995596
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull-none",
+          "name": "No pull toward 50%",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.758779,
+            "logLoss": 0.486107,
+            "brier": 0.161473,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 28214,
+                "confidence": 0.547815,
+                "accuracy": 0.544907
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 27830,
+                "confidence": 0.650256,
+                "accuracy": 0.663924
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 29476,
+                "confidence": 0.750427,
+                "accuracy": 0.770457
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 31465,
+                "confidence": 0.850687,
+                "accuracy": 0.876879
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 29221,
+                "confidence": 0.945091,
+                "accuracy": 0.967421
+              }
+            ]
+          }
+        },
+        {
+          "id": "pull-fixed",
+          "name": "Fixed pull toward 50%",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.758779,
+            "logLoss": 0.488121,
+            "brier": 0.161859,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 30968,
+                "confidence": 0.548161,
+                "accuracy": 0.552441
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 30128,
+                "confidence": 0.650347,
+                "accuracy": 0.677177
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 30938,
+                "confidence": 0.750097,
+                "accuracy": 0.792941
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 30735,
+                "confidence": 0.849691,
+                "accuracy": 0.894518
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 23437,
+                "confidence": 0.941018,
+                "accuracy": 0.97649
+              }
+            ]
+          }
+        },
+        {
+          "id": "displayed",
+          "name": "Rounded and capped display probability",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.75797,
+            "logLoss": 0.522911,
+            "brier": 0.172665,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 54707,
+                "confidence": 0.548239,
+                "accuracy": 0.601559
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 41996,
+                "confidence": 0.652864,
+                "accuracy": 0.792266
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 27881,
+                "confidence": 0.747013,
+                "accuracy": 0.90212
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 17762,
+                "confidence": 0.838291,
+                "accuracy": 0.96926
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3860,
+                "confidence": 0.9,
+                "accuracy": 0.995596
+              }
+            ]
+          }
+        },
+        {
+          "id": "practice-half",
+          "name": "Half weight for practice",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.757143,
+            "logLoss": 0.521981,
+            "brier": 0.172484,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 50737,
+                "confidence": 0.547992,
+                "accuracy": 0.593512
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 43334,
+                "confidence": 0.647834,
+                "accuracy": 0.77798
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31389,
+                "confidence": 0.746231,
+                "accuracy": 0.900857
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 17153,
+                "confidence": 0.843156,
+                "accuracy": 0.969335
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3593,
+                "confidence": 0.924143,
+                "accuracy": 0.99499
+              }
+            ]
+          }
+        },
+        {
+          "id": "practice-none",
+          "name": "Skip practice in training",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.754206,
+            "logLoss": 0.525911,
+            "brier": 0.17414,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 51625,
+                "confidence": 0.54779,
+                "accuracy": 0.594518
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 43681,
+                "confidence": 0.647949,
+                "accuracy": 0.777638
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 31046,
+                "confidence": 0.746304,
+                "accuracy": 0.900502
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 16477,
+                "confidence": 0.842962,
+                "accuracy": 0.969108
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 3377,
+                "confidence": 0.923941,
+                "accuracy": 0.994374
+              }
+            ]
+          }
+        },
+        {
+          "id": "each-main",
+          "name": "Train on separate mains",
+          "evaluation": {
+            "races": 1250,
+            "pairs": 146206,
+            "accuracy": 0.748456,
+            "logLoss": 0.53981,
+            "brier": 0.179726,
+            "calibration": [
+              {
+                "confidenceFrom": 0.5,
+                "pairs": 58405,
+                "confidence": 0.547721,
+                "accuracy": 0.602962
+              },
+              {
+                "confidenceFrom": 0.6,
+                "pairs": 45141,
+                "confidence": 0.647206,
+                "accuracy": 0.789172
+              },
+              {
+                "confidenceFrom": 0.7,
+                "pairs": 28410,
+                "confidence": 0.744943,
+                "accuracy": 0.909785
+              },
+              {
+                "confidenceFrom": 0.8,
+                "pairs": 12519,
+                "confidence": 0.840341,
+                "accuracy": 0.976036
+              },
+              {
+                "confidenceFrom": 0.9,
+                "pairs": 1731,
+                "confidence": 0.921443,
+                "accuracy": 0.998845
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
