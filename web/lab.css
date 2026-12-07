@@ -98,7 +98,6 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .report-picker p, .panel-head p, .protocol p { color: var(--muted); }
 .report-picker p { font-size: 13px; }
 .results { margin-bottom: 18px; }
-.results > p { margin-block: 6px 14px; }
 .results p { max-width: 76ch; }
 .results details p, .explorer details p { margin-block: 8px; }
 .model-invitation { margin-top: 16px; padding-top: 12px; }

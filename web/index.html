@@ -72,8 +72,7 @@
         <p id="result-finding"></p>
       </section>
       <section aria-labelledby="scores-title" class="results panel">
-        <h2 id="scores-title">How often did each model pick the right competitor?</h2>
-        <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
+        <h2 id="scores-title">Model scores</h2>
         <table class="score-chart" aria-labelledby="scores-title">
           <thead>
             <tr>
@@ -101,6 +100,7 @@
         </aside>
         <details>
           <summary>How the scores are calculated</summary>
+          <p>Accuracy measures how often the favorite finished ahead. Lower log loss and Brier score mean better odds.</p>
           <p>If a model gives a racer an 80% chance to finish ahead, it gets log loss of 0.223 if the racer does and 1.609 if they don’t. Log loss takes the negative natural log of the probability assigned to what actually happened, so a confident miss costs more.</p>
           <p>Brier score squares the gap between the prediction and what happened. An 80% prediction scores (0.8 − 1)² = 0.04 if the racer finishes ahead and (0.8 − 0)² = 0.64 otherwise. A 50% guess every time gives log loss of 0.693 and a Brier score of 0.25.</p>
           <p>Each race gets equal weight in these scores. Tied finishes are skipped when scoring predictions. An even-odds pick earns half credit for accuracy.</p>
