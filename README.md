@@ -2,7 +2,7 @@
 
 MadLab's open-source lab for evaluating rating systems on racing. Compare models on the same races, see where their predictions disagree, and reproduce the results locally.
 
-[Model comparison](reports/01-model-comparison.md) · [RaceRank rule sensitivity](reports/02-rule-sensitivity.md) · [RaceRank library and Playground](https://github.com/MadLab/RaceRank)
+[Model comparison](reports/01-model-comparison.md) · [RaceRank rule sensitivity](reports/02-rule-sensitivity.md) · [RaceRank library](https://github.com/MadLab/RaceRank)
 
 ## Run a comparison
 
@@ -68,7 +68,7 @@ The first 40% of distinct race days warm up each model. The next 35% select a se
 
 Accuracy, log loss and Brier score weight each scored race equally. Calibration groups individual pairs by the confidence of the predicted favorite. Lower log loss and Brier scores are better. The CLI records versions, settings and race-level details in each detailed report.
 
-RaceRank comes from the pinned GitHub release while npm publishing is pending. OpenSkill comes from npm. See the [first comparison](reports/01-model-comparison.md) for the models' settings and the limits of this test.
+The Lab uses the RaceRank library for its Glicko-2 model. RaceRank comes from the pinned GitHub release while npm publishing is pending. OpenSkill comes from npm. For the reasoning behind RaceRank's defaults, see the [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md). To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
 
 ## Develop
 

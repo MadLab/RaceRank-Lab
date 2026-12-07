@@ -32,6 +32,8 @@ The historical holdout had **612 scored fields and 99,194 pairings**. The synthe
 
 **Age and volatility.** The four-year half-life scored within 0.0004 of no age weighting on the historical archive. No age weighting led on the synthetic archive. Removing the volatility cap produced the same scores to the reported precision, so these results give little evidence about extreme cases where the cap might matter.
 
+[RaceRank rating rules](https://github.com/MadLab/RaceRank/blob/main/docs/why.md#ratings)
+
 ## Race structure and practice
 
 | Variant | Historical log loss ↓ | Synthetic log loss ↓ |
@@ -45,6 +47,8 @@ The class-wide history and full weight for practice scored better on both archiv
 
 Mains with at least two racers teach the model about that group. Singleton mains have no opponents. When multiple main labels are available, the split variant uses the labeled groups. Both variants predict class-wide published finishes, which can include placements set by qualifying into different mains. Practice-weight variants change training while the scored outcomes stay the same.
 
+[RaceRank result rules](https://github.com/MadLab/RaceRank/blob/main/docs/why.md#results) · [RaceRank practice rules](https://github.com/MadLab/RaceRank/blob/main/docs/why.md#practice-nights)
+
 ## Prediction probabilities
 
 | Variant | Historical log loss ↓ | Synthetic log loss ↓ |
@@ -57,6 +61,8 @@ Mains with at least two racers teach the model about that group. Singleton mains
 A fixed pull scored best on the historical archive. Leaving out the pull scored best on the synthetic archive. The display convention raised log loss on both archives compared with the underlying probabilities.
 
 Removing the pull leaves the underlying uncertainty adjustment in the win-probability formula. The display experiment applies the library's whole-percent rounding and 10% to 90% bounds together.
+
+[RaceRank prediction rules](https://github.com/MadLab/RaceRank/blob/main/docs/why.md#predictions)
 
 ## Open studies
 

@@ -18,7 +18,7 @@ Glicko-2 had the lowest log loss on both datasets. Elo came close on the archive
 
 - Each model saw the same classified finishers, finishing places and ties. Practice results with usable finish orders also counted.
 - The first 40% of days warmed up the ratings. The next 35% chose settings. The final days evaluated the selected settings. Results became available only after all forecasts for that day were made.
-- Glicko-2 used RaceRank v0.2.0 with age weighting switched off for chronological evaluation. Elo divided its K factor by the square root of field size minus one. OpenSkill treated each racer as a team of one and used its two-racer win prediction for each evaluated pair.
+- Glicko-2 used RaceRank v0.2.0 with age weighting switched off for chronological evaluation. Elo divided its K factor by the square root of field size minus one. OpenSkill treated each racer as a team of one and used its two-racer win prediction for each evaluated pair. [RaceRank release](https://github.com/MadLab/RaceRank/tree/v0.2.0) · [RaceRank rating rules](https://github.com/MadLab/RaceRank/blob/main/docs/why.md#ratings)
 - Before a racer's first rated appearance, forecasts used each model's starting prior. When RaceRank added a newcomer after the forecast, it applied its usual class-average rule where available.
 - We tested three settings per model. The selected archive settings were Glicko-2 tau 0.8, Elo K 64, and OpenSkill beta 6. The selected sample settings were tau 0.5, K 32, and beta 6.
 - Reported accuracy, log loss and Brier scores average the pair scores within each race, then average across races. Calibration uses individual pairs. Ties remain in model updates and are skipped for accuracy and probability scoring.
