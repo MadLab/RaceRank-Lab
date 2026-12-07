@@ -322,7 +322,6 @@ function renderScores(models, reorder = false) {
     return;
   }
   const [min, max] = accuracyBarRange(models);
-  $("accuracy-bar-scale").textContent = `Bars ${pct(min, 0)}–${pct(max, 2).replace(/\.00%$/, "%")}`;
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -345,7 +344,9 @@ function renderScores(models, reorder = false) {
     track.setAttribute("aria-hidden", "true");
     const bar = node("span");
     bar.style.backgroundColor = colorFor(model.id, index);
-    bar.style.width = Number.isFinite(accuracy) && max > min ? pct((accuracy - min) / (max - min), 4) : "0%";
+    const hasAccuracy = Number.isFinite(accuracy);
+    bar.style.setProperty("--relative-accuracy", hasAccuracy && max > min ? pct((accuracy - min) / (max - min), 4) : "0%");
+    bar.style.setProperty("--absolute-accuracy", hasAccuracy ? pct(accuracy, 4) : "0%");
     track.append(bar);
     reading.append(track, node("strong", pct(accuracy, 2)));
     const plotted = node("td");
