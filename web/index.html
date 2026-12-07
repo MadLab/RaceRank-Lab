@@ -26,11 +26,9 @@
     <section class="panel report-picker" aria-labelledby="league-title">
       <div class="league" id="test">
         <h2 id="league-title">Use your own results</h2>
-        <p id="league-help">Choose a CSV or Lab JSON with results from at least five race days. The comparison runs on your device.</p>
+        <p id="league-help">Use a CSV or Lab JSON with results from at least five race days. The comparison runs on your device. <a href="./results-template.csv" download>Download a CSV template</a>.</p>
         <div class="league-actions">
           <label class="open-report">Choose race results <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-          <a href="./results-template.csv" download>CSV template</a>
-          <label class="open-report">Open a saved report <input id="open" type="file" accept="application/json,.json"></label>
         </div>
         <form id="league-form" hidden>
           <fieldset id="csv-mapping" hidden>
@@ -43,7 +41,6 @@
         <p id="league-status" role="status"></p>
         <p id="league-error" role="alert" hidden></p>
         <button type="button" id="cancel-league" hidden>Cancel run</button>
-        <button type="button" id="download-report" hidden>Save report</button>
         <p class="roadmap">Comparisons of rule settings are planned.</p>
       </div>
       <fieldset id="report-options">
@@ -171,6 +168,13 @@
         </details>
       </section>
     </div>
+    <details class="report-files">
+      <summary>Saved reports</summary>
+      <div class="report-file-actions">
+        <label class="open-report">Open a saved report <input id="open" type="file" accept="application/json,.json"></label>
+        <button type="button" id="download-report" hidden>Save report</button>
+      </div>
+    </details>
   </main>
   <footer class="wrap footer">
     <a href="https://madlab.com/">Made by MadLab</a>
