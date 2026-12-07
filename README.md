@@ -68,6 +68,10 @@ TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https:/
 
 Glicko-1 uses the original Glicko entry point from MadLab’s Glicko-2 package. The Lab uses RaceRank’s field weights and forecasting rules for the comparison. [Glicko-1 release](https://github.com/MadLab/glicko2/releases/tag/v0.2.0) · [Glicko-1 comparison](reports/04-glicko1.md) · [Rolling Glicko benchmark](reports/05-glicko-rolling.md)
 
+### Standalone JavaScript ports
+
+MadLab maintains these model ports for Node.js and browsers. [Whole-History Rating](https://github.com/MadLab/whole-history-rating-js) · [SpringRank](https://github.com/MadLab/springrank-js)
+
 ## Develop
 
 ```sh
@@ -76,5 +80,7 @@ npm run build
 ```
 
 Serve `_site/` over HTTP to preview the browser build GitHub Pages uses.
+
+When publishing a MadLab model port, credit the original work and link to MadLab, the live Lab, and related ports from the port’s README. Add a link back from this README. In the Lab’s results, link to the implementation that produced the scores.
 
 Apache 2.0. [MadLab](https://madlab.com/)
