@@ -100,6 +100,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .model-sources { display: block; margin-top: 4px; }
 .model-sources a { display: inline; margin: 0; font-size: inherit; }
 .explorer { margin-top: 14px; }
+.contribution { margin-top: 18px; }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-block: 15px; }
 .filters label { margin-bottom: 4px; }
 .filters select { max-width: 100%; }
