@@ -2,15 +2,16 @@ import {initLeague} from "./league.js";
 
 const $ = id => document.getElementById(id);
 const modelStyles = new Map([
-  ["glicko2", {label: "RaceRank", color: "#2453af", access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
-  ["standard-glicko2", {label: "Glicko-2", color: "#13748c", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
-  ["elo", {label: "Elo", color: "#087b66", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
-  ["openskill", {label: "OpenSkill", color: "#9d4b11", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
-  ["trueskill", {label: "TrueSkill", color: "#794ab0", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
-  ["glicko1", {label: "Glicko-1", color: "#ac3452", access: "Open source",
+  ["glicko2", {label: "RaceRank", color: "#1859b5", access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
+  ["standard-glicko2", {label: "Glicko-2", color: "#007c83", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
+  ["elo", {label: "Elo", color: "#2a6c31", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
+  ["openskill", {label: "OpenSkill", color: "#ad5100", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
+  ["trueskill", {label: "TrueSkill", color: "#6545a1", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
+  ["glicko1", {label: "Glicko-1", color: "#ad303e", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-f1", {label: "RaceRank F1", color: "#923773", access: "Proprietary", source: "#racerank-f1"}],
+  ["racerank-f1", {label: "RaceRank F1", color: "#192233", access: "Proprietary", source: "#racerank-f1"}],
 ]);
+const linePatterns = {dashed: [7, 4], dotted: [2, 4]};
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
 const integer = new Intl.NumberFormat("en");
@@ -22,6 +23,8 @@ const choices = [...document.querySelectorAll('input[name="dataset"]')];
 
 let current;
 let sequence = 0;
+let chartLines = [];
+let hoveredModel, focusedModel, pinnedModel, highlightedModel;
 function node(tag, value) {
   const el = document.createElement(tag);
   if (value != null) el.textContent = value;
@@ -98,22 +101,95 @@ function drawCalibration(report) {
   ctx.rotate(-Math.PI / 2);
   ctx.fillText("Actual favorite win rate", 0, 0);
   ctx.restore();
-  ctx.strokeStyle = "#697f99";
+  ctx.strokeStyle = "#8995a5";
   ctx.setLineDash([4, 4]);
   line(X(.5), Y(.5), X(1), Y(1));
-  ctx.setLineDash([]);
-  report.models.forEach((model, i) => {
-    const points = model.evaluation.calibration.filter(bin => bin.pairs);
-    ctx.strokeStyle = ctx.fillStyle = colorFor(model.id, i);
-    ctx.lineWidth = 2;
-    points.forEach((point, j) => {
-      const x = X(point.confidence), y = Y(point.accuracy);
-      if (j) line(X(points[j - 1].confidence), Y(points[j - 1].accuracy), x, y);
+  chartLines = report.models.map((model, index) => ({
+    id: model.id, color: colorFor(model.id, index), pattern: modelStyles.get(model.id)?.pattern,
+    points: model.evaluation.calibration.filter(bin => bin.pairs).map(bin => ({x: X(bin.confidence), y: Y(bin.accuracy)})),
+  }));
+  const ordered = [...chartLines].sort((a, b) => Number(a.id === highlightedModel) - Number(b.id === highlightedModel));
+  for (const {id, color, pattern, points} of ordered) {
+    const highlighted = id === highlightedModel;
+    ctx.globalAlpha = highlightedModel && !highlighted ? 0.2 : 1;
+    ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.lineWidth = highlighted ? 3.5 : 2;
+    ctx.setLineDash(linePatterns[pattern] ?? []);
+    ctx.beginPath();
+    points.forEach(({x, y}, index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
+    for (const {x, y} of points) {
       ctx.beginPath();
-      ctx.arc(x, y, 4, 0, 2 * Math.PI);
+      ctx.arc(x, y, highlighted ? 4.5 : 3, 0, 2 * Math.PI);
       ctx.fill();
+    }
+  }
+}
+
+function updateHighlight() {
+  const active = hoveredModel ?? focusedModel ?? pinnedModel;
+  for (const button of $("calibration-legend").children) {
+    button.toggleAttribute("data-highlighted", button.dataset.model === active);
+    button.setAttribute("aria-pressed", String(button.dataset.model === pinnedModel));
+  }
+  if (active === highlightedModel) return;
+  highlightedModel = active;
+  drawCalibration(current);
+}
+
+function renderCalibrationLegend(models) {
+  hoveredModel = focusedModel = pinnedModel = highlightedModel = undefined;
+  $("calibration-legend").replaceChildren(...models.map((model, index) => {
+    const button = node("button"), sample = node("span");
+    button.type = "button";
+    button.dataset.model = model.id;
+    button.setAttribute("aria-pressed", "false");
+    sample.className = "legend-line";
+    sample.style.setProperty("--model", colorFor(model.id, index));
+    sample.style.setProperty("--pattern", modelStyles.get(model.id)?.pattern ?? "solid");
+    sample.setAttribute("aria-hidden", "true");
+    button.append(sample, node("span", shortModel(model.id)));
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "touch") hoveredModel = model.id;
+      updateHighlight();
     });
-  });
+    button.addEventListener("pointerleave", () => {
+      hoveredModel = undefined;
+      updateHighlight();
+    });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) focusedModel = model.id;
+      updateHighlight();
+    });
+    button.addEventListener("blur", () => {
+      focusedModel = undefined;
+      updateHighlight();
+    });
+    button.addEventListener("click", () => {
+      pinnedModel = pinnedModel === model.id ? undefined : model.id;
+      updateHighlight();
+    });
+    return button;
+  }));
+}
+
+function chartModelAt(x, y) {
+  let bestDistance = 8;
+  let nearest;
+  for (const {id, points} of chartLines) {
+    for (const [index, point] of points.entries()) {
+      const previous = points[Math.max(0, index - 1)];
+      const dx = point.x - previous.x, dy = point.y - previous.y;
+      const length = dx ** 2 + dy ** 2;
+      const fraction = length ? Math.max(0, Math.min(1, ((x - previous.x) * dx + (y - previous.y) * dy) / length)) : 0;
+      const distance = Math.hypot(x - previous.x - fraction * dx, y - previous.y - fraction * dy);
+      if (distance < bestDistance) {
+        nearest = id;
+        bestDistance = distance;
+      }
+    }
+  }
+  return nearest;
 }
 
 function renderRace() {
@@ -167,11 +243,11 @@ function render(source) {
   $("result-finding").textContent = Number.isFinite(lowestLoss)
     ? `Highest accuracy · ${list.format(mostAccurate)} (${pct(first.evaluation.accuracy, 2)}). Lowest log loss · ${list.format(bestOdds)} (${decimal(lowestLoss, 4)}).`
     : "These results contained no decisive comparisons in the test period.";
-  $("coverage").textContent = [
-    integer.format(report.dataset.usable) + " results used",
-    ...(report.protocol.qualifying ? [integer.format(report.protocol.qualifyingFields) + " with qualifying"] : []),
-    integer.format(report.models[0].evaluation.races) + " results scored",
-  ].join(" · ");
+  const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
+  const scored = integer.format(first.evaluation.races);
+  $("coverage").textContent = hasF1
+    ? `All seven models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
+    : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
   $("scores").replaceChildren(...report.models.map((model, i) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -200,12 +276,7 @@ function render(source) {
     row.append(name, plotted, node("td", decimal(logLoss, 4)), node("td", decimal(brier, 4)));
     return row;
   }));
-  $("calibration-legend").replaceChildren(...report.models.map((model, i) => {
-    const item = node("span"), dot = node("i");
-    dot.style.setProperty("--model", colorFor(model.id, i));
-    item.append(dot, modelName(model.id, shortModel(model.id)));
-    return item;
-  }));
+  renderCalibrationLegend(report.models);
   drawCalibration(report);
   table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
@@ -260,6 +331,16 @@ async function loadReport(name) {
 
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
+$("calibration").addEventListener("pointermove", event => {
+  if (event.pointerType === "touch") return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  hoveredModel = chartModelAt(event.clientX - bounds.left, event.clientY - bounds.top);
+  updateHighlight();
+});
+$("calibration").addEventListener("pointerleave", () => {
+  hoveredModel = undefined;
+  updateHighlight();
+});
 new ResizeObserver(() => { if (current) drawCalibration(current); }).observe($("calibration"));
 const stopLeague = initLeague(report => {
   ++sequence;

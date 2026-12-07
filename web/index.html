@@ -52,7 +52,7 @@
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="f1" aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
-            <span><strong id="dataset-f1">Formula 1 · 2026</strong><span class="report-description" id="dataset-f1-info">23 Grands Prix with RaceRank F1 in the comparison.</span></span>
+            <span><strong id="dataset-f1">Formula 1 · 2006–2026</strong><span class="report-description" id="dataset-f1-info">422 Grands Prix, including RaceRank F1 in the comparison.</span></span>
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
@@ -99,8 +99,9 @@
           <div class="panel-head">
             <h2 id="calibration-title">Did the predicted odds match the results?</h2>
             <p id="calibration-help">Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.</p>
+            <p id="calibration-controls">Hover over a line or select a model below to highlight it.</p>
           </div>
-          <div id="calibration-legend" class="legend"></div>
+          <div id="calibration-legend" class="legend" role="group" aria-label="Highlight a model" aria-describedby="calibration-controls"></div>
           <div class="plot"><canvas id="calibration" role="img" aria-label="Predicted and actual favorite win rates" aria-describedby="calibration-help"></canvas></div>
           <details>
             <summary>Calibration data</summary>

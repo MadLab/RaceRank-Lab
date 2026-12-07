@@ -91,9 +91,10 @@ dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .panel-head p { margin-top: 5px; }
 .plot { width: 100%; height: 230px; }
 canvas { display: block; width: 100%; height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 5px 15px; margin-top: 12px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
-.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--model); }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 10px; }
+.legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 7px; font-size: 12px; border-color: transparent; }
+.legend button[data-highlighted], .legend button[aria-pressed="true"] { background: #edf3ff; border-color: #b9c6d6; }
+.legend-line { width: 21px; border-top: 3px var(--pattern) var(--model); }
 .protocol dl { display: grid; gap: 11px; margin-block: 15px; }
 .model-explanations dd { color: var(--muted); font-size: 13px; font-weight: 400; }
 .protocol a { display: inline-block; margin-top: 14px; font-size: 14px; }
