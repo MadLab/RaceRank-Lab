@@ -26,8 +26,8 @@
     <fieldset id="report-options" class="sport-picker">
       <legend>Explore sports</legend>
       <div class="report-options">
-        <label class="report-option"><input type="radio" name="dataset" value="f1" checked><span>Formula 1</span></label>
-        <label class="report-option"><input type="radio" name="dataset" value="rc"><span>RC Racing</span></label>
+        <label class="report-option"><input type="radio" name="dataset" value="rc" checked><span>RC Racing</span></label>
+        <label class="report-option"><input type="radio" name="dataset" value="f1"><span>Formula 1</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="climbing"><span>Speed Climbing</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="skating"><span>Speed Skating</span></label>
         <label class="report-option"><input type="radio" name="dataset" value="rowing"><span>World Rowing</span></label>
@@ -77,11 +77,7 @@
               <th scope="col">Model</th>
               <th scope="col" aria-sort="descending">
                 <button type="button" data-score="accuracy">Accuracy <span class="sort-indicator" aria-hidden="true"></span></button>
-                <label class="accuracy-scale-toggle">
-                  <input type="checkbox" id="absolute-accuracy" aria-label="Show 0–100% scale">
-                  <span><span class="accuracy-scale-verb">Show </span><span class="accuracy-scale-range">0–100%</span> scale</span>
-                </label>
-                <span class="relative-accuracy-note">The top score fills the bar.</span>
+                <span class="accuracy-scale"><span id="accuracy-scale-note">Top score fills the bar.</span> <button type="button" id="accuracy-scale-toggle">Show 0–100% scale</button></span>
               </th>
               <th scope="col"><button type="button" data-score="logLoss">Log loss <span class="sort-indicator" aria-hidden="true"></span></button></th>
               <th scope="col"><button type="button" data-score="brier">Brier score <span class="sort-indicator" aria-hidden="true"></span></button></th>

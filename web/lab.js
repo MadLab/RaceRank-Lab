@@ -471,6 +471,12 @@ async function loadReport(choice, initialAnchor) {
 
 $("racer").addEventListener("change", listRaces);
 $("race").addEventListener("change", renderRace);
+$("accuracy-scale-toggle").addEventListener("click", event => {
+  const button = event.currentTarget;
+  const absolute = button.closest("table").toggleAttribute("data-absolute-accuracy");
+  $("accuracy-scale-note").textContent = absolute ? "Bars match the score." : "Top score fills the bar.";
+  button.textContent = absolute ? "Show relative scale" : "Show 0–100% scale";
+});
 for (const button of scoreButtons) {
   button.addEventListener("click", () => {
     if (!current) return;
