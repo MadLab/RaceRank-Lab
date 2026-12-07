@@ -1,23 +1,25 @@
 import {initLeague} from "./league.js";
 
 const $ = id => document.getElementById(id);
+const raceRankRed = "#b42336";
+const proprietaryBlack = "#000000";
 const modelStyles = new Map([
-  ["glicko2", {label: "RaceRank", color: "#1859b5", access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
-  ["standard-glicko2", {label: "Glicko-2", color: "#007c83", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
-  ["elo", {label: "Elo", color: "#2a6c31", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
-  ["elo-mmr", {label: "Elo-MMR", color: "#866029", pattern: "dotted", access: "Open source", source: "https://github.com/chad3814/elo-mmr"}],
-  ["bradley-terry", {label: "Bradley–Terry", color: "#75428a", pattern: "dashed", access: "Open source",
+  ["glicko2", {label: "RaceRank", color: raceRankRed, access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
+  ["standard-glicko2", {label: "Glicko-2", color: "#006ba6", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
+  ["elo", {label: "Elo", color: "#216c39", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
+  ["elo-mmr", {label: "Elo-MMR", color: "#915a16", pattern: "dotted", access: "Open source", source: "https://github.com/chad3814/elo-mmr"}],
+  ["bradley-terry", {label: "Bradley–Terry", color: "#7257b5", pattern: "dashed", access: "Open source",
     source: "https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f"}],
-  ["whole-history-rating", {label: "Whole-History Rating", color: "#286561", pattern: "dotted", access: "Open source · Offline benchmark",
+  ["whole-history-rating", {label: "Whole-History Rating", color: "#007e78", pattern: "dotted", access: "Open source · Offline benchmark",
     source: "https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971"}],
-  ["kickscore", {label: "KickScore", color: "#a32f83", access: "Open source · Offline benchmark",
+  ["kickscore", {label: "KickScore", color: "#a33176", access: "Open source · Offline benchmark",
     source: "https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264"}],
-  ["openskill", {label: "OpenSkill", color: "#ad5100", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
-  ["trueskill", {label: "TrueSkill", color: "#6545a1", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
-  ["glicko1", {label: "Glicko-1", color: "#ad303e", pattern: "dotted", access: "Open source",
+  ["openskill", {label: "OpenSkill", color: "#ba5000", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
+  ["trueskill", {label: "TrueSkill", color: "#153b75", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
+  ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-f1", {label: "RaceRank F1", color: "#192233", access: "Proprietary", source: "#racerank-f1"}],
-  ["racerank-rc", {label: "RaceRank RC", color: "#192233", access: "Proprietary", source: "#racerank-rc"}],
+  ["racerank-f1", {label: "RaceRank F1", color: proprietaryBlack, access: "Proprietary", source: "#racerank-f1"}],
+  ["racerank-rc", {label: "RaceRank RC", color: proprietaryBlack, access: "Proprietary", source: "#racerank-rc"}],
 ]);
 const linePatterns = {dashed: [7, 4], dotted: [2, 4]};
 const colors = [...modelStyles.values()].map(({color}) => color);
