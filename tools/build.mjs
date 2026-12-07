@@ -12,10 +12,16 @@ for (const file of ["index.html", "lab.css", "results-template.csv"]) {
   await copyFile(new URL(`web/${file}`, root), new URL(file, site));
 }
 await writeFile(new URL(".nojekyll", site), "");
+const scripts = ["lab.js", "league-worker.js", "kickscore-worker.js"];
 await build({
-  entryPoints: ["lab.js", "league-worker.js"].map(file => fileURLToPath(new URL(`web/${file}`, root))),
+  entryPoints: scripts.map(file => fileURLToPath(new URL(`web/${file}`, root))),
   outdir: fileURLToPath(site), bundle: true, format: "esm", target: "es2022", legalComments: "linked",
 });
+const kickscorePackage = new URL("node_modules/@madlab/kickscore-js/", root);
+const kickscoreNotices = await Promise.all(["LICENSE", "LICENSES/kickscore.txt", "LICENSES/fdlibm.txt"]
+  .map(file => readFile(new URL(file, kickscorePackage), "utf8")));
+const kickscoreWorker = new URL("kickscore-worker.js", site);
+await writeFile(kickscoreWorker, `/*! KickScore license notices\n${kickscoreNotices.join("\n")}*/\n${await readFile(kickscoreWorker, "utf8")}`);
 const names = [...new Set(["rc", "f1", ...Object.values(exampleReportFiles)])];
 const summaries = new Map();
 for (const name of names) {
@@ -36,7 +42,7 @@ for (const path of ["reports/sample.json", "reports/sample-split.json", "reports
 }
 
 // Refresh cached assets and reports together when their contents change.
-const inputs = ["lab.css", "lab.js", "league-worker.js", "results-template.csv", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
+const inputs = ["lab.css", ...scripts, "results-template.csv", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
 const hash = createHash("sha256");
 for (const bytes of await Promise.all(inputs.map(path => readFile(new URL(path, site))))) hash.update(bytes);
 const revision = hash.digest("hex").slice(0, 16);

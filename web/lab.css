@@ -99,6 +99,8 @@ button:hover, .file-picker:hover { background: #ecf2fc; }
 .results details p, .explorer details p { margin-block: 8px; }
 .model-invitation { margin-top: 16px; padding-top: 12px; }
 .model-invitation p { margin-top: 5px; color: var(--muted); font-size: 13px; }
+.kickscore-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+#kickscore-status { color: var(--muted); font-size: 13px; }
 .score-chart .score-position { width: 2.8em; padding-inline: 4px; text-align: center; font-weight: 650; }
 .score-chart thead th:nth-child(2), .score-chart th[scope="row"] { width: 24%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .score-chart th[scope="row"] { color: var(--ink); }

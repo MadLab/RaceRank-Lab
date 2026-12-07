@@ -85,6 +85,11 @@
           </thead>
           <tbody id="scores"></tbody>
         </table>
+        <div class="kickscore-controls" id="kickscore-controls" hidden>
+          <button type="button" id="run-kickscore" title="Large files can take longer">Run KickScore</button>
+          <button type="button" id="cancel-kickscore" hidden>Cancel KickScore</button>
+          <span id="kickscore-status" role="status" tabindex="-1"></span>
+        </div>
         <aside id="submit-a-model" class="model-invitation" aria-labelledby="contribution-title">
           <h3 id="contribution-title">Try to beat these models</h3>
           <p>Give us runnable code for an open-source or proprietary model and we’ll benchmark it. We keep proprietary code private and agree with you on what results we can publish.</p>
@@ -159,8 +164,8 @@
               </div>
               <div>
                 <dt>KickScore</dt>
-                <dd>Estimates time-varying racer skill with a Gaussian process. The published benchmark fits the Python implementation on results from earlier days.
-                  <span class="model-sources"><a href="https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264">Pinned KickScore implementation</a></span>
+                <dd>Estimates time-varying racer skill with a Gaussian process. The published examples use the Python reference. You can run the JavaScript port on your own results.
+                  <span class="model-sources"><a href="https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264">Python reference</a> · <a href="https://github.com/MadLab/kickscore-js">JavaScript port</a></span>
                 </dd>
               </div>
               <div>

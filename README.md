@@ -4,6 +4,8 @@ Find out which rating algorithm best predicts your league. [Open RaceRank Lab](h
 
 Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, and swimming. [Data sources](data/README.md)
 
+Select **Run KickScore** below the scores to add its aggregate results and calibration for the same races. The browser runs it in the background and shows its progress. Large files can take longer.
+
 The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
 
 ## Submit a rating model
@@ -70,7 +72,7 @@ Glicko-1 uses the original Glicko entry point from MadLab’s Glicko-2 package. 
 
 ### Standalone JavaScript ports
 
-MadLab maintains these model ports for Node.js and browsers. [Whole-History Rating](https://github.com/MadLab/whole-history-rating-js) · [SpringRank](https://github.com/MadLab/springrank-js)
+MadLab maintains these model ports for Node.js and browsers. [Whole-History Rating](https://github.com/MadLab/whole-history-rating-js) · [SpringRank](https://github.com/MadLab/springrank-js) · [KickScore](https://github.com/MadLab/kickscore-js)
 
 ## Develop
 
@@ -81,6 +83,6 @@ npm run build
 
 Serve `_site/` over HTTP to preview the browser build GitHub Pages uses.
 
-When publishing a MadLab model port, credit the original work and link to MadLab, the live Lab, and related ports from the port’s README. Add a link back from this README. In the Lab’s results, link to the implementation that produced the scores.
+When publishing a MadLab model port, verify that its GitHub repo is public and flag private repos before linking to them. Credit the original work and link to MadLab, the live Lab, and related ports from the port’s README. Add a link back from this README. In the Lab’s results, link to the implementation that produced the scores.
 
 Apache 2.0. [MadLab](https://madlab.com/)

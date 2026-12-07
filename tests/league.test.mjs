@@ -7,6 +7,8 @@ import {convertCsv, parseCsv} from "../lib/csv-results.js";
 import {readDataset} from "../lib/dataset.js";
 import {standardGlicko2} from "../lib/standard-glicko2.js";
 import {leagueModels} from "../lib/models.js";
+import {compareKickScore} from "../lib/kickscore.js";
+import {parseDataset} from "../lib/race-data.js";
 
 test("maps named results, quoted racers, and multiple heats on one race day", () => {
   const csv = parseCsv('Finish,Round,Driver,Category,Event Date\n1,A,"Cam, Jr.",Open,2026-01-03\n2,A,Alex,Open,2026-01-03\n2,B,"Cam, Jr.",Open,2026-01-03\n1,B,Alex,Open,2026-01-03\nDNS,B,Lee,Open,2026-01-03');
@@ -65,6 +67,24 @@ test("history models score from earlier days and expose ratings after the full d
     assert.ok(reports.get("first").racers[0].after > reports.get("first").racers[0].before);
     assert.equal(reports.get("first").racers[0].after, reports.get("next-day").racers[0].before);
   }
+});
+
+test("optional KickScore uses the league holdout and skips tied comparisons", () => {
+  const events = Array.from({length: 8}, (_, day) => ({day, fields: [{
+    field_id: `race-${day}`, pool_id: "open", finish: [
+      {racer_id: "A", place: 1}, {racer_id: "B", place: day === 6 ? 1 : 2},
+    ],
+  }]}));
+  const dataset = parseDataset({schema_version: 1, events});
+  const report = benchmark(dataset, {league: true, details: false});
+  const expected = report.models[0].evaluation;
+  const progress = [];
+  const model = compareKickScore(dataset, report.protocol.evaluateFrom, expected, (...counts) => progress.push(counts));
+  assert.equal(model.evaluation.races, 1);
+  assert.equal(model.evaluation.pairs, 1);
+  assert.equal(model.evaluation.accuracy, 1);
+  assert.deepEqual(progress, [[1, 1]]);
+  assert.throws(() => compareKickScore(dataset, report.protocol.evaluateFrom, {...expected, pairs: 2}), /same races and pairs/);
 });
 
 test("Bradley–Terry fits earlier days and treats tied results symmetrically", () => {

@@ -5,13 +5,18 @@ const $ = id => document.getElementById(id);
 const revision = new URL(import.meta.url).search;
 const count = new Intl.NumberFormat("en");
 
-export function initLeague(onReport) {
+export function initLeague(onReport, onKickScore) {
   const form = $("league-form");
   const cancel = $("cancel-league");
   const status = $("league-status");
   const error = $("league-error");
   const mappingFields = $("mapping-fields");
+  const kickscoreControls = $("kickscore-controls");
+  const runKickScore = $("run-kickscore");
+  const cancelKickScore = $("cancel-kickscore");
+  const kickscoreStatus = $("kickscore-status");
   let source, label, csv, worker, timer, loadId = 0;
+  let comparison, kickscoreWorker;
 
   function showError(message) {
     error.textContent = message;
@@ -26,11 +31,27 @@ export function initLeague(onReport) {
     cancel.hidden = true;
   }
 
+  function stopKickScore() {
+    kickscoreWorker?.terminate();
+    kickscoreWorker = undefined;
+    runKickScore.disabled = false;
+    cancelKickScore.hidden = true;
+  }
+
+  function resetKickScore() {
+    stopKickScore();
+    comparison = undefined;
+    kickscoreControls.hidden = true;
+    runKickScore.hidden = false;
+    kickscoreStatus.textContent = "";
+  }
+
   function startLoad() {
     const id = ++loadId;
     source = undefined;
     csv = undefined;
     stop();
+    resetKickScore();
     form.hidden = true;
     $("input-preview").textContent = "";
     $("csv-mapping").hidden = true;
@@ -108,6 +129,7 @@ export function initLeague(onReport) {
 
   mappingFields.addEventListener("change", () => {
     stop();
+    resetKickScore();
     prepare();
   });
 
@@ -127,8 +149,11 @@ export function initLeague(onReport) {
         }
         stop();
         status.textContent = data.type === "result" ? "Comparison complete." : "";
-        if (data.type === "result") onReport(data.report);
-        else showError(data.message);
+        if (data.type === "result") {
+          comparison = data.report;
+          kickscoreControls.hidden = false;
+          onReport(comparison);
+        } else showError(data.message);
       });
       worker.addEventListener("error", () => {
         stop();
@@ -148,10 +173,59 @@ export function initLeague(onReport) {
     status.textContent = "Comparison cancelled.";
   });
 
+  runKickScore.addEventListener("click", () => {
+    if (!comparison || kickscoreWorker) return;
+    const {evaluateFrom} = comparison.protocol;
+    const {races, pairs} = comparison.models[0].evaluation;
+    const reportFailure = message => {
+      const wasFocused = document.activeElement === cancelKickScore;
+      stopKickScore();
+      kickscoreStatus.textContent = message;
+      if (wasFocused) runKickScore.focus({preventScroll: true});
+    };
+    try {
+      const active = new Worker(new URL(`./kickscore-worker.js${revision}`, import.meta.url), {type: "module"});
+      kickscoreWorker = active;
+      runKickScore.disabled = true;
+      cancelKickScore.hidden = false;
+      cancelKickScore.focus({preventScroll: true});
+      kickscoreStatus.textContent = "Running KickScore…";
+      active.addEventListener("message", ({data}) => {
+        if (kickscoreWorker !== active) return;
+        if (data.type === "progress") {
+          kickscoreStatus.textContent = `KickScore scored ${count.format(data.scored)} of ${count.format(data.total)} races.`;
+        } else if (data.type === "result") {
+          const {fits, nonconverged} = data.model.fit;
+          const wasFocused = document.activeElement === cancelKickScore;
+          stopKickScore();
+          runKickScore.hidden = true;
+          kickscoreStatus.textContent = nonconverged
+            ? `KickScore complete. ${count.format(nonconverged)} of ${count.format(fits)} fits reached the iteration limit.`
+            : "KickScore complete.";
+          if (wasFocused) kickscoreStatus.focus({preventScroll: true});
+          onKickScore(data.model);
+        } else reportFailure(data.message);
+      });
+      active.addEventListener("error", () => {
+        if (kickscoreWorker === active) reportFailure("KickScore could not finish in this browser. Try a smaller date range.");
+      });
+      active.postMessage({source, evaluateFrom, expected: {races, pairs}});
+    } catch (failure) {
+      reportFailure(failure.message);
+    }
+  });
+
+  cancelKickScore.addEventListener("click", () => {
+    stopKickScore();
+    kickscoreStatus.textContent = "KickScore cancelled.";
+    runKickScore.focus({preventScroll: true});
+  });
+
   return () => {
     loadId++;
     if (worker || timer) status.textContent = "Comparison cancelled.";
     else status.textContent = "";
     stop();
+    resetKickScore();
   };
 }

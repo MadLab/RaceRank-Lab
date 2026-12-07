@@ -16,7 +16,7 @@ const modelStyles = new Map([
     source: "https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971"}],
   ["springrank", {label: "SpringRank", color: "#6c6722", pattern: "dashed", access: "Open source",
     source: "https://github.com/MadLab/springrank-js/tree/a61f28015620eb92cbbead827c93a8caaec44e45"}],
-  ["kickscore", {label: "KickScore", color: "#a33176", access: "Open source · Offline benchmark",
+  ["kickscore", {label: "KickScore", color: "#a33176", access: "Open source",
     source: "https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264"}],
   ["openskill", {label: "OpenSkill", color: "#ba5000", pattern: "dashed", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
   ["trueskill", {label: "TrueSkill", color: "#153b75", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
@@ -244,7 +244,7 @@ function chartModelAt(x, y) {
 function renderRace() {
   const race = current.races.find(row => row.id === $("race").value);
   if (!race) return;
-  const models = current.models.map(model => [model.id, shortModel(model.id)]);
+  const models = current.models.filter(model => race.racers[model.id]).map(model => [model.id, shortModel(model.id)]);
   const chosen = $("racer").value;
   const racers = [...race.racers[models[0][0]]].sort((a, b) => a.place - b.place);
   const visible = racers.filter(racer => !chosen || racer.id === chosen);
@@ -370,10 +370,19 @@ function renderScores(models, reorder = false) {
   }));
 }
 
+function renderModelComparison(report) {
+  report.scores = [...report.models, coinFlip];
+  $("result-finding").textContent = scoreWinners(report.scores);
+  renderScores(report.scores);
+  renderCalibrationLegend(report.models);
+  drawCalibration(report);
+  table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
+    model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
+}
+
 function render(source, sport) {
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
-  report.scores = [...report.models, coinFlip];
   current = report;
   $("dashboard").hidden = false;
   $("result-title").textContent = report.dataset.label;
@@ -387,17 +396,12 @@ function render(source, sport) {
   const hasRC = report.models.some(model => model.id === "racerank-rc");
   $("racerank-f1").hidden = !hasF1;
   $("racerank-rc").hidden = !hasRC;
-  $("result-finding").textContent = scoreWinners(report.scores);
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
   $("coverage").textContent = hasF1
     ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
     : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
-  renderScores(report.scores);
-  renderCalibrationLegend(report.models);
-  drawCalibration(report);
-  table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
-    model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
+  renderModelComparison(report);
   $("protocol").replaceChildren(
     definition("Dataset", report.dataset.label),
     definition("What the models learned from", hasF1 || hasRC ? "Race history with model-specific preprocessing"
@@ -530,6 +534,9 @@ const stopLeague = initLeague(report => {
   render(report);
   setReportLoading();
   $("result-title").focus();
+}, model => {
+  current.models.push(model);
+  renderModelComparison(current);
 });
 
 for (const choice of choices) {
