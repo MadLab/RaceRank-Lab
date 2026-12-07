@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "label": "RC Racing",
+    "events": 907,
+    "fields": 1607,
+    "usable": 1332,
+    "withoutResults": 0
+  },
+  "protocol": {
+    "training": "class-wide",
+    "days": 676,
+    "evaluateFrom": 7496,
+    "evaluationRaces": 252
+  },
+  "models": [
+    {
+      "id": "standard-glicko2",
+      "label": "Glicko-2",
+      "version": "MadLab Glicko-2 0.2.0",
+      "settings": {},
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.676132,
+        "logLoss": 0.6353,
+        "brier": 0.214485,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2215,
+            "confidence": 0.54699,
+            "accuracy": 0.5386
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2108,
+            "confidence": 0.651195,
+            "accuracy": 0.616698
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2330,
+            "confidence": 0.752155,
+            "accuracy": 0.693562
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2342,
+            "confidence": 0.850242,
+            "accuracy": 0.775833
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 2297,
+            "confidence": 0.945403,
+            "accuracy": 0.883761
+          }
+        ]
+      }
+    },
+    {
+      "id": "glicko2",
+      "label": "RaceRank",
+      "version": "RaceRank 0.2.0",
+      "settings": {
+        "tau": 0.8
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.686128,
+        "logLoss": 0.597857,
+        "brier": 0.205647,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 3873,
+            "confidence": 0.547603,
+            "accuracy": 0.569455
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 3207,
+            "confidence": 0.64893,
+            "accuracy": 0.68787
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2314,
+            "confidence": 0.748504,
+            "accuracy": 0.810285
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 1583,
+            "confidence": 0.845301,
+            "accuracy": 0.888819
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 315,
+            "confidence": 0.921047,
+            "accuracy": 0.942857
+          }
+        ]
+      }
+    },
+    {
+      "id": "elo",
+      "label": "Field-weighted Elo",
+      "version": "Multiplayer Elo 0.1.0",
+      "settings": {
+        "k": 64
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.678059,
+        "logLoss": 0.608029,
+        "brier": 0.208831,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2546,
+            "confidence": 0.547055,
+            "accuracy": 0.551257
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2348,
+            "confidence": 0.647857,
+            "accuracy": 0.617121
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2388,
+            "confidence": 0.749165,
+            "accuracy": 0.688442
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2365,
+            "confidence": 0.849726,
+            "accuracy": 0.805074
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 1645,
+            "confidence": 0.938452,
+            "accuracy": 0.884498
+          }
+        ]
+      }
+    },
+    {
+      "id": "openskill",
+      "label": "OpenSkill Plackett–Luce",
+      "version": "openskill 5.0.1",
+      "settings": {
+        "beta": 6
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.650525,
+        "logLoss": 0.744032,
+        "brier": 0.231189,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2152,
+            "confidence": 0.545888,
+            "accuracy": 0.521608
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 1679,
+            "confidence": 0.646848,
+            "accuracy": 0.574151
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 1658,
+            "confidence": 0.751037,
+            "accuracy": 0.625452
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 1599,
+            "confidence": 0.849574,
+            "accuracy": 0.686054
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 4204,
+            "confidence": 0.973876,
+            "accuracy": 0.791151
+          }
+        ]
+      }
+    },
+    {
+      "id": "trueskill",
+      "label": "TrueSkill",
+      "version": "ts-trueskill 5.1.0",
+      "settings": {
+        "beta": 6
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.672254,
+        "logLoss": 0.646504,
+        "brier": 0.219131,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 2212,
+            "confidence": 0.547111,
+            "accuracy": 0.530063
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2058,
+            "confidence": 0.649774,
+            "accuracy": 0.615646
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2072,
+            "confidence": 0.749605,
+            "accuracy": 0.656371
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2200,
+            "confidence": 0.849234,
+            "accuracy": 0.738182
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 2750,
+            "confidence": 0.959069,
+            "accuracy": 0.857091
+          }
+        ]
+      }
+    },
+    {
+      "id": "glicko1",
+      "label": "Glicko-1",
+      "version": "MadLab Glicko-1 0.2.0",
+      "settings": {
+        "c": 10
+      },
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.684282,
+        "logLoss": 0.598117,
+        "brier": 0.205774,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 3859,
+            "confidence": 0.547499,
+            "accuracy": 0.565043
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 3196,
+            "confidence": 0.648329,
+            "accuracy": 0.686796
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2321,
+            "confidence": 0.748151,
+            "accuracy": 0.808272
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 1590,
+            "confidence": 0.845269,
+            "accuracy": 0.88805
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 326,
+            "confidence": 0.921208,
+            "accuracy": 0.944785
+          }
+        ]
+      }
+    },
+    {
+      "id": "racerank-rc",
+      "label": "RaceRank RC",
+      "version": "Proprietary",
+      "settings": {},
+      "evaluation": {
+        "races": 252,
+        "pairs": 11292,
+        "accuracy": 0.700917,
+        "logLoss": 0.5854,
+        "brier": 0.200064,
+        "calibration": [
+          {
+            "confidenceFrom": 0.5,
+            "pairs": 3024,
+            "confidence": 0.546515,
+            "accuracy": 0.557044
+          },
+          {
+            "confidenceFrom": 0.6,
+            "pairs": 2654,
+            "confidence": 0.649358,
+            "accuracy": 0.681989
+          },
+          {
+            "confidenceFrom": 0.7,
+            "pairs": 2539,
+            "confidence": 0.748924,
+            "accuracy": 0.745175
+          },
+          {
+            "confidenceFrom": 0.8,
+            "pairs": 2261,
+            "confidence": 0.846723,
+            "accuracy": 0.847413
+          },
+          {
+            "confidenceFrom": 0.9,
+            "pairs": 814,
+            "confidence": 0.931636,
+            "accuracy": 0.929975
+          }
+        ]
+      }
+    }
+  ]
+}
