@@ -52,7 +52,7 @@
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="f1" aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
-            <span><strong id="dataset-f1">Formula 1 · 2006–2025</strong><span class="report-description" id="dataset-f1-info">399 Grands Prix across 20 seasons.</span></span>
+            <span><strong id="dataset-f1">Formula 1 · 2026</strong><span class="report-description" id="dataset-f1-info">23 Grands Prix with RaceRank F1 in the comparison.</span></span>
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
@@ -84,6 +84,11 @@
           <p>Brier score squares the gap between the prediction and what happened. An 80% prediction scores (0.8 − 1)² = 0.04 if the racer finishes ahead and (0.8 − 0)² = 0.64 otherwise. A 50% guess every time gives log loss of 0.693 and a Brier score of 0.25.</p>
           <p>Each race gets equal weight in these scores. Tied finishes are skipped when scoring predictions. An even-odds pick earns half credit for accuracy.</p>
         </details>
+        <section id="racerank-f1" class="model-note" aria-labelledby="racerank-f1-title" hidden>
+          <h3 id="racerank-f1-title">What is RaceRank F1?</h3>
+          <p>RaceRank F1 is a first-pass experiment that adapts both the data processing and the rating model to Formula 1. Every model predicted the same 23 Grands Prix before seeing their results. The test scores who finished ahead among classified drivers.</p>
+          <a href="https://racingrank.com/">From RacingRank</a>
+        </section>
       </section>
       <div class="analysis">
         <section class="panel" aria-labelledby="calibration-title">

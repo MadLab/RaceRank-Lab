@@ -15,7 +15,7 @@ await build({
   entryPoints: ["lab.js", "league-worker.js"].map(file => fileURLToPath(new URL(`web/${file}`, root))),
   outdir: fileURLToPath(site), bundle: true, format: "esm", target: "es2022", legalComments: "linked",
 });
-const names = ["rc", "f1", "rowing"];
+const names = ["rc", "f1", "f1-2026", "rowing"];
 for (const name of names) {
   const input = new URL(`reports/${name}.json`, root);
   const summary = JSON.parse(await readFile(input, "utf8"));
@@ -38,4 +38,4 @@ const revision = hash.digest("hex").slice(0, 16);
 const index = new URL("index.html", site);
 await writeFile(index, (await readFile(index, "utf8")).replaceAll("__BUILD_REVISION__", revision));
 
-console.log("Built the three published comparisons and browser runner.");
+console.log("Built the benchmark reports and browser runner.");

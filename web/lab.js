@@ -8,6 +8,7 @@ const modelStyles = new Map([
   ["openskill", {label: "OpenSkill", color: "#9d4b11", source: "https://github.com/philihp/openskill.js"}],
   ["trueskill", {label: "TrueSkill", color: "#794ab0", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#ac3452", source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
+  ["racerank-f1", {label: "RaceRank F1", color: "#923773", source: "#racerank-f1"}],
 ]);
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
@@ -155,6 +156,8 @@ function render(source) {
   $("dashboard").hidden = false;
   $("dataset-status").textContent = "";
   $("result-title").textContent = report.dataset.label;
+  const hasF1 = report.models.some(model => model.id === "racerank-f1");
+  $("racerank-f1").hidden = !hasF1;
   const [first] = report.models;
   const lowestLoss = Math.min(...report.models.map(({evaluation}) => evaluation.logLoss ?? Infinity));
   const bestOdds = report.models.filter(({evaluation}) => evaluation.logLoss === lowestLoss).map(model => model.label);
@@ -175,6 +178,11 @@ function render(source) {
     const name = node("th");
     name.scope = "row";
     name.append(modelName(model.id, label));
+    if (model.id === "racerank-f1") {
+      const access = node("small", "Proprietary");
+      access.className = "model-access";
+      name.append(access);
+    }
     const reading = node("div");
     reading.className = "accuracy-reading";
     const track = node("span");
@@ -201,8 +209,9 @@ function render(source) {
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
   $("protocol").replaceChildren(
     definition("Dataset", report.dataset.label),
-    definition("What the models learned from", (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
-      + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
+    definition("What the models learned from", hasF1 ? "F1 race history with model-specific preprocessing"
+      : (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
+        + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
     definition("How predictions were tested", "Predicted later races before seeing their results"),
     definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
   );
@@ -234,7 +243,8 @@ async function loadReport(name) {
   $("dashboard").hidden = true;
   $("dataset-status").textContent = "Loading results…";
   try {
-    const response = await fetch("./reports/" + name + ".json" + buildRevision, {cache: "no-cache"});
+    const reportFile = name === "f1" ? "f1-2026" : name;
+    const response = await fetch("./reports/" + reportFile + ".json" + buildRevision, {cache: "no-cache"});
     if (!response.ok) throw new Error("Could not load this comparison. Try refreshing the page or choosing another comparison.");
     const report = checkReport(await response.json());
     if (request === sequence) render(report);
