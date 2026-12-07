@@ -4,6 +4,7 @@ import {exampleBundlePath, exampleReportFiles} from "../lib/example-reports.js";
 const $ = id => document.getElementById(id);
 const raceRankRed = "#b42336";
 const proprietaryBlack = "#000000";
+const coinFlip = {id: "coin-flip", label: "Coin flip", evaluation: {accuracy: 0.5, logLoss: Math.LN2, brier: 0.25}};
 const modelStyles = new Map([
   ["glicko2", {label: "RaceRank", color: raceRankRed, access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
   ["standard-glicko2", {label: "Glicko-2", color: "#006ba6", pattern: "dashed", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
@@ -21,6 +22,7 @@ const modelStyles = new Map([
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
   ["racerank-f1", {label: "RaceRank F1", color: proprietaryBlack, access: "Proprietary", source: "#racerank-f1"}],
   ["racerank-rc", {label: "RaceRank RC", color: proprietaryBlack, access: "Proprietary", source: "#racerank-rc"}],
+  [coinFlip.id, {color: "#69717a", access: "Baseline"}],
 ]);
 const linePatterns = {dashed: [7, 4], dotted: [2, 4]};
 const colors = [...modelStyles.values()].map(({color}) => color);
@@ -294,18 +296,6 @@ function showScorePosition(row, position) {
   row.toggleAttribute("data-leader", position === 1);
 }
 
-function accuracyBarRange(models) {
-  const values = models.map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite);
-  if (!values.length) return [0, 1];
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const tick = 5;
-  const belowLowest = Math.ceil((min - Number.EPSILON) * 100 / tick) - 1;
-  const belowLeader = Math.floor((max + Number.EPSILON) * 100 / tick) - 1;
-  const lower = Math.max(0, Math.min(belowLowest, belowLeader) * tick) / 100;
-  return [lower, max];
-}
-
 function renderScores(models, reorder = false) {
   const {metric, direction} = scoreSort;
   for (const button of scoreButtons) {
@@ -323,7 +313,8 @@ function renderScores(models, reorder = false) {
     body.append(...rows);
     return;
   }
-  const [min, max] = accuracyBarRange(models);
+  const floor = coinFlip.evaluation.accuracy;
+  const leader = Math.max(floor, ...models.map(({evaluation}) => evaluation.accuracy).filter(Number.isFinite));
   body.replaceChildren(...ordered.map(({model, index}) => {
     const {accuracy, logLoss, brier} = model.evaluation;
     const label = model.id === "openskill" ? shortModel(model.id) : model.label;
@@ -347,7 +338,8 @@ function renderScores(models, reorder = false) {
     const bar = node("span");
     bar.style.backgroundColor = colorFor(model.id, index);
     const hasAccuracy = Number.isFinite(accuracy);
-    bar.style.setProperty("--relative-accuracy", hasAccuracy && max > min ? pct((accuracy - min) / (max - min), 4) : "0%");
+    const relativeWidth = hasAccuracy && leader > floor ? Math.max(0, accuracy - floor) / (leader - floor) : 0;
+    bar.style.setProperty("--relative-accuracy", pct(relativeWidth, 4));
     bar.style.setProperty("--absolute-accuracy", hasAccuracy ? pct(accuracy, 4) : "0%");
     track.append(bar);
     reading.append(track, node("strong", pct(accuracy, 2)));
@@ -365,6 +357,7 @@ function renderScores(models, reorder = false) {
 function render(source, sport) {
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
+  report.scores = [...report.models, coinFlip];
   current = report;
   $("dashboard").hidden = false;
   $("result-title").textContent = report.dataset.label;
@@ -378,13 +371,13 @@ function render(source, sport) {
   const hasRC = report.models.some(model => model.id === "racerank-rc");
   $("racerank-f1").hidden = !hasF1;
   $("racerank-rc").hidden = !hasRC;
-  $("result-finding").textContent = scoreWinners(report.models);
+  $("result-finding").textContent = scoreWinners(report.scores);
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
   $("coverage").textContent = hasF1
     ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
     : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
-  renderScores(report.models);
+  renderScores(report.scores);
   renderCalibrationLegend(report.models);
   drawCalibration(report);
   table("calibration-table", ["Model", "Predicted win rate", "Actual win rate", "Pairs"], report.models.flatMap(model =>
@@ -488,7 +481,7 @@ $("race").addEventListener("change", renderRace);
 $("accuracy-scale-toggle").addEventListener("click", event => {
   const button = event.currentTarget;
   const absolute = button.closest("table").toggleAttribute("data-absolute-accuracy");
-  $("accuracy-scale-note").textContent = absolute ? "0–100% scale." : "Top score fills the bar.";
+  $("accuracy-scale-note").textContent = absolute ? "0–100% scale." : "Starts at 50%.";
   button.textContent = absolute ? "Show relative scale" : "Show 0–100% scale";
 });
 for (const button of scoreButtons) {
@@ -499,7 +492,7 @@ for (const button of scoreButtons) {
       ? (scoreSort.direction === "ascending" ? "descending" : "ascending")
       : scoreMetrics[metric].direction;
     scoreSort = {metric, direction};
-    renderScores(current.models, true);
+    renderScores(current.scores, true);
   });
 }
 $("calibration").addEventListener("pointermove", event => {
