@@ -2,13 +2,14 @@ import {initLeague} from "./league.js";
 
 const $ = id => document.getElementById(id);
 const modelStyles = new Map([
-  ["glicko2", {label: "RaceRank", color: "#2453af", source: "https://github.com/MadLab/RaceRank"}],
-  ["standard-glicko2", {label: "Glicko-2", color: "#13748c", source: "https://github.com/MadLab/glicko2"}],
-  ["elo", {label: "Elo", color: "#087b66", source: "https://github.com/MadLab/Multiplayer-Elo"}],
-  ["openskill", {label: "OpenSkill", color: "#9d4b11", source: "https://github.com/philihp/openskill.js"}],
-  ["trueskill", {label: "TrueSkill", color: "#794ab0", source: "https://github.com/scttcper/ts-trueskill"}],
-  ["glicko1", {label: "Glicko-1", color: "#ac3452", source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-f1", {label: "RaceRank F1", color: "#923773", source: "#racerank-f1"}],
+  ["glicko2", {label: "RaceRank", color: "#2453af", access: "Open source", source: "https://github.com/MadLab/RaceRank"}],
+  ["standard-glicko2", {label: "Glicko-2", color: "#13748c", access: "Open source", source: "https://github.com/MadLab/glicko2"}],
+  ["elo", {label: "Elo", color: "#087b66", access: "Open source", source: "https://github.com/MadLab/Multiplayer-Elo"}],
+  ["openskill", {label: "OpenSkill", color: "#9d4b11", access: "Open source", source: "https://github.com/philihp/openskill.js"}],
+  ["trueskill", {label: "TrueSkill", color: "#794ab0", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
+  ["glicko1", {label: "Glicko-1", color: "#ac3452", access: "Open source",
+    source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
+  ["racerank-f1", {label: "RaceRank F1", color: "#923773", access: "Proprietary", source: "#racerank-f1"}],
 ]);
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
@@ -178,8 +179,9 @@ function render(source) {
     const name = node("th");
     name.scope = "row";
     name.append(modelName(model.id, label));
-    if (model.id === "racerank-f1") {
-      const access = node("small", "Proprietary");
+    const accessType = modelStyles.get(model.id)?.access;
+    if (accessType) {
+      const access = node("small", accessType);
       access.className = "model-access";
       name.append(access);
     }
