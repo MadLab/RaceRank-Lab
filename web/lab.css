@@ -37,6 +37,16 @@ main { padding-block: 14px 38px; }
 .league-actions h2 { font-size: 15px; letter-spacing: normal; }
 .league-actions .file-picker { padding: 5px 9px; }
 .league-actions a { font-size: 13px; }
+.league-help summary { list-style: none; }
+.league-help summary::-webkit-details-marker { display: none; }
+.league-help summary::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 5px;
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid currentColor;
+}
+.league-help[open] summary::before { transform: rotate(90deg); }
 .league-help[open] { flex-basis: 100%; }
 .league-help p { max-width: 70ch; font-size: 13px; }
 .league form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
