@@ -11,6 +11,7 @@
 | 1,500 m Speed Skating | [ISU Speed Skating Results](https://live.isuresults.eu/) · [Public results API](https://api.isuresults.eu/) | 55 World Cup Division A races from 2021–22 through 2025–26. Men's and women's races use separate rating pools. The benchmark uses official ranked finishes and publishes aggregate scores. |
 | Speed Climbing | [World Climbing calendar](https://www.worldclimbing.com/calendar) · [Official result example](https://www.worldclimbing.com/events/ifsc-world-cup-chamonix-2025/results/index?discipline=speed&category=women) | 32 qualification fields at 16 senior speed World Cups from 2023 through 2025. Qualification ranks come from the official results for athletes with a valid timed ascent. The men's and women's fields use separate rating pools and each event uses its local opening date. The Lab publishes aggregate scores. |
 | 100 m Sprinting | [National Athletics League results on OpenTrack](https://data.opentrack.run/en-gb/o/GBR/NAL/) · [OpenTrack ODbL policy](https://opentrack.run/philosophy/opendata.html) | 251 official timed fields across 19 meet days from 2022 to 2026. OpenTrack athlete IDs link appearances across meets. The 122 men's fields and 129 women's fields use independent rating pools. The Lab publishes aggregate scores. |
+| 50 m freestyle swimming | [International Swimming League archive](https://isl.global/archives) · [Pinned research mirror of the ISL timing books](https://github.com/gpilgrim2670/Pilgrim_Data/tree/8db965987d84d32981c1db03dd5a3ecd17ff4e5f/ISL) | 40 short-course fields on 18 dates across the 2019 and 2020 seasons, with separate rating pools for the men's and women's races. The Lab uses official finishing positions, keeps ties, and excludes one disqualification. The published report contains aggregate scores and counts. |
 
 Race records from private club studies remain in the source workspace. Their published study reports contain aggregate statistics. Each public example and every published study stays within its own competition.
 
@@ -39,6 +40,13 @@ To reproduce the sprint comparison, save the JSON exports for the meets in the N
 ```sh
 node tools/import-public-results.mjs sprinting /path/to/nal-meet-exports --output /tmp/nal.json
 npm run compare -- /tmp/nal.json --league --summary --label '100 m Sprinting · National Athletics League' --data-version opentrack-nal-2022-2026-v1
+```
+
+For swimming, obtain the ISL timing books from the pinned mirror. The importer uses Python 3 and Poppler's `pdftotext`. It keeps the individual 50 m freestyle finals, excludes the separate skins events and relays, and uses the date printed on each timing page. It links appearances by normalized athlete names. We reconciled three spelling or given-name variants by hand and supplied them as a local JSON object mapping each variant to its canonical spelling. Keep the books, name mapping, and normalized data local. [Archive notes](https://pilgrim.netlify.app/post/dataset-of-all-isl-results-season-1-and-2/)
+
+```sh
+python3 tools/import-isl-swimming.py /path/to/Pilgrim_Data/ISL --aliases /path/to/local-aliases.json --output /tmp/isl.json
+npm run compare -- /tmp/isl.json --league --summary --label 'Swimming · ISL 50 m freestyle' --data-version isl-scm-50-free-2019-2020-v1
 ```
 
 Use your own results on the Lab page to run a local experiment with the eight open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)
