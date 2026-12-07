@@ -4,10 +4,11 @@
 
 | Example | Source | Preparation |
 | --- | --- | --- |
-| RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | All models use the same archive of 1,332 rating-eligible RC results. The final 252 class results are scored, after the RaceRank RC preset was selected. |
 | Formula 1 · 2026 | [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), [CC BY 4.0](https://github.com/f1db/f1db/blob/v2026.23.0/LICENSE). | All models predict the same classified Grand Prix finishes. The 2026 races were held out of development. Each model could learn from a race after predicting it. The Lab publishes aggregate results for RaceRank F1, RacingRank’s proprietary model. |
+| RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | All models use the same archive of 1,332 rating-eligible RC results. The final 252 class results are scored, after the RaceRank RC preset was selected. |
 | World Rowing Championships · men’s single sculls | [CC0 Rowing World Championships archive](https://github.com/lindig/rowing-championships/tree/1a69e30c07c8b7c454e8aa28c5c13bd84ba40c79), derived from the [World Rowing Championship Pacing Profile Project](https://github.com/danichusfu/rowing_pacing_profiles). | Senior men’s single sculls at six World Championships between 2010 and 2017. Each field uses official race grouping and positions derived from recorded 2,000 m finish times. The Lab uses athlete and birthday to link records during preparation and ships only stable IDs and places. |
 | 3×3 Speedcubing | [World Cube Association results](https://www.worldcubeassociation.org/export/results) | 24 world and continental 3×3 finals from 2014–2025. We used official finishing positions for competitors with a valid average, linked appearances by WCA ID, and gave each competition its published start date. The Lab publishes aggregate scores. |
+| 1,500 m Speed Skating | [ISU Speed Skating Results](https://live.isuresults.eu/) · [Public results API](https://api.isuresults.eu/) | 55 World Cup Division A races from 2021–22 through 2025–26. Men's and women's races use separate rating pools. The benchmark uses official ranked finishes and publishes aggregate scores. |
 
 Race records from private club studies remain in the source workspace. Their published study reports contain aggregate statistics. Each public example and every published study stays within its own competition.
 

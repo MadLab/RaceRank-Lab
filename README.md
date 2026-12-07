@@ -2,7 +2,7 @@
 
 Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares seven open models on the same later races on your device. The published examples cover RC racing, Formula 1, rowing, and speedcubing. [Data sources](data/README.md)
+Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares seven open models on the same later races on your device. The published examples cover Formula 1, RC racing, rowing, speedcubing, and speed skating. [Data sources](data/README.md)
 
 The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
 

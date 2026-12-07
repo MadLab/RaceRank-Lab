@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore RC racing, Formula 1, rowing, and speedcubing.">
+  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore Formula 1, RC racing, rowing, speedcubing, and speed skating.">
   <title>RaceRank Lab · Compare your rating models</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
@@ -47,12 +47,12 @@
         <legend id="dataset-title">Or try these examples below.</legend>
         <div class="report-options">
           <label class="report-option">
-            <input type="radio" name="dataset" value="rc" checked aria-labelledby="dataset-rc" aria-describedby="dataset-rc-info">
-            <span><strong id="dataset-rc">RC Racing</strong><span class="report-description" id="dataset-rc-info">1,332 rated class results, including RaceRank RC in the comparison.</span></span>
+            <input type="radio" name="dataset" value="f1" checked aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
+            <span><strong id="dataset-f1">Formula 1 · 2006–2026</strong><span class="report-description" id="dataset-f1-info">422 Grands Prix, including RaceRank F1 in the comparison.</span></span>
           </label>
           <label class="report-option">
-            <input type="radio" name="dataset" value="f1" aria-labelledby="dataset-f1" aria-describedby="dataset-f1-info">
-            <span><strong id="dataset-f1">Formula 1 · 2006–2026</strong><span class="report-description" id="dataset-f1-info">422 Grands Prix, including RaceRank F1 in the comparison.</span></span>
+            <input type="radio" name="dataset" value="rc" aria-labelledby="dataset-rc" aria-describedby="dataset-rc-info">
+            <span><strong id="dataset-rc">RC Racing</strong><span class="report-description" id="dataset-rc-info">1,332 rated class results, including RaceRank RC in the comparison.</span></span>
           </label>
           <label class="report-option">
             <input type="radio" name="dataset" value="rowing" aria-labelledby="dataset-rowing" aria-describedby="dataset-rowing-info">
@@ -61,6 +61,10 @@
           <label class="report-option">
             <input type="radio" name="dataset" value="cubing" aria-labelledby="dataset-cubing" aria-describedby="dataset-cubing-info">
             <span><strong id="dataset-cubing">3×3 Speedcubing</strong><span class="report-description" id="dataset-cubing-info">24 world and continental finals. Six held out for testing.</span></span>
+          </label>
+          <label class="report-option">
+            <input type="radio" name="dataset" value="skating" aria-labelledby="dataset-skating" aria-describedby="dataset-skating-info">
+            <span><strong id="dataset-skating">1,500 m Speed Skating</strong><span class="report-description" id="dataset-skating-info">55 World Cup races from five seasons.</span></span>
           </label>
         </div>
       </fieldset>

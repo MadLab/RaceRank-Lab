@@ -15,7 +15,7 @@ await build({
   entryPoints: ["lab.js", "league-worker.js"].map(file => fileURLToPath(new URL(`web/${file}`, root))),
   outdir: fileURLToPath(site), bundle: true, format: "esm", target: "es2022", legalComments: "linked",
 });
-const names = ["rc", "rc-tuned", "f1", "f1-2026", "rowing", "cubing"];
+const names = ["rc", "rc-tuned", "f1", "f1-2026", "rowing", "cubing", "skating"];
 for (const name of names) {
   const input = new URL(`reports/${name}.json`, root);
   const summary = JSON.parse(await readFile(input, "utf8"));
