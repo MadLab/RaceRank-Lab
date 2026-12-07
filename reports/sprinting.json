@@ -1674,6 +1674,20 @@
         "fits": 10,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · 100 m Sprinting",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 61,
+        "pairs": 1006,
+        "accuracy": 0.723012,
+        "logLoss": 0.515881,
+        "brier": 0.1748,
+        "calibration": []
+      }
     }
   ]
 }

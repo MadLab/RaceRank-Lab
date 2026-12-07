@@ -1590,6 +1590,20 @@
         "fits": 18,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · Speed Skating",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 18,
+        "pairs": 3304,
+        "accuracy": 0.761237,
+        "logLoss": 0.492405,
+        "brier": 0.162253,
+        "calibration": []
+      }
     }
   ]
 }

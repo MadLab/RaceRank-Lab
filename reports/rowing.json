@@ -1508,6 +1508,20 @@
         "fits": 9,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · World Rowing",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 41,
+        "pairs": 546,
+        "accuracy": 0.753252,
+        "logLoss": 0.503755,
+        "brier": 0.166603,
+        "calibration": []
+      }
     }
   ]
 }

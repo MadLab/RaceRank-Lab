@@ -293,48 +293,17 @@
       }
     },
     {
-      "id": "racerank-f1",
-      "label": "RaceRank F1",
-      "version": "Proprietary",
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · Formula 1",
+      "version": "RaceRank Pro 1.0",
       "settings": {},
       "evaluation": {
         "races": 23,
         "pairs": 3580,
-        "accuracy": 0.80694,
-        "logLoss": 0.428748,
-        "brier": 0.135321,
-        "calibration": [
-          {
-            "confidenceFrom": 0.5,
-            "pairs": 581,
-            "confidence": 0.549983,
-            "accuracy": 0.562823
-          },
-          {
-            "confidenceFrom": 0.6,
-            "pairs": 559,
-            "confidence": 0.649756,
-            "accuracy": 0.681574
-          },
-          {
-            "confidenceFrom": 0.7,
-            "pairs": 471,
-            "confidence": 0.748471,
-            "accuracy": 0.806794
-          },
-          {
-            "confidenceFrom": 0.8,
-            "pairs": 658,
-            "confidence": 0.854133,
-            "accuracy": 0.889058
-          },
-          {
-            "confidenceFrom": 0.9,
-            "pairs": 1311,
-            "confidence": 0.949362,
-            "accuracy": 0.938978
-          }
-        ]
+        "accuracy": 0.808959,
+        "logLoss": 0.42819,
+        "brier": 0.135141,
+        "calibration": []
       }
     },
     {

@@ -22,8 +22,7 @@ const modelStyles = new Map([
   ["trueskill", {label: "TrueSkill", color: "#153b75", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-f1", {label: "RaceRank F1", color: proprietaryBlack, access: "Proprietary", source: "#racerank-f1"}],
-  ["racerank-rc", {label: "RaceRank RC", color: proprietaryBlack, access: "Proprietary", source: "#racerank-rc"}],
+  ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
   ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
   ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
@@ -94,6 +93,8 @@ function definition(term, value) {
   div.append(node("dt", term), node("dd", value));
   return div;
 }
+// Aggregate-only models have scores but no calibration to plot.
+const calibratedModels = models => models.filter(model => model.evaluation.calibration.length);
 const isChess = report => report?.protocol.outcomes === "chess-wdl";
 const accuracyFloor = report => isChess(report) ? 1 / 3 : 0.5;
 
@@ -165,7 +166,7 @@ function drawCalibration(report) {
   ctx.strokeStyle = "#8995a5";
   ctx.setLineDash([4, 4]);
   line(X(floor), Y(floor), X(1), Y(1));
-  chartLines = report.models.map((model, index) => ({
+  chartLines = calibratedModels(report.models).map((model, index) => ({
     id: model.id, color: colorFor(model.id, index), pattern: modelStyles.get(model.id)?.pattern,
     points: model.evaluation.calibration.filter(bin => bin.pairs).map(bin => ({x: X(bin.confidence), y: Y(bin.accuracy)})),
   }));
@@ -387,7 +388,7 @@ function renderModelComparison(report) {
   report.scores = chess ? report.models : [...report.models, coinFlip];
   $("result-finding").textContent = scoreWinners(report.scores);
   renderScores(report.scores);
-  renderCalibrationLegend(report.models);
+  renderCalibrationLegend(calibratedModels(report.models));
   drawCalibration(report);
   const headings = chess ? ["Model", "Confidence in picked outcome", "Actual outcome accuracy", "Games"]
     : ["Model", "Predicted win rate", "Actual win rate", "Pairs"];
@@ -415,16 +416,13 @@ function render(source, sport) {
   if (sourceUrl) sourceLink.href = sourceUrl;
   else sourceLink.removeAttribute("href");
   $("comparison-source").hidden = !sourceUrl;
-  const hasF1 = report.models.some(model => model.id === "racerank-f1");
-  const hasRC = report.models.some(model => model.id === "racerank-rc");
-  $("racerank-f1").hidden = !hasF1;
-  $("racerank-rc").hidden = !hasRC;
+  $("racerank-pro").hidden = !report.models.some(model => model.id === "racerank-pro");
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
   const chessOutcomes = chess ? report.models[0].evaluation.outcomes : undefined;
   $("coverage").textContent = chess
     ? `The models started with ${earlier} earlier games. We scored ${scored} games in November 2026, including ${integer.format(chessOutcomes.draw)} draws (${pct(chessOutcomes.draw / report.protocol.evaluationRaces)}).`
-    : hasF1
+    : sport === "f1"
     ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
     : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
   renderModelComparison(report);
@@ -436,7 +434,7 @@ function render(source, sport) {
     definition("Models tested", "Seven rating models with draw-aware updates and two baselines. Bradley–Terry, SpringRank, Whole-History Rating and KickScore are outside this comparison."),
   ] : [
     definition("Dataset", report.dataset.label),
-    definition("What the models learned from", hasF1 || hasRC ? "Race history with model-specific preprocessing"
+    definition("What the models learned from", sport === "f1" || sport === "rc" ? "Race history with model-specific preprocessing"
       : (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
         + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
     definition("How predictions were tested", "Predicted later races before seeing their results"),

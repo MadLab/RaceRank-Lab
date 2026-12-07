@@ -1507,6 +1507,20 @@
         "fits": 6,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · 3×3 Speedcubing",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 6,
+        "pairs": 930,
+        "accuracy": 0.665534,
+        "logLoss": 0.613852,
+        "brier": 0.212206,
+        "calibration": []
+      }
     }
   ]
 }

@@ -295,48 +295,17 @@
       }
     },
     {
-      "id": "racerank-rc",
-      "label": "RaceRank RC",
-      "version": "Proprietary",
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · RC Racing",
+      "version": "RaceRank Pro 1.0",
       "settings": {},
       "evaluation": {
         "races": 252,
         "pairs": 11292,
-        "accuracy": 0.700917,
-        "logLoss": 0.5854,
-        "brier": 0.200064,
-        "calibration": [
-          {
-            "confidenceFrom": 0.5,
-            "pairs": 3024,
-            "confidence": 0.546515,
-            "accuracy": 0.557044
-          },
-          {
-            "confidenceFrom": 0.6,
-            "pairs": 2654,
-            "confidence": 0.649358,
-            "accuracy": 0.681989
-          },
-          {
-            "confidenceFrom": 0.7,
-            "pairs": 2539,
-            "confidence": 0.748924,
-            "accuracy": 0.745175
-          },
-          {
-            "confidenceFrom": 0.8,
-            "pairs": 2261,
-            "confidence": 0.846723,
-            "accuracy": 0.847413
-          },
-          {
-            "confidenceFrom": 0.9,
-            "pairs": 814,
-            "confidence": 0.931636,
-            "accuracy": 0.929975
-          }
-        ]
+        "accuracy": 0.702308,
+        "logLoss": 0.584754,
+        "brier": 0.199545,
+        "calibration": []
       }
     },
     {

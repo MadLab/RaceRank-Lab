@@ -1590,6 +1590,20 @@
         "fits": 8,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · Speed Climbing",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 8,
+        "pairs": 10280,
+        "accuracy": 0.807869,
+        "logLoss": 0.435062,
+        "brier": 0.138143,
+        "calibration": []
+      }
     }
   ]
 }

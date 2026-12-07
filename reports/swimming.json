@@ -1674,6 +1674,20 @@
         "fits": 10,
         "nonconverged": 0
       }
+    },
+    {
+      "id": "racerank-pro",
+      "label": "RaceRank Pro · Swimming",
+      "version": "RaceRank Pro 1.0",
+      "settings": {},
+      "evaluation": {
+        "races": 14,
+        "pairs": 385,
+        "accuracy": 0.85119,
+        "logLoss": 0.330284,
+        "brier": 0.106222,
+        "calibration": []
+      }
     }
   ]
 }
