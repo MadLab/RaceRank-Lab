@@ -40,12 +40,7 @@
     "calibrationFrom": "2026-09-01",
     "evaluateFrom": "2026-11-01",
     "evaluationRaces": 490,
-    "excludedModels": [
-      "Bradley–Terry",
-      "SpringRank",
-      "Whole-History Rating",
-      "KickScore"
-    ]
+    "excludedModels": []
   },
   "models": [
     {
@@ -1061,6 +1056,103 @@
             "accuracy": null
           }
         ]
+      }
+    },
+    {
+      "id": "bradley-terry",
+      "label": "Bradley–Terry",
+      "settings": {},
+      "evaluation": {
+        "races": 490,
+        "pairs": 490,
+        "accuracy": 0.555102,
+        "logLoss": 0.990077,
+        "brier": 0.592833,
+        "decisiveAccuracy": 0.618182,
+        "outcomes": {
+          "white": 132,
+          "draw": 270,
+          "black": 88
+        },
+        "calibration": []
+      }
+    },
+    {
+      "id": "springrank",
+      "label": "SpringRank",
+      "settings": {},
+      "evaluation": {
+        "races": 490,
+        "pairs": 490,
+        "accuracy": 0.55102,
+        "logLoss": 0.993462,
+        "brier": 0.594197,
+        "decisiveAccuracy": 0.604545,
+        "outcomes": {
+          "white": 132,
+          "draw": 270,
+          "black": 88
+        },
+        "calibration": []
+      }
+    },
+    {
+      "id": "whole-history-rating",
+      "label": "Whole-History Rating JS",
+      "source": "https://github.com/MadLab/whole-history-rating-js",
+      "settings": {},
+      "evaluation": {
+        "races": 490,
+        "pairs": 490,
+        "accuracy": 0.54898,
+        "logLoss": 0.989952,
+        "brier": 0.592954,
+        "decisiveAccuracy": 0.586364,
+        "outcomes": {
+          "white": 132,
+          "draw": 270,
+          "black": 88
+        },
+        "calibration": []
+      }
+    },
+    {
+      "id": "kickscore",
+      "label": "KickScore JS",
+      "source": "https://github.com/MadLab/kickscore-js",
+      "settings": {},
+      "evaluation": {
+        "races": 490,
+        "pairs": 490,
+        "accuracy": 0.555102,
+        "logLoss": 0.99155,
+        "brier": 0.593183,
+        "decisiveAccuracy": 0.604545,
+        "outcomes": {
+          "white": 132,
+          "draw": 270,
+          "black": 88
+        },
+        "calibration": []
+      }
+    },
+    {
+      "id": "racerank-pro-chess",
+      "label": "RaceRank Pro · Chess",
+      "settings": {},
+      "evaluation": {
+        "races": 490,
+        "pairs": 490,
+        "accuracy": 0.555102,
+        "logLoss": 0.993953,
+        "brier": 0.594499,
+        "decisiveAccuracy": 0.590909,
+        "outcomes": {
+          "white": 132,
+          "draw": 270,
+          "black": 88
+        },
+        "calibration": []
       }
     }
   ]

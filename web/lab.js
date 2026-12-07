@@ -23,6 +23,7 @@ const modelStyles = new Map([
   ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
   ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
+  ["racerank-pro-chess", {label: "RaceRank Pro · Chess", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
   ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
   ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
@@ -416,7 +417,9 @@ function render(source, sport) {
   if (sourceUrl) sourceLink.href = sourceUrl;
   else sourceLink.removeAttribute("href");
   $("comparison-source").hidden = !sourceUrl;
-  $("racerank-pro").hidden = !report.models.some(model => model.id === "racerank-pro");
+  $("racerank-pro").hidden = !report.models.some(model => model.id.startsWith("racerank-pro"));
+  // The benchmark claims cover the racing examples only.
+  $("racerank-pro-benchmarks").hidden = chess;
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
   const chessOutcomes = chess ? report.models[0].evaluation.outcomes : undefined;
@@ -428,10 +431,10 @@ function render(source, sport) {
   renderModelComparison(report);
   const protocol = chess ? [
     definition("Dataset", "Lichess Broadcasts, July–November 2026. Classical games with two FIDE IDs and published ratings of at least 2300."),
-    definition("What the models learned from", "Previous game results. Each model used the same calibration method for draws and White’s advantage, fitted on September–October games."),
+    definition("What the models learned from", "Previous game results. Bradley–Terry counted draws as half-wins. SpringRank, Whole-History Rating and KickScore updated ratings on decisive games. The 11 open models used the same calibration method for draws and White’s advantage, fitted on September–October games."),
     definition("How predictions were tested", "Forecast every game on a date before processing any result from that date."),
     definition("Scored outcomes", `${integer.format(chessOutcomes.white)} White wins, ${integer.format(chessOutcomes.draw)} draws, ${integer.format(chessOutcomes.black)} Black wins`),
-    definition("Models tested", "Seven rating models with draw-aware updates and two baselines. Bradley–Terry, SpringRank, Whole-History Rating and KickScore are outside this comparison."),
+    definition("Models tested", "11 open rating models, RaceRank Pro and two baselines, each scored on every game."),
   ] : [
     definition("Dataset", report.dataset.label),
     definition("What the models learned from", sport === "f1" || sport === "rc" ? "Race history with model-specific preprocessing"

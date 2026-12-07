@@ -116,8 +116,10 @@
         <section id="racerank-pro" class="model-note" aria-labelledby="racerank-pro-title" hidden>
           <h3 id="racerank-pro-title">Introducing RaceRank Pro 1.0</h3>
           <p>RaceRank Pro is <a href="https://racingrank.com/">RacingRank</a>’s proprietary rating technology, professionally calibrated for individual disciplines. RacingRank offers custom league calibration by proposal.</p>
-          <p>RaceRank Pro led accuracy and Brier score in all eight of these historical Lab comparisons and led log loss in seven. Mean accuracy was 75.92%, giving each discipline equal weight.</p>
-          <p>Each comparison uses the same scored events for every model. Some RaceRank Pro editions used additional discipline-specific inputs.</p>
+          <div id="racerank-pro-benchmarks">
+            <p>RaceRank Pro led accuracy and Brier score in all eight of these historical Lab comparisons and led log loss in seven. Mean accuracy was 75.92%, giving each discipline equal weight.</p>
+            <p>Each comparison uses the same scored events for every model. Some RaceRank Pro editions used additional discipline-specific inputs.</p>
+          </div>
         </section>
       </section>
       <div class="analysis">
@@ -160,7 +162,7 @@
               </div>
               <div>
                 <dt>Whole-History Rating</dt>
-                <dd>Estimates how racers’ strengths change over time. The published comparisons use the Python reference. Your results use the JavaScript port.
+                <dd>Estimates how racers’ strengths change over time. The published racing comparisons use the Python reference. Chess and your results use the JavaScript port.
                   <span class="model-sources"><a href="https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971">Python reference</a> · <a href="https://github.com/MadLab/whole-history-rating-js/tree/a1856170665f356956caf31fe5a891eed93d155f">JavaScript port</a></span>
                 </dd>
               </div>
@@ -172,7 +174,7 @@
               </div>
               <div>
                 <dt>KickScore</dt>
-                <dd>Estimates time-varying racer skill with a Gaussian process. The published examples use the Python reference. You can run the JavaScript port on your own results.
+                <dd>Estimates time-varying racer skill with a Gaussian process. The published racing examples use the Python reference. Chess uses the JavaScript port, which you can also run on your own results.
                   <span class="model-sources"><a href="https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264">Python reference</a> · <a href="https://github.com/MadLab/kickscore-js">JavaScript port</a></span>
                 </dd>
               </div>

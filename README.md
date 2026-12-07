@@ -64,7 +64,7 @@ Elo-MMR uses the JavaScript port at version 1.3.1. The Lab derives head-to-head 
 
 Bradley–Terry fits racer strengths from past head-to-head comparisons. Ties contribute half a win to each racer. On installation, the Lab compiles the pinned TypeScript source for Node and the browser. If you disabled install scripts, run `node tools/prepare-bradley-terry.mjs` after installing dependencies. [Pinned Bradley–Terry implementation](https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f)
 
-All eight published sports also include SpringRank, Whole-History Rating and KickScore. League comparisons use the MadLab JavaScript ports of SpringRank and Whole-History Rating. The published Whole-History Rating and KickScore scores use their pinned Python implementations. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
+All eight published sports also include SpringRank, Whole-History Rating and KickScore. League comparisons use the MadLab JavaScript ports of SpringRank and Whole-History Rating. The published racing scores for Whole-History Rating and KickScore use their pinned Python implementations. Chess uses the JavaScript ports. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
 
 TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 

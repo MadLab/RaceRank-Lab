@@ -4,8 +4,8 @@
 
 | Example | Source | Preparation |
 | --- | --- | --- |
-| Formula 1 · 2026 | [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), [CC BY 4.0](https://github.com/f1db/f1db/blob/v2026.23.0/LICENSE). | All models predict the same classified Grand Prix finishes. The 2026 races were held out of development. Each model could learn from a race after predicting it. The Lab publishes aggregate results for RaceRank F1, RacingRank’s proprietary model. |
-| RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | All models use the same archive of 1,332 rating-eligible RC results. The final 252 class results are scored, after the RaceRank RC preset was selected. |
+| Formula 1 · 2026 | [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), [CC BY 4.0](https://github.com/f1db/f1db/blob/v2026.23.0/LICENSE). | All models predict the same classified Grand Prix finishes. The 2026 races were held out of the open models’ development. Each open model could learn from a race after predicting it. The Lab publishes aggregate results for RaceRank Pro, RacingRank’s proprietary rating technology. |
+| RC Racing | Anonymized private club archive. The Lab shares aggregate scores and counts. | All models are scored on the final 252 class results from an archive of 1,332 rating-eligible RC results. The Lab publishes aggregate results for RaceRank Pro. |
 | World Rowing Championships · men’s single sculls | [CC0 Rowing World Championships archive](https://github.com/lindig/rowing-championships/tree/1a69e30c07c8b7c454e8aa28c5c13bd84ba40c79), derived from the [World Rowing Championship Pacing Profile Project](https://github.com/danichusfu/rowing_pacing_profiles). | Senior men’s single sculls at six World Championships between 2010 and 2017. Each field uses official race grouping and positions derived from recorded 2,000 m finish times. The Lab uses athlete and birthday to link records during preparation and ships only stable IDs and places. |
 | 3×3 Speedcubing | [World Cube Association results](https://www.worldcubeassociation.org/export/results) | 24 world and continental 3×3 finals from 2014–2025. We used official finishing positions for competitors with a valid average, linked appearances by WCA ID, and gave each competition its published start date. The Lab publishes aggregate scores. |
 | 1,500 m Speed Skating | [ISU Speed Skating Results](https://live.isuresults.eu/) · [Public results API](https://api.isuresults.eu/) | 55 World Cup Division A races from 2021–22 through 2025–26. Men's and women's races use separate rating pools. The benchmark uses official ranked finishes and publishes aggregate scores. |
@@ -56,7 +56,7 @@ Use your own results on the Lab page to run a local experiment with the eight op
 
 This is a comparison of rating models on a filtered broadcast archive. It captures tournament games whose metadata identifies a long classical time control and both players, and omits games without moves, variants, games marked online, and dates that disagree with the broadcast UTC date by more than one day. Matching date and FIDE IDs in both colors identify duplicates. The importer removes conflicting outcomes for a matching key. Rating tags select the cohort. The replay learns player strength from earlier results.
 
-The seven rating engines use their Lab defaults and treat each draw as a tied finish for the rating update. Each engine's head-to-head strength estimates pass through the same three-outcome calibration formula. A Davidson-style softmax fits rating scale, White advantage, and draw weight on September–October predictions, after a July–August warm-up. The calibration stays fixed in November. The rating engines still learn from completed dates, with every game on a date predicted before any result from that date is processed. Bradley–Terry, SpringRank, Whole-History Rating, and KickScore are outside this comparison. The always-draw and earlier-outcome-rate baselines show how much the draw frequency explains.
+The comparison has 11 open models, RaceRank Pro, and two baselines. Standard Glicko-2, RaceRank, field-weighted Elo, OpenSkill, TrueSkill, Glicko-1, and Elo-MMR use their Lab defaults and treat each draw as a tied finish for the rating update. Bradley–Terry learns from draws as half-wins. SpringRank, Whole-History Rating, and KickScore update ratings on decisive games. Each open model's head-to-head strength estimates pass through the same three-outcome calibration formula, and every row is scored on all 490 November games. A Davidson-style softmax fits rating scale, White advantage, and draw weight on September–October predictions, after a July–August warm-up. The calibration stays fixed in November. The rating models still learn from completed dates, with every game on a date predicted before any result from that date is processed. The always-draw and earlier-outcome-rate baselines show how much the draw frequency explains.
 
 Accuracy scores the most likely outcome, sharing credit across ties. Log loss averages the negative log probability of the actual outcome. Categorical Brier score sums the squared errors of the three probabilities, giving a 0–2 range. The report's decisive accuracy compares White versus Black probability on games with a winner. Every game has equal weight. The November holdout includes 132 White wins, 270 draws, and 88 Black wins.
 
@@ -64,7 +64,9 @@ Download the five July–November 2026 archives and their `sha256sums.txt` from 
 
 ```sh
 python3 tools/import-lichess-broadcast.py /path/to/archives /tmp/chess-2026.json
-node tools/compare-chess.mjs /tmp/chess-2026.json reports/chess.json
+node tools/compare-chess.mjs /tmp/chess-2026.json /tmp/chess-report.json
 ```
+
+This command reproduces seven of the open models and both baselines. The published report also holds aggregate scores for Bradley–Terry, SpringRank, Whole-History Rating, KickScore, and RaceRank Pro.
 
 The chess report data is derived from Lichess Broadcasts and shared under CC BY-SA 4.0. [Source and attribution](https://database.lichess.org/#broadcasts) · [License](https://creativecommons.org/licenses/by-sa/4.0/)
