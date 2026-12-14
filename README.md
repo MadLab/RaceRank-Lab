@@ -68,8 +68,6 @@ Accuracy, log loss and Brier score weight each scored race equally. Calibration 
 
 The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and updates on calendar weeks, with unweighted head-to-head outcomes. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
-The [RaceRank playground](https://madlab.github.io/RaceRank/) shows how changing a finish order affects ratings and predictions.
-
 The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
 
 Elo-MMR uses the JavaScript port at version 1.3.1. The Lab derives head-to-head probabilities from the player and performance uncertainty using a logistic approximation. [JavaScript implementation](https://github.com/chad3814/elo-mmr) · [Original Elo-MMR project](https://github.com/EbTech/Elo-MMR)
