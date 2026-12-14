@@ -19,7 +19,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@madlab/glicko2": "git+https://github.com/MadLab/glicko2.git#v0.2.0",
+    "@madlab/glicko2": "0.2.0",
     "@madlab/kickscore-js": "git+https://github.com/MadLab/kickscore-js.git#9c624ff5a1d13b36d41c25d6f2194690eca4a06c",
     "@madlab/multiplayer-elo": "git+https://github.com/MadLab/Multiplayer-Elo.git#v0.1.0",
     "@madlab/racerank": "0.3.0",
