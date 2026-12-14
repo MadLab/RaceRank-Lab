@@ -415,8 +415,6 @@ function render(source, sport) {
   else sourceLink.removeAttribute("href");
   $("comparison-source").hidden = !sourceUrl;
   $("racerank-pro").hidden = !report.models.some(model => model.id.startsWith("racerank-pro"));
-  // The benchmark claims cover the racing examples only.
-  $("racerank-pro-benchmarks").hidden = chess;
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
   const chessOutcomes = chess ? report.models[0].evaluation.outcomes : undefined;

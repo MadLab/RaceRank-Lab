@@ -1,16 +1,14 @@
 # RaceRank Lab
 
-Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
+RaceRank Lab compares how well rating models predict later results. Each model sees the same competitors before a race and receives the finishing order after it makes its predictions.
 
-Open an [Open Race Record](https://github.com/robertgentel/open-race-record) season. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess. [Data sources](data/README.md)
+[Browser lab](https://madlab.github.io/RaceRank-Lab/) · [Benchmark results](reports/07-league-examples.md) · [Data sources](data/README.md) · [Rule studies](reports/05-glicko-rolling.md)
 
-Select **Run KickScore** below the scores to add its aggregate results and calibration for the same races. The browser runs it in the background and shows its progress. Large files can take longer.
+## Compare a season
 
-The league comparison uses finishing orders. Comparing how different input rules affect your league is planned. The repository also records our [rule research](reports/05-glicko-rolling.md) and [ratings library](https://github.com/MadLab/RaceRank).
+Open an [Open Race Record](https://github.com/robertgentel/open-race-record) season or convert CSV results in the browser. Files stay on your device. The Lab compares ten open models on the same race days. **Run KickScore** adds a separate calculation that can take longer on large datasets.
 
-## Submit a rating model
-
-Anyone can submit an open-source or proprietary model. Provide runnable code and instructions so we can benchmark it ourselves. For proprietary models, contact us first to arrange private access. We’ll keep the code private and agree with you on what benchmark results we can publish. [Suggest an open-source model](https://github.com/MadLab/RaceRank-Lab/issues/new) · [Arrange a private submission](https://madlab.com/listens)
+The results table shows accuracy, log loss and Brier score. The calibration chart compares predicted probabilities with observed outcomes. Published examples also include proprietary models where indicated. Some used additional inputs specific to the sport.
 
 ## Rank a season
 
@@ -70,7 +68,7 @@ Accuracy, log loss and Brier score weight each scored race equally. Calibration 
 
 The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and updates on calendar weeks, with unweighted head-to-head outcomes. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
-To run RaceRank on a spreadsheet and see rankings and championships, open the [RaceRank Playground](https://madlab.github.io/RaceRank/).
+The [RaceRank playground](https://madlab.github.io/RaceRank/) shows how changing a finish order affects ratings and predictions.
 
 The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
 
@@ -97,6 +95,8 @@ npm run build
 
 Serve `_site/` over HTTP to preview the browser build GitHub Pages uses.
 
-When publishing a MadLab model port, verify that its GitHub repo is public and flag private repos before linking to them. Credit the original work and link to MadLab, the live Lab, and related ports from the port’s README. Add a link back from this README. In the Lab’s results, link to the implementation that produced the scores.
+## Submit a rating model
+
+For an open model, [open an issue](https://github.com/MadLab/RaceRank-Lab/issues/new) with a link to the implementation and instructions for reproducing its predictions. For proprietary code, [arrange private access](https://madlab.com/listens) and agree on which results may be published before sharing code.
 
 Apache 2.0. [MadLab](https://madlab.com/)

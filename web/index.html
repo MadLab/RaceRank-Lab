@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find the rating algorithm that best predicts your league. Test your own results or explore Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess.">
-  <title>RaceRank Lab · Compare your rating models</title>
+  <meta name="description" content="Compare rating models on historical results or an Open Race Record season. Inspect prediction accuracy, log loss and calibration.">
+  <title>RaceRank Lab · Rating model comparisons</title>
   <link rel="stylesheet" href="./lab.css?v=__BUILD_REVISION__">
   <script type="module" src="./lab.js?v=__BUILD_REVISION__"></script>
 </head>
@@ -42,7 +42,7 @@
     <section class="report-picker" aria-labelledby="league-title">
       <div class="league" id="test">
         <div class="league-actions">
-          <h2 id="league-title">Compare your own league</h2>
+          <h2 id="league-title">Compare a season</h2>
           <label class="file-picker">Open ORR season <input multiple type="file" id="league-input" accept=".zip,.json,application/zip,application/json" aria-describedby="league-help"></label>
           <button class="file-picker" type="button" id="csv-toggle" aria-controls="converter" aria-expanded="false">Import CSV</button>
           <button type="button" class="file-picker" id="try-kart">Try 16 kart races</button>
@@ -99,11 +99,8 @@
           <button type="button" id="cancel-kickscore" hidden>Cancel KickScore</button>
           <span id="kickscore-status" role="status" tabindex="-1"></span>
         </div>
-        <aside id="submit-a-model" class="model-invitation" aria-labelledby="contribution-title">
-          <h3 id="contribution-title">Try to beat these models</h3>
-          <p>Give us runnable code for an open-source or proprietary model and we’ll benchmark it. We keep proprietary code private and agree with you on what results we can publish.</p>
-          <p><a href="https://github.com/MadLab/RaceRank-Lab/issues/new">Suggest an open-source model on GitHub</a> · <a href="https://madlab.com/listens">Arrange a private submission</a><span id="comparison-source" hidden> · <a id="comparison-source-link"></a></span></p>
-        </aside>
+        <p class="model-note" id="comparison-source" hidden><a id="comparison-source-link"></a></p>
+        <p class="model-note" id="racerank-pro" hidden>RaceRank Pro is a proprietary model from <a href="https://racingrank.com/">RacingRank</a>. Some published comparisons used additional inputs specific to the sport. The model is unavailable for uploaded seasons.</p>
         <details>
           <summary>How the scores are calculated</summary>
           <div id="race-score-method">
@@ -118,14 +115,6 @@
             <p>Always draw picks a draw for every game. Its log loss is infinite as soon as a game has a winner. Earlier outcome rates uses the frequencies of each outcome before the scored window.</p>
           </div>
         </details>
-        <section id="racerank-pro" class="model-note" aria-labelledby="racerank-pro-title" hidden>
-          <h3 id="racerank-pro-title">Introducing RaceRank Pro 1.0</h3>
-          <p>RaceRank Pro is <a href="https://racingrank.com/">RacingRank</a>’s proprietary rating technology, professionally calibrated for individual disciplines. RacingRank offers custom league calibration by proposal.</p>
-          <div id="racerank-pro-benchmarks">
-            <p>RaceRank Pro led accuracy and Brier score in all eight of these historical Lab comparisons and led log loss in seven. Mean accuracy was 75.92%, giving each discipline equal weight.</p>
-            <p>Each comparison uses the same scored events for every model. Some RaceRank Pro editions used additional discipline-specific inputs.</p>
-          </div>
-        </section>
       </section>
       <div class="analysis">
         <section class="panel" aria-labelledby="calibration-title">
@@ -243,7 +232,7 @@
   </main>
   <footer class="wrap footer">
     <a href="https://madlab.com/">Made by MadLab</a>
-    <a href="https://madlab.github.io/RaceRank/">RaceRank Playground</a>
+    <a id="submit-a-model" href="https://github.com/MadLab/RaceRank-Lab#submit-a-rating-model">Submit a model</a>
     <a href="https://github.com/MadLab/RaceRank-Lab#bring-your-own-results">Data format</a>
   </footer>
 </body>
