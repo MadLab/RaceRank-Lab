@@ -3,25 +3,12 @@ import {test} from "node:test";
 import {Player, rate} from "@madlab/glicko2";
 import {benchmark, replay} from "../lib/benchmark.js";
 import {bradleyTerry} from "../lib/bradley-terry.js";
-import {convertCsv, parseCsv} from "../lib/csv-results.js";
+import {buildSeason} from "../lib/write-orr.js";
 import {readDataset} from "../lib/dataset.js";
 import {standardGlicko2} from "../lib/standard-glicko2.js";
 import {leagueModels} from "../lib/models.js";
 import {compareKickScore} from "../lib/kickscore.js";
 import {parseDataset} from "../lib/race-data.js";
-
-test("maps named results, quoted racers, and multiple heats on one race day", () => {
-  const csv = parseCsv('Finish,Round,Driver,Category,Event Date\n1,A,"Cam, Jr.",Open,2026-01-03\n2,A,Alex,Open,2026-01-03\n2,B,"Cam, Jr.",Open,2026-01-03\n1,B,Alex,Open,2026-01-03\nDNS,B,Lee,Open,2026-01-03');
-  const {source, skipped} = convertCsv(csv, csv.mapping);
-  assert.equal(skipped, 1);
-  assert.equal(source.events.length, 1);
-  assert.equal(source.events[0].fields.length, 2);
-  assert.deepEqual(source.events[0].fields[0].finish, [{racer_id: "Cam, Jr.", place: 1}, {racer_id: "Alex", place: 2}]);
-  assert.throws(() => convertCsv(csv, {...csv.mapping, race: -1}), /repeats a racer/);
-  assert.throws(() => convertCsv(csv, {...csv.mapping, date: -1}), /Choose columns/);
-  const badDate = parseCsv("Date,Racer,Place\n2026-02-30,Cam,1");
-  assert.throws(() => convertCsv(badDate, badDate.mapping), /YYYY-MM-DD/);
-});
 
 test("standard Glicko-2 batches a week without RaceRank weighting or priors", () => {
   const model = standardGlicko2();
@@ -35,7 +22,7 @@ test("standard Glicko-2 batches a week without RaceRank weighting or priors", ()
 });
 
 test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
-  const dataset = await readDataset(new URL("../data/examples/f1-recent.json", import.meta.url));
+  const dataset = await readDataset(new URL("../data/examples/f1-recent.orr.zip", import.meta.url));
   const report = benchmark(dataset, {league: true, details: false});
   assert.equal(report.models.length, 10);
   assert.equal(report.models.find(model => model.id === "standard-glicko2").label, "Glicko-2");
@@ -75,7 +62,7 @@ test("optional KickScore uses the league holdout and skips tied comparisons", ()
       {racer_id: "A", place: 1}, {racer_id: "B", place: day === 6 ? 1 : 2},
     ],
   }]}));
-  const dataset = parseDataset({schema_version: 1, events});
+  const dataset = parseDataset(buildSeason(events, "open"));
   const report = benchmark(dataset, {league: true, details: false});
   const expected = report.models[0].evaluation;
   const progress = [];

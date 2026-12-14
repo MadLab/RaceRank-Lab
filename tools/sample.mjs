@@ -1,3 +1,4 @@
+import {buildSeason, packSeason} from "../lib/write-orr.js";
 import { writeFileSync } from "node:fs";
 
 // A made-up season with irregular attendance, a newcomer and occasional upsets.
@@ -34,4 +35,4 @@ for (let round = 0; round < 42; round++) {
   }
   events.push(event);
 }
-writeFileSync(new URL("../data/sample.json", import.meta.url), JSON.stringify({schema_version: 1, events}) + "\n");
+writeFileSync(new URL("../data/sample.orr.zip", import.meta.url), await packSeason(buildSeason(events, "sample")));

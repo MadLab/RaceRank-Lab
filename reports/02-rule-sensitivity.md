@@ -81,8 +81,8 @@ Removing the pull leaves the underlying uncertainty adjustment in the win-probab
 
 ```sh
 npm ci
-npm run synthetic -- --output synthetic-archive.json
-npm run study:rules -- synthetic-archive.json --label "Synthetic archive" --output rule-results.json
+npm run synthetic -- --output synthetic-archive.orr.zip
+npm run study:rules -- synthetic-archive.orr.zip --label "Synthetic archive" --output rule-results.json
 ```
 
 The runner writes aggregate scores and calibration bins. The historical archive stays private. [The aggregate results for both datasets](02-rule-sensitivity.json) include log loss, Brier score, accuracy and calibration for every variant.

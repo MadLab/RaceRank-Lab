@@ -42,9 +42,9 @@ Both archives informed earlier exploratory studies. The chronological windows ke
 
 ```sh
 npm ci
-npm run synthetic -- --output synthetic-archive.json
-npm run study:glicko -- synthetic-archive.json --label "Synthetic archive" --output glicko-rolling.json
-npm run study:glicko -- synthetic-archive.json --qualifying --label "Synthetic archive with qualifying" --output glicko-qualifying.json
+npm run synthetic -- --output synthetic-archive.orr.zip
+npm run study:glicko -- synthetic-archive.orr.zip --label "Synthetic archive" --output glicko-rolling.json
+npm run study:glicko -- synthetic-archive.orr.zip --qualifying --label "Synthetic archive with qualifying" --output glicko-qualifying.json
 ```
 
 The public results contain aggregate scores and selected settings for all five runs. [Aggregate results](glicko-rolling-results.json)

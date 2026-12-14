@@ -1,3 +1,4 @@
+import {buildSeason, packSeason} from "../lib/write-orr.js";
 import Papa from "papaparse";
 import {readdir, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
@@ -14,6 +15,19 @@ const competitorIds = () => {
     return ids.get(name);
   };
 };
+
+async function f1Study(dir) {
+  const [schedule, results] = await Promise.all([
+    readJson(dir, "f1db-races.json"), readJson(dir, "f1db-races-race-results.json"),
+  ]);
+  const groups = Map.groupBy(results.filter(row => row.year >= 2006 && row.year <= 2026 && validPlace(row)), row => row.raceId);
+  return schedule.flatMap(race => {
+    const rows = groups.get(race.id);
+    if (!rows || rows.length < 2) return [];
+    return [{day: day(race.date), fields: [{field_id: String(race.id), pool_id: "f1",
+      finish: rows.map(({driverId, positionNumber}) => ({racer_id: driverId, place: positionNumber}))}]}];
+  });
+}
 
 async function formulaOne(directory) {
   const [races, results, quals] = await Promise.all([
@@ -132,12 +146,12 @@ async function sprinting(directory) {
 try {
   const {values, positionals} = parseArgs({allowPositionals: true, options: {output: {type: "string"}}});
   const [source, dir] = positionals;
-  const importers = new Map([["f1db", formulaOne], ["rowing", rowing], ["sprinting", sprinting]]);
+  const importers = new Map([["f1db", formulaOne], ["f1db-2026", f1Study], ["rowing", rowing], ["sprinting", sprinting]]);
   if (positionals.length !== 2 || !values.output || !importers.has(source)) {
-    throw new Error("Usage: node tools/import-public-results.mjs f1db|rowing|sprinting SOURCE_DIRECTORY --output DATASET.json");
+    throw new Error("Usage: node tools/import-public-results.mjs f1db|f1db-2026|rowing|sprinting SOURCE_DIRECTORY --output DATASET.orr.zip");
   }
   const events = await importers.get(source)(dir);
-  await writeFile(values.output, JSON.stringify({schema_version: 1, events}) + "\n", {mode: 0o600});
+  await writeFile(values.output, await packSeason(buildSeason(events, source)), {mode: 0o600});
   console.log(`Imported ${events.length} events from ${source}.`);
 } catch (error) {
   console.error(error.message);

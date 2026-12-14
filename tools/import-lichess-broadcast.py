@@ -1,10 +1,10 @@
 """Extract an elite classical subset from pinned Lichess Broadcast archives."""
 
 import argparse
+from orr_import import write_collection
 from collections import Counter
 from datetime import date
 import hashlib
-import json
 from pathlib import Path
 import re
 import subprocess
@@ -127,13 +127,18 @@ def main():
              for key in sorted(unique) if key not in conflicts]
     if not games:
         raise ValueError("No eligible games")
-    args.output.write_text(json.dumps({
-        "schemaVersion": 1,
-        "source": {"name": "Lichess Broadcasts", "url": ARCHIVE, "license": LICENSE,
-                   "archives": provenance, "eligibleBeforeDeduplication": eligible,
-                   "conflictingKeysRemoved": len(conflicts)},
-        "games": games,
-    }, indent=2) + "\n")
+    events = {}
+    for number, game in enumerate(games, 1):
+        day = (date.fromisoformat(game["date"]) - date(2000, 1, 3)).days
+        finish = [{"racer_id": str(game[side]), "side": side,
+                   "place": 1 if game["outcome"] in (side, "draw") else 2}
+                  for side in ("white", "black")]
+        events.setdefault(day, []).append({"field_id": f"game-{number}", "pool_id": "chess", "finish": finish})
+    write_collection(args.output, "Classical chess",
+                     [{"day": day, "fields": fields} for day, fields in events.items()],
+                     {"name": "Lichess Broadcasts", "url": ARCHIVE, "license": LICENSE,
+                      "archives": provenance, "eligibleBeforeDeduplication": eligible,
+                      "conflictingKeysRemoved": len(conflicts)})
     print(Counter(game["date"][:7] for game in games))
     print(Counter(game["outcome"] for game in games))
 

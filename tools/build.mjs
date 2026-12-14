@@ -8,10 +8,13 @@ const root = new URL("../", import.meta.url);
 const site = new URL("_site/", root);
 const reports = new URL("reports/", site);
 await mkdir(reports, {recursive: true});
-for (const file of ["index.html", "lab.css", "results-template.csv"]) {
+for (const file of ["index.html", "lab.css"]) {
   await copyFile(new URL(`web/${file}`, root), new URL(file, site));
 }
 await writeFile(new URL(".nojekyll", site), "");
+await copyFile(new URL("data/examples/kart-league.orr.zip", root), new URL("kart-league.orr.zip", site));
+await copyFile(new URL("data/sample.orr.zip", root), new URL("sample.orr.zip", site));
+await copyFile(new URL(import.meta.resolve("csv-to-orr/element")), new URL("csv-to-orr.js", site));
 const scripts = ["lab.js", "league-worker.js", "kickscore-worker.js"];
 await build({
   entryPoints: scripts.map(file => fileURLToPath(new URL(`web/${file}`, root))),
@@ -35,14 +38,14 @@ for (const name of names) {
 }
 const examples = Object.fromEntries(Object.entries(exampleReportFiles).map(([name, file]) => [name, summaries.get(file)]));
 await writeFile(new URL(exampleBundlePath, site), JSON.stringify(examples));
-for (const path of ["reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json", "reports/f1-recent.json",
+for (const path of ["results-template.csv", "reports/sample.json", "reports/sample-split.json", "reports/archive-summary.json", "reports/f1-recent.json",
   "reports/model-comparison.txt", "datasets/synthetic-archive-v1.json.gz", "guide.txt", "league.js",
   "examples/f1-recent.json", "examples/f1-full.json", "examples/rowing-worlds.json"]) {
   await rm(new URL(path, site), {force: true});
 }
 
 // Refresh cached assets and reports together when their contents change.
-const inputs = ["lab.css", ...scripts, "results-template.csv", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
+const inputs = ["lab.css", "csv-to-orr.js", ...scripts, "kart-league.orr.zip", "sample.orr.zip", exampleBundlePath, ...names.map(name => `reports/${name}.json`)];
 const hash = createHash("sha256");
 for (const bytes of await Promise.all(inputs.map(path => readFile(new URL(path, site))))) hash.update(bytes);
 const revision = hash.digest("hex").slice(0, 16);

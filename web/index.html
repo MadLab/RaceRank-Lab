@@ -43,19 +43,22 @@
       <div class="league" id="test">
         <div class="league-actions">
           <h2 id="league-title">Compare your own league</h2>
-          <label class="file-picker">Open file <input type="file" id="league-input" accept=".csv,.tsv,.json,text/csv,application/json" aria-describedby="league-help"></label>
-          <a href="./results-template.csv?v=__BUILD_REVISION__" download>Download a sample CSV</a>
+          <label class="file-picker">Open ORR season <input multiple type="file" id="league-input" accept=".zip,.json,application/zip,application/json" aria-describedby="league-help"></label>
+          <button class="file-picker" type="button" id="csv-toggle" aria-controls="converter" aria-expanded="false">Import CSV</button>
+          <button type="button" class="file-picker" id="try-kart">Try 16 kart races</button>
+          <a href="./kart-league.orr.zip?v=__BUILD_REVISION__" id="kart-archive" download>Download kart season (ORR)</a>
           <details class="league-help">
             <summary>File help</summary>
-            <p id="league-help">CSV or Lab JSON with at least five race days. Runs on your device. Replace the sample rows with your results and keep the header.</p>
+            <p id="league-help">Choose an ORR 0.4 collection ZIP or select one season JSON and all its race files together. Use <a href="https://github.com/robertgentel/open-race-record">Open Race Record</a> with finish or official orders and stable participant refs. Rankings need one race day. Model comparisons need five. Everything runs on your device.</p>
+            <p>For a larger example, <a href="./sample.orr.zip?v=__BUILD_REVISION__" download>download 42 rounds across two classes (ORR)</a>.</p>
           </details>
         </div>
+        <div id="converter" hidden>
+          <p>Use one row per racer, race and class. Map a stable racer ID and a date for every result. Choose a race ID if several races share a date.</p>
+          <csv-to-orr action-label="Use season in Lab" season-only></csv-to-orr>
+        </div>
         <form id="league-form" hidden>
-          <fieldset id="csv-mapping" hidden>
-            <legend>Match your columns</legend>
-            <p>Use a race ID when the same class races more than once on a day. Use dates like 2026-01-31.</p>
-            <div id="mapping-fields"></div>
-          </fieldset>
+          <button type="button" id="rank-season" hidden>Download RaceRank season · ORR JSON</button>
           <p id="input-preview" aria-live="polite"></p>
         </form>
         <p id="league-status" role="status"></p>

@@ -36,8 +36,8 @@ The earlier RaceRank rule study gives a starting point. Raising newcomer rating 
 
 ```sh
 npm ci
-npm run synthetic -- --output synthetic-archive.json
-npm run compare -- synthetic-archive.json --summary --label "Synthetic archive" --data-version synthetic-archive-v1 --output glicko1-report.json
+npm run synthetic -- --output synthetic-archive.orr.zip
+npm run compare -- synthetic-archive.orr.zip --summary --label "Synthetic archive" --data-version synthetic-archive-v1 --output glicko1-report.json
 ```
 
 The aggregate reports include candidate settings, accuracy, log loss, Brier score, and calibration bins. [Historical archive](archive-summary.json) · [Synthetic archive](glicko1-synthetic-summary.json) · [Explore the comparisons](https://madlab.github.io/RaceRank-Lab/)

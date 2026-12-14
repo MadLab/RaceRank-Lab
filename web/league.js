@@ -1,4 +1,5 @@
-import {columns, convertCsv, parseCsv} from "../lib/csv-results.js";
+import {rankSeason} from "../lib/rank-season.js";
+import {openCollection} from "../lib/orr.js";
 import {parseDataset} from "../lib/race-data.js";
 
 const $ = id => document.getElementById(id);
@@ -10,12 +11,11 @@ export function initLeague(onReport, onKickScore) {
   const cancel = $("cancel-league");
   const status = $("league-status");
   const error = $("league-error");
-  const mappingFields = $("mapping-fields");
   const kickscoreControls = $("kickscore-controls");
   const runKickScore = $("run-kickscore");
   const cancelKickScore = $("cancel-kickscore");
   const kickscoreStatus = $("kickscore-status");
-  let source, label, csv, worker, timer, loadId = 0;
+  let source, label, worker, timer, loadId = 0;
   let comparison, kickscoreWorker;
 
   function showError(message) {
@@ -49,30 +49,39 @@ export function initLeague(onReport, onKickScore) {
   function startLoad() {
     const id = ++loadId;
     source = undefined;
-    csv = undefined;
     stop();
     resetKickScore();
     form.hidden = true;
+    $("rank-season").hidden = true;
     $("input-preview").textContent = "";
-    $("csv-mapping").hidden = true;
     showError("");
     status.textContent = "Reading results…";
     return id;
   }
 
+  $("rank-season").addEventListener("click", () => {
+    try {
+      const json = JSON.stringify(rankSeason(source), null, 2) + "\n";
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+      link.download = "ranked.season.orr.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    } catch (failure) { showError(failure.message); }
+  });
+
   function prepare() {
     try {
-      let skipped = 0;
-      if (csv) {
-        const mapping = Object.fromEntries(new FormData(form).entries());
-        ({source, skipped} = convertCsv(csv, mapping));
-      }
-      const {races} = parseDataset(source);
+      const {races} = parseDataset(source, {minimumDays: 1});
       const days = new Set(races.map(race => race.day)).size;
       const counted = `${count.format(races.length)} races across ${count.format(days)} race days`;
-      const ignored = skipped ? ` · ${count.format(skipped)} rows without a numbered finish skipped` : "";
-      $("input-preview").textContent = `${label} · ${counted}${ignored}`;
+      $("input-preview").textContent = `${label} · ${counted}`;
       showError("");
+      $("rank-season").hidden = false;
+      if (days < 5) {
+        status.textContent = "Rankings available. Model comparisons need at least five race days.";
+        return;
+      }
     } catch (failure) {
       source = undefined;
       $("input-preview").textContent = "";
@@ -86,52 +95,72 @@ export function initLeague(onReport, onKickScore) {
     }
   }
 
-  function showMapping() {
-    mappingFields.replaceChildren(...columns.map(({id, label, required}) => {
-      const field = document.createElement("label");
-      const title = document.createElement("span");
-      title.id = `mapping-label-${id}`;
-      title.textContent = required ? label : `${label} (optional)`;
-      const select = document.createElement("select");
-      select.name = id;
-      select.setAttribute("aria-labelledby", title.id);
-      select.add(new Option(required ? "Choose column" : "None", "-1"));
-      csv.headers.forEach((header, i) => select.add(new Option(header, i)));
-      select.value = String(csv.mapping[id]);
-      field.append(title, select);
-      return field;
-    }));
-    $("csv-mapping").hidden = false;
+  const panel = $("converter");
+  const toggle = $("csv-toggle");
+  function showConverter(visible) {
+    toggle.setAttribute("aria-expanded", String(visible));
+    toggle.textContent = visible ? "Close CSV importer" : "Import CSV";
+    panel.hidden = !visible;
   }
 
-  $("league-input").addEventListener("change", async event => {
-    const file = event.target.files[0];
-    if (!file) return;
+  toggle.addEventListener("click", async () => {
+    if (!panel.hidden) return showConverter(false);
+    toggle.disabled = true;
+    try {
+      await import(new URL(`./csv-to-orr.js${revision}`, import.meta.url).href);
+      showError("");
+      showConverter(true);
+    } catch {
+      showError("Could not load the CSV importer. Try again or open an ORR season.");
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+
+  panel.addEventListener("orr-ready", event => loadFiles([event.detail.file]));
+
+  $("league-input").addEventListener("change", event => {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
     event.target.value = "";
+    showConverter(false);
+    loadFiles(files);
+  });
+
+  $("try-kart").addEventListener("click", () => {
+    showConverter(false);
+    loadFiles([{
+      name: "kart-league.orr.zip",
+      async arrayBuffer() {
+        const response = await fetch($("kart-archive").href);
+        if (!response.ok) throw new Error("Could not load the kart season.");
+        return response.arrayBuffer();
+      },
+    }]);
+  });
+
+  async function loadFiles(files) {
     const id = startLoad();
     try {
-      const content = await file.text();
+      const inputs = await Promise.all(files.map(async file => ({
+        name: file.name, bytes: new Uint8Array(await file.arrayBuffer()),
+      })));
+      const collection = await openCollection(inputs);
       if (id !== loadId) return;
-      label = file.name;
-      if (/\.json$/i.test(file.name) || /^\s*\{/.test(content)) source = JSON.parse(content);
-      else {
-        csv = parseCsv(content);
-        showMapping();
-      }
+      source = collection;
+      label = String(source.season.series?.name ?? files[0].name);
       form.hidden = false;
       prepare();
+      if (source) {
+        showConverter(false);
+        $("rank-season").focus({preventScroll:true});
+      }
     } catch (failure) {
       if (id !== loadId) return;
       status.textContent = "";
       showError(failure.message);
     }
-  });
-
-  mappingFields.addEventListener("change", () => {
-    stop();
-    resetKickScore();
-    prepare();
-  });
+  }
 
   form.addEventListener("submit", event => event.preventDefault());
   function runComparison() {

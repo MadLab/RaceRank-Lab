@@ -10,12 +10,12 @@ try {
     help: {type: "boolean", short: "h"},
   }});
   if (values.help) {
-    console.log("Usage: npm run study:glicko -- DATASET.json [--rated-only] [--qualifying] [--label NAME] [--output REPORT.json]");
+    console.log("Usage: npm run study:glicko -- DATASET.orr.zip [--rated-only] [--qualifying] [--label NAME] [--output REPORT.json]");
   } else {
-    if (positionals.length !== 1) throw new Error("Pass one version 1 dataset per run.");
+    if (!positionals.length) throw new Error("Pass one ORR season per run.");
     const ratedOnly = values["rated-only"] ?? false;
     const qualifying = values.qualifying ?? false;
-    const dataset = await readDataset(positionals[0], {ratedOnly, includeQualifying: qualifying});
+    const dataset = await readDataset(positionals, {ratedOnly, includeQualifying: qualifying});
     const result = studyGlicko(dataset, values.label, {ratedOnly, qualifying});
     const json = JSON.stringify(result, null, 2) + "\n";
     if (values.output) await writeFile(values.output, json, {mode: 0o600});

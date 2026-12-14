@@ -30,24 +30,24 @@ WC2023 NAC2024 SAC2024 Euro2024 RubiksWCAAfricanChampionship2024 RubiksWCAAsianC
 Extract the split JSON data from the pinned F1DB release to reproduce the archived 2006–2025 finishing-order comparison. For rowing, download `race.csv` and `crew.csv` from the pinned CC0 archive. The importer writes the normalized dataset to your chosen local path.
 
 ```sh
-node tools/import-public-results.mjs f1db /path/to/f1db/package/data --output /tmp/f1.json
-npm run compare -- /tmp/f1.json --league --summary --label 'Formula 1 · 2006–2025'
-node tools/import-public-results.mjs rowing /path/to/rowing-championships --output /tmp/rowing.json
-npm run compare -- /tmp/rowing.json --league --summary --label "World Rowing · men's single sculls"
+node tools/import-public-results.mjs f1db /path/to/f1db/package/data --output /tmp/f1.orr.zip
+npm run compare -- /tmp/f1.orr.zip --league --summary --label 'Formula 1 · 2006–2025'
+node tools/import-public-results.mjs rowing /path/to/rowing-championships --output /tmp/rowing.orr.zip
+npm run compare -- /tmp/rowing.orr.zip --league --summary --label "World Rowing · men's single sculls"
 ```
 
 To reproduce the sprint comparison, save the JSON exports for the meets in the National Athletics League season catalogs. Each meet export is available at `https://data.opentrack.run/x/YYYY/GBR/nal-MEET/json/`. Save each as `YYYY--nal-MEET.json` in one directory. The importer links the ranked athletes by their assigned A/B team bib where needed. It retains official, finished men's and women's 100 m fields with at least two uniquely identified, timed finishers, and drops the whole field if any ranked place fails those checks. [2022](https://data.opentrack.run/en-gb/s/nal/2022/) · [2023](https://data.opentrack.run/en-gb/s/nal/2023/) · [2024](https://data.opentrack.run/en-gb/s/nal/2024/) · [2025](https://data.opentrack.run/en-gb/s/nal/2025/) · [2026](https://data.opentrack.run/en-gb/s/nal/2026/) · [Example meet export](https://data.opentrack.run/x/2025/GBR/nal-champ-n1/json/)
 
 ```sh
-node tools/import-public-results.mjs sprinting /path/to/nal-meet-exports --output /tmp/nal.json
-npm run compare -- /tmp/nal.json --league --summary --label '100 m Sprinting · National Athletics League' --data-version opentrack-nal-2022-2026-v1
+node tools/import-public-results.mjs sprinting /path/to/nal-meet-exports --output /tmp/nal.orr.zip
+npm run compare -- /tmp/nal.orr.zip --league --summary --label '100 m Sprinting · National Athletics League' --data-version opentrack-nal-2022-2026-v1
 ```
 
 For swimming, obtain the ISL timing books from the pinned mirror. The importer uses Python 3 and Poppler's `pdftotext`. It keeps the individual 50 m freestyle finals, excludes the separate skins events and relays, and uses the date printed on each timing page. It links appearances by normalized athlete names. We reconciled three spelling or given-name variants by hand and supplied them as a local JSON object mapping each variant to its canonical spelling. Keep the books, name mapping, and normalized data local. [Archive notes](https://pilgrim.netlify.app/post/dataset-of-all-isl-results-season-1-and-2/)
 
 ```sh
-python3 tools/import-isl-swimming.py /path/to/Pilgrim_Data/ISL --aliases /path/to/local-aliases.json --output /tmp/isl.json
-npm run compare -- /tmp/isl.json --league --summary --label 'Swimming · ISL 50 m freestyle' --data-version isl-scm-50-free-2019-2020-v1
+python3 tools/import-isl-swimming.py /path/to/Pilgrim_Data/ISL --aliases /path/to/local-aliases.json --output /tmp/isl.orr.zip
+npm run compare -- /tmp/isl.orr.zip --league --summary --label 'Swimming · ISL 50 m freestyle' --data-version isl-scm-50-free-2019-2020-v1
 ```
 
 Use your own results on the Lab page to run a local experiment with the eight open models. The published F1 study documents the 2026 comparison. The rowing archive has 151 fields across six championship editions, so the number of seasons matters when interpreting the scores. [Benchmark methods](../reports/07-league-examples.md)
@@ -63,8 +63,8 @@ Accuracy scores the most likely outcome, sharing credit across ties. Log loss av
 Download the five July–November 2026 archives and their `sha256sums.txt` from Lichess. The importer requires Python 3.11+ and `zstd`. Keep archives and normalized rows local. The report contains only aggregate scores and source metadata. [Monthly archives](https://database.lichess.org/broadcast/)
 
 ```sh
-python3 tools/import-lichess-broadcast.py /path/to/archives /tmp/chess-2026.json
-node tools/compare-chess.mjs /tmp/chess-2026.json /tmp/chess-report.json
+python3 tools/import-lichess-broadcast.py /path/to/archives /tmp/chess-2026.orr.zip
+node tools/compare-chess.mjs /tmp/chess-2026.orr.zip /tmp/chess-report.json
 ```
 
 This command reproduces seven of the open models and both baselines. The published report also holds aggregate scores for Bradley–Terry, SpringRank, Whole-History Rating, KickScore, and RaceRank Pro.

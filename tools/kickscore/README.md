@@ -10,13 +10,13 @@ The input preparer uses the Lab's parser and evaluation cutoffs. It checks datas
 
 ## Reproduce
 
-Install the pinned Python dependencies in a virtual environment and use the existing Lab Node dependencies. The input is the normalized Lab dataset that generated the corresponding report. For the locked 2026 F1 report, pass the F1DB split JSON directory and choose `f1db-2026`. For an archive whose existing report uses rated results only, choose `rated`.
+Install the pinned Python dependencies in a virtual environment and use the existing Lab Node dependencies. The input is the ORR collection ZIP that generated the corresponding report. For the locked 2026 F1 report, convert the F1DB split directory with `node tools/import-public-results.mjs f1db-2026 F1DB_DIR --output f1.orr.zip`, pass that ZIP and choose `f1db-2026`. For an archive whose existing report uses rated results only, choose `rated`.
 
 ```sh
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 umask 077
-node prepare.mjs /path/to/RaceRank-Lab /path/to/report.json /path/to/dataset.json standard > input.json
+node prepare.mjs /path/to/RaceRank-Lab /path/to/report.json /path/to/dataset.orr.zip standard > input.json
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python benchmark.py input.json > model-entry.json
 .venv/bin/python -m unittest -v test_benchmark.py
 ```

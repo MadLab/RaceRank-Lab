@@ -3,7 +3,7 @@
 
 import argparse
 import json
-import os
+from orr_import import write_collection
 import re
 import subprocess
 import unicodedata
@@ -90,13 +90,9 @@ def main():
         events[(start.date() - EPOCH).days].append({
             "field_id": f"isl-free50-{index}", "pool_id": f"{group}-free50", "finish": finish,
         })
-    payload = {
-        "schema_version": 1,
-        "events": [{"day": day, "fields": fields} for day, fields in events.items()],
-    }
-    with open(args.output, "w", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as output:
-        json.dump(payload, output, separators=(",", ":"))
-        output.write("\n")
+    write_collection(args.output, "ISL swimming", [
+        {"day": day, "fields": fields} for day, fields in events.items()
+    ])
     print(f"Imported {len(races)} fields across {len(events)} race days and {len(swimmer_ids)} swimmers.")
 
 

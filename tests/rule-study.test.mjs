@@ -6,7 +6,7 @@ import { models } from "../lib/models.js";
 import { studyRules } from "../lib/rule-study.js";
 
 test("rule variants score the same finishes and the reference matches the RaceRank adapter", async () => {
-  const dataset = await readDataset(new URL("../data/sample.json", import.meta.url));
+  const dataset = await readDataset(new URL("../data/sample.orr.zip", import.meta.url));
   const {cases} = studyRules(dataset, "Sample");
   const days = [...new Set(dataset.races.map(race => race.day))];
   const evaluateFrom = days[Math.floor(days.length * 0.75)];

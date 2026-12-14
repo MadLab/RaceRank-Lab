@@ -2,7 +2,7 @@
 
 Find out which rating algorithm best predicts your league. [Open RaceRank Lab](https://madlab.github.io/RaceRank-Lab/)
 
-Choose a CSV or Lab JSON file, match the CSV columns to your results, and run the comparison. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess. [Data sources](data/README.md)
+Open an [Open Race Record](https://github.com/robertgentel/open-race-record) season. The page reads your data and compares ten open models on the same later races on your device. The published examples cover Formula 1, RC racing, sprinting, rowing, speedcubing, speed skating, speed climbing, swimming, and classical chess. [Data sources](data/README.md)
 
 Select **Run KickScore** below the scores to add its aggregate results and calibration for the same races. The browser runs it in the background and shows its progress. Large files can take longer.
 
@@ -12,39 +12,53 @@ The league comparison uses finishing orders. Comparing how different input rules
 
 Anyone can submit an open-source or proprietary model. Provide runnable code and instructions so we can benchmark it ourselves. For proprietary models, contact us first to arrange private access. We’ll keep the code private and agree with you on what benchmark results we can publish. [Suggest an open-source model](https://github.com/MadLab/RaceRank-Lab/issues/new) · [Arrange a private submission](https://madlab.com/listens)
 
+## Rank a season
+
+Open a collection and choose **Download RaceRank season** or run the following command.
+
+```sh
+npm run rank -- data/sample.orr.zip --output ranked.season.orr.json
+```
+
+Open the resulting season JSON in the ORR viewer. The Lab replays each class with the installed RaceRank defaults through the last usable date. One usable race is sufficient. The export adds ratings to a copy of the season and preserves existing standings. It includes participant names and callsigns when available, so review it before sharing. The comparison uses a separate evaluation and tuning process.
+
 ## Run a comparison locally
 
-The CLI uses the same league comparison and is useful for repeated studies and larger archives. It requires Node 22 or newer.
+The CLI uses the same league comparison and is useful for repeated studies and larger archives. Use Node 22.12 or newer. The Lab imports its algorithm and records the installed version in new reports and season exports.
 
 ```sh
 npm ci
-npm run compare -- /path/to/results.json --league --output report.json
+npm run compare -- data/sample.orr.zip --league --output report.json
 ```
 
-Add `--summary` to publish aggregate findings. To run the comparison in your browser, upload your race results using **Use your own results** on the Lab page.
+Add `--summary` to publish aggregate findings. To run the comparison in your browser, select your local files using **Open ORR season** on the Lab page.
+
+## Try a season
+
+Choose **Try 16 kart races** to run the [Fictional Kart League](data/examples/kart-league.orr.zip) directly. The CSV importer offers the same 80 finishes and six drivers with stable racer IDs. The [two-class example](data/sample.orr.zip) covers 42 rounds.
+
+## Import a spreadsheet
+
+Choose **Import CSV** and select the files or try the sample. Use one row per racer, race and class. Match a stable racer ID, date and finishing position. Map a race ID to distinguish races on the same day. Qualifying, heats and finals should be separated before import. Choose **Use season in Lab** to start, or download the converted ORR ZIP for later.
+
+The importer runs on your device. Its only handoff is an ORR collection file, processed by the same loader as **Open ORR season**. The CLI, ranking algorithms and benchmarks accept ORR inputs only.
 
 ## Bring your own results
 
-On the page, CSV columns map to race date, racer, and numbered finish position. Class and race ID are optional. Use a race ID when the same class races more than once that day. Dates use YYYY-MM-DD. The JSON format below works on the page and in the CLI. Keep racer IDs stable within each rating pool.
+Use an ORR 0.4 collection ZIP containing one season and its races, or select a season file and its race files together. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
 
-```json
-{
-  "schema_version": 1,
-  "events": [{
-    "day": 0,
-    "fields": [{
-      "field_id": "round-1",
-      "pool_id": "class-1",
-      "finish": [
-        {"racer_id": "r01", "place": 1, "main_id": "a"},
-        {"racer_id": "r02", "place": 2, "main_id": "a"}
-      ]
-    }]
-  }]
-}
+The Lab uses `open-race-record` for ORR validation and season archives. ZIPs support up to 4,094 races and 64 MiB compressed and expanded. The build copies the lazy-loaded importer from `csv-to-orr/element`. Only converted ORR files enter the Lab.
+
+```sh
+node tools/compare.mjs league.season.orr.json races/*.orr.json --league
 ```
 
-Supply at least five days of results. Days are nonnegative offsets from the start of the dataset. Places may tie. The runner skips DNS and disqualified entries, keeps the first best place where a racer appears twice, and uses fields with at least two classified racers. League comparisons read finishing orders. Dates shared by multiple races use the same pre-race ratings.
+- Link each completed round's `event` to a race's `event.id`. Planned, cancelled and moved rounds are skipped. A missing completed race stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
+- Use at least five different days with two or more placed participants per field. The race date takes precedence over the round date. All races on one day use the same pre-race ratings.
+- Give each placed participant a stable `ref` such as `club:47`. Local IDs may change between races. Names are optional. The Lab cannot infer identity from a reused ID or a similar name.
+- Keep class IDs consistent across rounds. Each class has its own ratings. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. It does not infer results from championship points. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. A repeated ref keeps its best place.
+- The CLI can use `qualifying` orders with `--qualifying`. The Lab's optional ORR extensions preserve data for specific studies. `x-lab-field` pairs orders for separate fields within a class, `x-lab-main` groups entries for split training, `x-lab-rated` controls inclusion with `--rated-only`, and `x-lab-practice` marks practice races. Chess uses `x-lab-side` for white and black. `x-lab-source` and `x-lab-synthetic` document source and generator settings.
+- Reports remain JSON. The benchmark tests predictions of later finishes. Season scoring rules, championship points and dropped rounds do not alter those finishes.
 
 Use `--summary` to write aggregate results without the dataset fingerprint or any race and racer details. The historical archive input stays private. Only its aggregate report is in this repository.
 

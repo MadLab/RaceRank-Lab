@@ -9,10 +9,10 @@ try {
     help: {type: "boolean", short: "h"},
   }});
   if (values.help) {
-    console.log("Usage: npm run study:rules -- DATASET.json [--label NAME] [--output REPORT.json]");
+    console.log("Usage: npm run study:rules -- DATASET.orr.zip [--label NAME] [--output REPORT.json]");
   } else {
-    if (positionals.length !== 1) throw new Error("Pass one version 1 dataset per run.");
-    const result = studyRules(await readDataset(positionals[0]), values.label);
+    if (!positionals.length) throw new Error("Pass one ORR season per run.");
+    const result = studyRules(await readDataset(positionals), values.label);
     const json = JSON.stringify(result, null, 2) + "\n";
     if (values.output) await writeFile(values.output, json, {mode: 0o600});
     else process.stdout.write(json);

@@ -50,11 +50,6 @@ main { padding-block: 14px 38px; }
 .league-help[open] { flex-basis: 100%; }
 .league-help p { max-width: 70ch; font-size: 13px; }
 .league form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.league fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-.league legend { font-weight: 700; }
-#mapping-fields { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 9px; }
-#mapping-fields label { min-width: 140px; max-width: 100%; }
-#mapping-fields select { display: block; width: 100%; margin-top: 3px; }
 #league-error { color: #8d261b; }
 #league-status { overflow-wrap: anywhere; }
 #league-status:empty { display: none; }

@@ -1,3 +1,4 @@
+import {buildSeason, packSeason} from "../lib/write-orr.js";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -57,7 +58,7 @@ test("split-mains changes updates while both variants score the same comparisons
 });
 
 test("all registered models tune and evaluate the sample on the same races", async () => {
-  const path = new URL("../data/sample.json", import.meta.url);
+  const path = new URL("../data/sample.orr.zip", import.meta.url);
   const dataset = await readDataset(path);
   const report = benchmark(dataset);
   assert.deepEqual(report.models.map(model => model.id), models.map(model => model.id));
@@ -123,7 +124,7 @@ test("rolling Glicko settings depend only on races before the scored window", ()
 test("rating-eligible replay excludes both unrated events and unrated fields", async t => {
   const dir = await mkdtemp(join(tmpdir(), "racerank-lab-rated-"));
   t.after(() => rm(dir, {recursive: true, force: true}));
-  const path = join(dir, "races.json");
+  const path = join(dir, "races.orr.zip");
   const events = Array.from({length: 7}, (_, day) => ({
     day,
     ...(day === 0 && {rating_eligible: false}),
@@ -131,13 +132,13 @@ test("rating-eligible replay excludes both unrated events and unrated fields", a
       finish: field.map(({id, place}) => ({racer_id: id, place})),
       qualifying: [{racer_id: "D", place: 1}, {racer_id: "A", place: 2}, {racer_id: "absent", place: 3}]}],
   }));
-  await writeFile(path, JSON.stringify({schema_version: 1, events}));
+  await writeFile(path, await packSeason(buildSeason(events, "club")));
   const all = await readDataset(path);
   const rated = await readDataset(path, {ratedOnly: true});
   assert.equal(all.races.length, 7);
   assert.deepEqual(rated.races, all.races.slice(2));
   const withQualifying = await readDataset(path, {ratedOnly: true, includeQualifying: true});
-  assert.deepEqual(withQualifying.races[0].qualifying, [["D", 1], ["A", 2]]);
+  assert.deepEqual(withQualifying.races[0].qualifying, [["lab:D", 1], ["lab:A", 2]]);
 });
 
 test("qualifying affects both Glicko models only after the race day is learned", () => {

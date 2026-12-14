@@ -8,11 +8,11 @@ Run from the Lab directory with Node 22 or newer and Python 3.11 or newer.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r tools/offline/requirements-whr.txt
-node tools/offline/export-targets.mjs . rowing data/examples/rowing-worlds.json > /tmp/rowing-targets.json
+node tools/offline/export-targets.mjs . rowing data/examples/rowing-worlds.orr.zip > /tmp/rowing-targets.json
 OPENBLAS_NUM_THREADS=1 python tools/offline/whole-history-rating.py /tmp/rowing-targets.json > /tmp/rowing-whr.json
 ```
 
-Use the relevant published JSON report stem and original dataset to export another benchmark’s targets. For `f1-2026`, supply the F1DB split JSON directory. The exporter applies the rated-only filter for `rc-tuned`. Keep exported targets local because they include participant-level finishing orders. The runner writes a model row with aggregate metrics to standard output and fit diagnostics to standard error. It checks the scored field and comparison counts against the published report.
+Use the relevant published JSON report stem and original dataset to export another benchmark’s targets. For `f1-2026`, first run `node tools/import-public-results.mjs f1db-2026 F1DB_DIR --output f1.orr.zip` and supply the ZIP. The exporter applies the rated-only filter for `rc-tuned`. Keep exported targets local because they include participant-level finishing orders. The runner writes a model row with aggregate metrics to standard output and fit diagnostics to standard error. It checks the scored field and comparison counts against the published report.
 
 For each classified field, the runner makes one match for each pair with different finishing places. Each match has zero handicap and one winner. Tied pairs are skipped in both fitting and scoring. Separate rating pools are fitted independently. All predictions for a day come from WHR fits on strictly earlier days. Each day’s finishing orders are added after all its predictions have been scored.
 
