@@ -11,6 +11,22 @@ import reference from "../studies/reference.json" with {type:"json"};
 import qualifying from "../studies/qualifying.json" with {type:"json"};
 
 const kart=new URL("../data/examples/kart-league.orr.zip",import.meta.url);
+test("study reports retain aggregate counts and replay pins only",async()=>{
+  const data=await readDataset(kart);
+  const pin={kind:"race",id:"r1",revision:"v1"};
+  data.provenance={content:"digest",revisions:[{...pin,by:"marker-author"}],notes:"marker-notes"};
+  data.counts.details=["marker-details"];
+  for(const race of data.races) for(const entry of race.field) {
+    entry.id="marker-ref:"+entry.id;
+    entry.name="marker-name";
+    entry.callsign="marker-alias";
+  }
+  const report=runStudy(data,reference);
+  assert.deepEqual(report.dataset.inputs,{content:"digest",revisions:[pin]});
+  assert.equal(report.dataset.events,16);
+  assert.doesNotMatch(JSON.stringify(report),/marker-/);
+});
+
 test("standard recipe reproduces all sixteen rule comparisons",async()=>{
   const data=await readDataset(kart);
   const report=runStudy(data,reference);
