@@ -13,6 +13,7 @@
     "compare": "node tools/compare.mjs",
     "sample": "node tools/sample.mjs",
     "synthetic": "node tools/synthetic-archive.mjs",
+    "study": "node tools/study.mjs",
     "study:rules": "node tools/study-rules.mjs",
     "study:glicko": "node tools/study-glicko.mjs",
     "build": "node tools/build.mjs",

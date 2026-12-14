@@ -122,3 +122,87 @@ test("the npm converter hands a complete season to the Lab as ORR", async () => 
   assert.deepEqual(source.races, JSON.parse(JSON.stringify(result.races)));
   assert.equal(parseDataset(source).races.length, 5);
 });
+
+test("separate rounds may use disjoint classes from the same meeting exactly once", () => {
+  const source = fixture();
+  const race = source.races[0];
+  race.classes = [{id:"a"},{id:"b"}];
+  race.classifications = race.classes.map(({id})=>({...race.classifications[0], id, class:id}));
+  const first = source.season.rounds[0];
+  first.classes = ["a"];
+  const second = {...first,id:"other",classes:["b"]};
+  source.season.rounds.push(second);
+  const fields = parseDataset(source).races.filter(r=>r.date === first.date);
+  assert.deepEqual(fields.map(r=>r.pool),["a","b"]);
+  second.classes=["a"];
+  assert.throws(()=>rounds(source),/repeated/);
+  delete second.classes;
+  assert.throws(()=>rounds(source),/repeated/);
+  second.classes=["b"];
+  delete race.classifications[0].class;
+  assert.throws(()=>parseDataset(source),/missing class/);
+  delete race.classes;
+  assert.throws(()=>parseDataset(source),/missing class/);
+});
+
+test("revision selection changes results without exporting history",async t=>{
+  const {default:orr}=await import("open-race-record");
+  if (!orr.selectRevisions) return t.skip("Requires the local ORR history candidate");
+  const {selectInputs}=await import("../lib/orr.js");
+  const {rankSeason}=await import("../lib/rank-season.js");
+  const source=fixture();
+  const initial=await orr.startHistory(source.races[0]);
+  const doc=structuredClone(initial.record);
+  const [a,b]=doc.classifications[0].entries;
+  a.position=2; b.position=1;
+  const {record,history,head}=await orr.appendRevision(initial,doc,{by:"Official",at:"2026-12-14T00:00:00Z",
+    reason:"Private case notes",action:"appeal",expectedHead:initial.head});
+  source.races[0]=record;
+  source.histories=[{id:doc.event.id,kind:"race",history,head}];
+  const bundle=await archive(await orr.writeSeason(source));
+  const latest=await selectInputs(bundle);
+  const original=await selectInputs(bundle,[{id:doc.event.id,kind:"race",revision:initial.head}]);
+  assert.throws(()=>parseDataset(bundle),/verified/);
+  assert.equal(parseDataset(latest).races[0].field[0].id,"club:b");
+  assert.equal(parseDataset(original).races[0].field[0].id,"club:a");
+  assert.notEqual(latest.provenance.content,original.provenance.content);
+  const ranked=rankSeason(original);
+  assert.equal(ranked.ratings.at(-1)["x-lab-inputs"].revisions[0].revision,initial.head);
+  assert.equal(orr.validate(ranked).valid,true);
+  assert.ok(!JSON.stringify(ranked).includes("Private case notes"));
+});
+test("broken supersession cannot silently lose an entire race",()=>{
+  const source=fixture();
+  source.races[0].classifications[0].supersedes="results";
+  assert.throws(()=>parseDataset(source),/Cyclic/);
+  source.races[0].classifications[0].supersedes="missing";
+  assert.throws(()=>parseDataset(source),/Missing superseded/);
+});
+
+test("speed-only boards train after same-day predictions and never score as finishes",async()=>{
+  const {runStudy,inputOptions}=await import("../lib/studies.js");
+  const {default:recipe}=await import("../studies/speed-weight.json",{with:{type:"json"}});
+  const source=fixture();
+  // A separate timed event on the first of two test days.
+  const race=source.races[3];
+  race.classifications[0].kind="speed";
+  const [a,b]=race.classifications[0].entries;
+  a.position=2; b.position=1;
+  source.season.rounds[3].date=race.event.date="2025-01-03";
+  const options={...inputOptions(recipe),minimumDays:4};
+  const run=()=>runStudy(parseDataset(source,options),{...recipe,testFrom:"2025-01-03",testFraction:undefined});
+  const withSpeed=run();
+  assert.equal(withSpeed.dataset.speedOnly,1);
+  assert.ok(withSpeed.results.every(c=>c.evaluation.pairs===2));
+  assert.notEqual(withSpeed.results[0].evaluation.logLoss,withSpeed.results.at(-1).evaluation.logLoss);
+  const control=runStudy(parseDataset(source,{minimumDays:4}),{...recipe,testFraction:0.5,cases:[{id:"finish-only"},{id:"control"}]});
+  assert.deepEqual(withSpeed.results[0].evaluation,control.results[0].evaluation);
+  // Keep an earlier neutral board so the speed recipe remains valid.
+  const early=structuredClone(source.races[0].classifications[0]);
+  early.id="tie"; early.kind="speed"; early.entries[1].position=1;
+  source.races[0].classifications.push(early);
+  const before=run();
+  source.season.rounds[3].date=race.event.date="2025-01-04";
+  const after=run();
+  assert.deepEqual(before.results,after.results);
+});

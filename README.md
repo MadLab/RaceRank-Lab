@@ -53,7 +53,7 @@ The Lab uses `open-race-record` for ORR validation and season archives. ZIPs sup
 node tools/compare.mjs league.season.orr.json races/*.orr.json --league
 ```
 
-- Link each completed round's `event` to a race's `event.id`. Planned, cancelled and moved rounds are skipped. A missing completed race stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
+- Link each completed round's `event` to a race's `event.id`. A race can serve multiple rounds if each names a disjoint set of classes and the orders identify their classes. Planned, cancelled and moved rounds are skipped. A missing completed race stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
 - Use at least five different days with two or more placed participants per field. The race date takes precedence over the round date. All races on one day use the same pre-race ratings.
 - Give each placed participant a stable `ref` such as `club:47`. Local IDs may change between races. Names are optional. The Lab cannot infer identity from a reused ID or a similar name.
 - Keep class IDs consistent across rounds. Each class has its own ratings. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. It does not infer results from championship points. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. A repeated ref keeps its best place.
@@ -61,6 +61,15 @@ node tools/compare.mjs league.season.orr.json races/*.orr.json --league
 - Reports remain JSON. The benchmark tests predictions of later finishes. Season scoring rules, championship points and dropped rounds do not alter those finishes.
 
 Use `--summary` to write aggregate results without the dataset fingerprint or any race and racer details. The historical archive input stays private. Only its aggregate report is in this repository.
+
+## Run a saved study
+
+Use a [study recipe](studies/README.md) to compare rules over the same ORR inputs. Save the report and replay it to verify the inputs, model versions and results.
+
+```sh
+npm run study -- studies/qualifying.json data/sample.orr.zip --output result.json
+npm run study -- --replay result.json data/sample.orr.zip
+```
 
 ## How the benchmark works
 

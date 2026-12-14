@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "qualifying-weight-v1",
+  "question": "Does training on prior qualifying orders improve predictions of later finishes?",
+  "baseline": "finish-only",
+  "validationFrom": "2000-04-01",
+  "testFrom": "2000-06-01",
+  "blockDays": 3,
+  "cases": [
+    {"id": "finish-only"},
+    {"id": "quarter", "settings": {"qualifyingWeight": 0.25}},
+    {"id": "half", "settings": {"qualifyingWeight": 0.5}},
+    {"id": "equal", "settings": {"qualifyingWeight": 1}}
+  ]
+}

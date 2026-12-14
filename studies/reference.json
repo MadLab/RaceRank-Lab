@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "reference-v1",
+  "question": "How do the original rule variants compare on the last quarter of race days?",
+  "baseline": "default",
+  "testFraction": 0.25,
+  "cases": "standard-rules"
+}

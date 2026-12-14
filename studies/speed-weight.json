@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "speed-weight-v1",
+  "question": "How much should a prior speed order count when predicting later finishes?",
+  "baseline": "finish-only",
+  "testFraction": 0.25,
+  "cases": [
+    {"id": "finish-only"},
+    {"id": "fifth", "settings": {"speedWeight": 0.2}},
+    {"id": "half", "settings": {"speedWeight": 0.5}},
+    {"id": "equal", "settings": {"speedWeight": 1}}
+  ]
+}

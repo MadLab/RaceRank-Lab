@@ -1,18 +1,18 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { benchmark } from "../lib/benchmark.js";
 import { readDataset } from "../lib/dataset.js";
 
 const example = new URL("../data/sample.orr.zip", import.meta.url);
 const help = `Usage: npm run compare -- [season.orr.zip | season.orr.json race.orr.json ...] [--training class-wide|each-main]
-                         [--league] [--qualifying] [--rated-only] [--output report.json] [--label "Dataset label"] [--data-version ID] [--summary]
+                         [--revisions pins.json] [--league] [--qualifying] [--rated-only] [--output report.json] [--label "Dataset label"] [--data-version ID] [--summary]
 
 The default dataset is the public sample season. Use --summary for aggregate output.`;
 
 try {
   const {values, positionals} = parseArgs({
     allowPositionals: true,
-    options: {training: {type: "string", default: "class-wide"}, output: {type: "string"},
+    options: {revisions:{type:"string"}, training: {type: "string", default: "class-wide"}, output: {type: "string"},
       label: {type: "string"}, "data-version": {type: "string"}, summary: {type: "boolean"},
       league: {type: "boolean"}, qualifying: {type: "boolean"}, "rated-only": {type: "boolean"}, help: {type: "boolean", short: "h"}},
   });
@@ -25,7 +25,8 @@ try {
     }
     const location = positionals.length ? positionals : example;
     const {qualifying, "rated-only": ratedOnly} = values;
-    const dataset = await readDataset(location, {ratedOnly, includeQualifying: qualifying});
+    const selections = values.revisions ? JSON.parse(await readFile(values.revisions,"utf8")) : [];
+    const dataset = await readDataset(location, {selections, ratedOnly, includeQualifying: qualifying});
     const report = benchmark(dataset, {
       qualifying, ratedOnly, league: values.league,
       training: values.training, details: !values.summary, label: values.label ?? (positionals.length ? "Local dataset" : "Sample season"),

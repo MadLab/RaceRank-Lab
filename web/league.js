@@ -1,5 +1,5 @@
 import {rankSeason} from "../lib/rank-season.js";
-import {openCollection} from "../lib/orr.js";
+import {openCollection,selectInputs} from "../lib/orr.js";
 import {parseDataset} from "../lib/race-data.js";
 
 const $ = id => document.getElementById(id);
@@ -49,6 +49,8 @@ export function initLeague(onReport, onKickScore) {
   function startLoad() {
     const id = ++loadId;
     source = undefined;
+    $("revision-controls").replaceChildren();
+    $("revision-controls").hidden = true;
     stop();
     resetKickScore();
     form.hidden = true;
@@ -139,6 +141,54 @@ export function initLeague(onReport, onKickScore) {
     }]);
   });
 
+  async function chooseInputs(collection,fileName) {
+    if (!collection.histories?.length) return collection;
+    const panel=$("revision-controls");
+    panel.hidden=false;
+    const controls=collection.histories.map(({kind,id,history})=>{
+      const label=document.createElement("label");
+      label.textContent=(kind==="season" ? "Season " : "Race ")+id+" ";
+      const menu=document.createElement("select");
+      history.revisions.forEach((r,i)=>menu.add(new Option((i+1)+" · "+r.at+" · "+r.reason,r.id)));
+      menu.add(new Option("Original record",history.base),0);
+      menu.selectedIndex=menu.length-1;
+      label.append(menu);
+      panel.append(label);
+      return {kind,id,menu};
+    });
+    const pins=()=>controls.map(({kind,id,menu})=>({kind,id,revision:menu.value}));
+    const save=document.createElement("button");
+    save.type="button";
+    save.textContent="Download revision selection";
+    save.onclick=()=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(pins(),null,2)],{type:"application/json"}));
+      a.download="revisions.json";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    panel.append(save);
+    for (const {menu} of controls) menu.onchange=async()=>{
+      const request=++loadId;
+      stop();
+      resetKickScore();
+      source=undefined;
+      form.hidden=true;
+      status.textContent="Checking revision…";
+      try {
+        const selected=await selectInputs(collection,pins());
+        if (request!==loadId) return;
+        source=selected;
+        label=source.season.series?.name ?? fileName;
+        form.hidden=false;
+        prepare();
+      } catch (failure) {
+        if (request===loadId) { status.textContent=""; showError(failure.message); }
+      }
+    };
+    return selectInputs(collection,pins());
+  }
+
   async function loadFiles(files) {
     const id = startLoad();
     try {
@@ -147,7 +197,9 @@ export function initLeague(onReport, onKickScore) {
       })));
       const collection = await openCollection(inputs);
       if (id !== loadId) return;
-      source = collection;
+      const selected = await chooseInputs(collection,files[0].name);
+      if (id!==loadId) return;
+      source=selected;
       label = String(source.season.series?.name ?? files[0].name);
       form.hidden = false;
       prepare();
