@@ -228,3 +228,8 @@ details .scroll { margin-top: 8px; }
   .panel { padding: 15px; }
   .plot { height: 200px; }
 }
+
+@media (max-width: 540px) {
+  .bar { flex-direction: column; align-items: flex-start; gap: 6px; padding-block: 10px; }
+  .bar nav { justify-content: flex-start; }
+}

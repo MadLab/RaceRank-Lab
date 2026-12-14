@@ -37,6 +37,8 @@ Choose **Try 16 kart races** to run the [Fictional Kart League](data/examples/ka
 
 ## Import a spreadsheet
 
+The [CSV converter](https://robertgentel.github.io/csv-to-orr/) includes example files and a preview of the converted results. See the [ORR specification](https://github.com/robertgentel/open-race-record/blob/main/spec/orr.md) for the race and season fields.
+
 Choose **Import CSV** and select the files or try the sample. Use one row per racer, race and class. Match a stable racer ID, date and finishing position. Map a race ID to distinguish races on the same day. Qualifying, heats and finals should be separated before import. Choose **Use season in Lab** to start, or download the converted ORR ZIP for later.
 
 The importer runs on your device. Its only handoff is an ORR collection file, processed by the same loader as **Open ORR season**. The CLI, ranking algorithms and benchmarks accept ORR inputs only.
