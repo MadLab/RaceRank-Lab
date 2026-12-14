@@ -145,9 +145,8 @@ test("separate rounds may use disjoint classes from the same meeting exactly onc
   assert.throws(()=>parseDataset(source),/missing class/);
 });
 
-test("revision selection changes results without exporting history",async t=>{
+test("revision selection changes results without exporting history",async () => {
   const {default:orr}=await import("open-race-record");
-  if (!orr.selectRevisions) return t.skip("Requires the local ORR history candidate");
   const {selectInputs}=await import("../lib/orr.js");
   const {rankSeason}=await import("../lib/rank-season.js");
   const source=fixture();
@@ -205,4 +204,42 @@ test("speed-only boards train after same-day predictions and never score as fini
   source.season.rounds[3].date=race.event.date="2025-01-04";
   const after=run();
   assert.deepEqual(before.results,after.results);
+});
+
+test("rules editions accompany history selection and stay outside benchmark inputs", async () => {
+  const {default:orr}=await import("open-race-record");
+  const {selectInputs}=await import("../lib/orr.js");
+  const source=fixture();
+  const rule={orr:"0.4",kind:"rules",id:"cup",version:"1",name:"Cup points",
+    source:{status:"proposal",reference:"Club handbook"},profile:"season-points-v1",
+    parameters:{points:{from:"official",by_position:[10,8],beyond:0}},
+    tests:[{name:"Solo",input:{rounds:[{order:["a"]}]},
+      expected:{standings:[{participant:"a",position:1,points:10}]}}]};
+  source.season["x-orr-rule"]=await orr.ruleReference(rule);
+  const first=await orr.startHistory(source.season);
+  const next={...rule,version:"2"};
+  const edited=await orr.appendRevision(first,{...first.record,"x-orr-rule":await orr.ruleReference(next)},
+    {by:"Club",reason:"New handbook",at:"2026-01-01T00:00:00Z",action:"amend",expectedHead:first.head});
+  const entry={kind:"season",id:"cup/2025"};
+  const zip=await orr.writeSeason({...source,season:edited.record,rules:[rule,next],
+    histories:[{...entry,history:edited.history,head:edited.head}]});
+  const bundle=await archive(zip);
+  const selected=await selectInputs(bundle,[{...entry,revision:first.head}]);
+  assert.deepEqual(selected.season,first.record);
+  assert.equal(selected.rules,undefined);
+  const files=[source.season,...source.races].map((d,i)=>loose(i+".json",d));
+  assert.deepEqual(await openCollection([...files,loose("rules.json",rule)]),source);
+  await assert.rejects(openCollection([...files,loose("rules.json",next)]),/Missing rules edition/);
+});
+
+test("0.5 series sharing a round do not train a benchmark twice", async () => {
+  const {default:orr}=await import("open-race-record");
+  const old=fixture();
+  const season=orr.upgrade(old.season);
+  season.series=["league","cup"].map(id=>({id,name:id,rounds:[{round:season.rounds[0].id}]}));
+  const races=old.races.map(r=>orr.upgrade(r));
+  const bytes=await orr.writeSeason({season,races});
+  const opened=await openCollection([{name:"winter.zip",bytes}]);
+  assert.equal(opened.season.calendar.id,"cup");
+  assert.equal(rounds(opened).length,rounds(old).length);
 });

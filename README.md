@@ -45,7 +45,7 @@ The importer runs on your device. Its only handoff is an ORR collection file, pr
 
 ## Bring your own results
 
-Use an ORR 0.4 collection ZIP containing one season and its races, or select a season file and its race files together. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
+Use a collection ZIP containing one season and its races, or select a season file and its race files together. The Lab accepts ORR 0.4 and 0.5. Overlapping series do not add extra copies of a round to a benchmark. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
 
 The Lab uses `open-race-record` for ORR validation and season archives. ZIPs support up to 4,094 races and 64 MiB compressed and expanded. The build copies the lazy-loaded importer from `csv-to-orr/element`. Only converted ORR files enter the Lab.
 

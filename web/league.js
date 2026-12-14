@@ -179,7 +179,7 @@ export function initLeague(onReport, onKickScore) {
         const selected=await selectInputs(collection,pins());
         if (request!==loadId) return;
         source=selected;
-        label=source.season.series?.name ?? fileName;
+        label=(source.season.calendar ?? source.season.series)?.name ?? fileName;
         form.hidden=false;
         prepare();
       } catch (failure) {
@@ -200,7 +200,7 @@ export function initLeague(onReport, onKickScore) {
       const selected = await chooseInputs(collection,files[0].name);
       if (id!==loadId) return;
       source=selected;
-      label = String(source.season.series?.name ?? files[0].name);
+      label = String((source.season.calendar ?? source.season.series)?.name ?? files[0].name);
       form.hidden = false;
       prepare();
       if (source) {
