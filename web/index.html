@@ -62,6 +62,7 @@
         <form id="league-form" hidden>
           <button type="button" id="rank-season" hidden>Download RaceRank season · ORR JSON</button>
           <p id="input-preview" aria-live="polite"></p>
+          <label id="forecast-option" hidden><input type="checkbox" id="forecast-details" autocomplete="off"> Show individual forecasts on this device</label>
         </form>
         <p id="league-status" role="status"></p>
         <p id="league-error" role="alert" hidden></p>
@@ -183,7 +184,7 @@
               <div>
                 <dt>RaceRank</dt>
                 <dd>Uses Glicko-2 with RaceRank’s field weights, newcomer settings, and probability rules.
-                  <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/9aa01dd93dbebd773cb419f74eb37a35db902ac5/js/algorithm.js">RaceRank 0.4.0 source</a> · <a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 (historical)</a> · <a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 0.2.0 source</a></span>
+                  <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/6cc6c8dfe97013bf8c1b410bcb71c232f9f23953/js/algorithm.js">RaceRank 0.5.0 source for new comparisons</a> · <a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 source for archived benchmarks</a> · <a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 0.2.0 source</a></span>
                 </dd>
               </div>
               <div>

@@ -4,7 +4,7 @@ import {fingerprint} from "open-race-record";
 import metadata from "@madlab/racerank/package.json" with {type: "json"};
 import {readCollection} from "../lib/dataset.js";
 import {compareInterpretations} from "../lib/research.js";
-import {rankingVariant} from "../lib/rule-study.js";
+import {rankingVariant, ratingProfile} from "../lib/racerank.js";
 import {studyCases} from "../lib/studies.js";
 
 function keys(value, allowed) {
@@ -15,7 +15,7 @@ function keys(value, allowed) {
 const label = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(value);
 
 function validate(recipe) {
-  keys(recipe, ["version", "id", "question", "cases", "ratedOnly", "evaluateFrom", "blockDays", "inactiveDays"]);
+  keys(recipe, ["version", "id", "question", "cases", "ratedOnly", "evaluateFrom", "blockDays", "inactiveDays", "strengthThreshold"]);
   const {version, id, question, cases, ratedOnly} = recipe;
   if (!Array.isArray(cases)) throw Error("Supply a baseline and alternatives");
   // Reuse the rule study's RaceRank option checks. Interpretations train on
@@ -54,8 +54,8 @@ async function collections(recipe, files, extra = []) {
   return {sources, inputs: Object.fromEntries(pins)};
 }
 
-async function main() {
-  const {positionals: [path, ...files], values} = parseArgs({allowPositionals: true, options: {
+export async function run(args) {
+  const {positionals: [path, ...files], values} = parseArgs({args, allowPositionals: true, options: {
     source: {type: "string", multiple: true}, output: {type: "string"}, replay: {type: "boolean"},
   }});
   if (!path || !files.length || (values.replay && values.output)) {
@@ -65,7 +65,8 @@ async function main() {
   const recipe = values.replay ? input.recipe : input;
   validate(recipe);
   const model = {id: "racerank", version: metadata.version};
-  const settingsSha256 = await fingerprint({model, recipe});
+  const profiles = Object.fromEntries(recipe.cases.map(c => [c.id, ratingProfile(c.settings)]));
+  const settingsSha256 = await fingerprint({model, recipe, profiles});
   if (values.replay && input.settingsSha256 !== settingsSha256) throw Error("Study settings or model version changed");
   const {sources, inputs} = await collections(recipe, files, values.source);
   if (values.replay && !isDeepStrictEqual(inputs, input.inputs)) throw Error("Study input fingerprint changed");
@@ -77,18 +78,24 @@ async function main() {
   }));
   const comparison = compareInterpretations({
     target: {source: sources.get("target"), options: {ratedOnly}}, cases, evaluateFrom, blockDays, inactiveDays,
+    strengthThreshold: recipe.strengthThreshold,
   });
   for (const [index, row] of comparison.cases.entries()) {
     for (const kind of ["speed", "qualifying"]) {
       if (cases[index].params[kind + "Weight"] > 0 && !row.training[kind]) throw Error("No usable prior " + kind + " orders");
     }
   }
-  const json = JSON.stringify({schemaVersion: 1, recipe, model, settingsSha256, inputs, ...comparison}, null, 2) + "\n";
+  const json = JSON.stringify({schemaVersion: 1, recipe, model, profiles, settingsSha256, inputs, ...comparison}, null, 2) + "\n";
   if (values.replay) {
     if (!isDeepStrictEqual(input, JSON.parse(json))) throw Error("Study replay differs from saved report");
-    console.log("Verified saved study", recipe.id);
-  } else if (values.output) await writeFile(values.output, json, {flag: "wx", mode: 0o600});
-  else process.stdout.write(json);
+    return "Verified saved study " + recipe.id + "\n";
+  }
+  if (!values.output) return json;
+  await writeFile(values.output, json, {flag: "wx", mode: 0o600});
+  return "";
 }
 
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (import.meta.main ?? process.argv[1] === import.meta.filename) {
+  try { process.stdout.write(await run(process.argv.slice(2))); }
+  catch (error) { console.error(error.message); process.exitCode = 1; }
+}

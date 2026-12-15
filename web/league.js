@@ -6,8 +6,9 @@ const $ = id => document.getElementById(id);
 const revision = new URL(import.meta.url).search;
 const count = new Intl.NumberFormat("en");
 
-export function initLeague(onReport, onKickScore) {
+export function initLeague(onReport, onKickScore, clearReport) {
   const form = $("league-form");
+  const details = $("forecast-details");
   const cancel = $("cancel-league");
   const status = $("league-status");
   const error = $("league-error");
@@ -49,6 +50,8 @@ export function initLeague(onReport, onKickScore) {
   function startLoad() {
     const id = ++loadId;
     source = undefined;
+    details.checked = false;
+    clearReport();
     $("revision-controls").replaceChildren();
     $("revision-controls").hidden = true;
     stop();
@@ -74,10 +77,17 @@ export function initLeague(onReport, onKickScore) {
 
   function prepare() {
     try {
-      const {races} = parseDataset(source, {minimumDays: 1});
+      const {races, counts} = parseDataset(source, {minimumDays: 1});
       const days = new Set(races.map(race => race.day)).size;
+      const pairs = races.reduce((sum, r) => sum + r.field.length * (r.field.length - 1) / 2, 0);
+      $("forecast-option").hidden = days < 5 || pairs >= 160_000;
+      if ($("forecast-option").hidden) details.checked = false;
       const counted = `${count.format(races.length)} races across ${count.format(days)} race days`;
-      $("input-preview").textContent = `${label} · ${counted}`;
+      const gaps = counts.missingRaces;
+      const partial = counts.incomplete;
+      const skipped = partial ? ` · ${count.format(partial)} incomplete ${partial === 1 ? "order" : "orders"} skipped` : "";
+      const omitted = gaps ? ` · ${count.format(gaps)} missing ${gaps === 1 ? "race" : "races"} skipped` : "";
+      $("input-preview").textContent = `${label} · ${counted}${omitted}${skipped}`;
       showError("");
       $("rank-season").hidden = false;
       if (days < 5) {
@@ -173,6 +183,8 @@ export function initLeague(onReport, onKickScore) {
       stop();
       resetKickScore();
       source=undefined;
+      details.checked = false;
+      clearReport();
       form.hidden=true;
       status.textContent="Checking revision…";
       try {
@@ -215,15 +227,23 @@ export function initLeague(onReport, onKickScore) {
   }
 
   form.addEventListener("submit", event => event.preventDefault());
+  details.addEventListener("change", () => {
+    stop();
+    resetKickScore();
+    clearReport();
+    runComparison();
+  });
   function runComparison() {
     timer = undefined;
     if (!source || worker) return;
     showError("");
     try {
-      worker = new Worker(new URL(`./league-worker.js${revision}`, import.meta.url), {type: "module"});
+      const active = new Worker(new URL(`./league-worker.js${revision}`, import.meta.url), {type: "module"});
+      worker = active;
       cancel.hidden = false;
       status.textContent = "Running the comparison…";
       worker.addEventListener("message", ({data}) => {
+        if (worker !== active) return;
         if (data.type === "progress") {
           status.textContent = `Scored ${data.model}. Comparing the remaining models…`;
           return;
@@ -237,11 +257,12 @@ export function initLeague(onReport, onKickScore) {
         } else showError(data.message);
       });
       worker.addEventListener("error", () => {
+        if (worker !== active) return;
         stop();
         status.textContent = "";
         showError("The comparison could not finish in this browser. Try a smaller date range.");
       });
-      worker.postMessage({source, label});
+      worker.postMessage({source, label, details: details.checked});
     } catch (failure) {
       stop();
       status.textContent = "";
@@ -304,6 +325,8 @@ export function initLeague(onReport, onKickScore) {
 
   return () => {
     loadId++;
+    details.checked = false;
+    if (comparison) clearReport();
     if (worker || timer) status.textContent = "Comparison cancelled.";
     else status.textContent = "";
     stop();

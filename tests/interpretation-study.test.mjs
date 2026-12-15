@@ -80,6 +80,36 @@ test("date checks allow different days for disjoint classes of a single event",(
   assert.equal(compareInterpretations({...opts,target:{source:split}}).cases[0].training.fields,4);
 });
 
+test("only identical training inputs share frozen periods within one comparison",()=>{
+  const training=structuredClone(source),options={};
+  const histories=[];
+  const recorder={create(){
+    const groups=[];
+    histories.push(groups);
+    return {
+      observePeriod(rows) {
+        assert.throws(()=>rows.pop(),TypeError);
+        assert.throws(()=>{ rows[0].field[0].place=9; },TypeError);
+        groups.push(rows);
+      },
+      snapshot:()=>({predicts:()=>0.5}),
+    };
+  }};
+  const shared={source:training,options,model:recorder};
+  const cases=[{...shared,id:"one"},{...shared,id:"two"},{...shared,id:"other options",options:{}},
+    {...shared,id:"other source",source:structuredClone(training)}];
+  const args={...opts,cases};
+  compareInterpretations(args);
+  assert.deepEqual(histories.map(h=>h.length),[3,3,3,3]);
+  assert.equal(histories[0][0],histories[1][0]);
+  assert.notEqual(histories[0][0][0],histories[2][0][0]);
+  assert.notEqual(histories[0][0][0],histories[3][0][0]);
+  compareInterpretations(args);
+  assert.notEqual(histories[0][0],histories[4][0]);
+  assert.throws(()=>compareInterpretations({...args,cases:[cases[0],{...cases[1],evaluationPools:{pro:"unknown"}}]}),
+    /evaluationPools/);
+});
+
 test("invalid cohorts, clocks, model outputs and bootstrap inputs fail before reporting",()=>{
   const first={id:"invalid",model:{create:()=>({observe(){},snapshot:()=>({
     standing:()=>({rating:"1500"}),predicts:()=>NaN,
@@ -91,4 +121,72 @@ test("invalid cohorts, clocks, model outputs and bootstrap inputs fail before re
   assert.throws(()=>compareInterpretations({...opts,blockDays:0}),/positive/);
   assert.throws(()=>pairedDifference([],"a","b",0),/block/);
   assert.throws(()=>pairedDifference([{a:{testDays:[{pairs:1},{pairs:2}]},b:{testDays:[{pairs:2},{pairs:1}]}}],"a","b"),/different/);
+});
+
+test("factorial effects pair forecasts on the same dates and preserve field weights",()=>{
+  const factors=["pace","consistency","form","finishRate"];
+  const combinations=factors.reduce((sets,name)=>[...sets,...sets.map(set=>[name,...set])],[[]]);
+  const cases=combinations.map((enabled,i)=>{
+    // Pace helps alone but hurts when combined with form. The other inputs are inert.
+    const form=enabled.includes("form");
+    const p=enabled.includes("pace") ? (form ? 0.25 : 0.75) : (form ? 0.625 : 0.5);
+    return {id:String(i),enabled,params:{secret:"private"},model:{
+      create:()=>({observe(){},snapshot:()=>({predicts:()=>p})}),
+    }};
+  });
+  const target={source:sample([["2025-01-01","ab"],["2025-01-02","ab"],["2025-01-02","ab"],["2025-01-09","ba"]])};
+  const args={...opts,target,cases,factors,blockDays:1};
+  const report=compareInterpretations(args);
+  const {factorial}=report;
+  assert.deepEqual(factorial.factors,factors);
+  assert.deepEqual(factorial.effects.map(e=>e.factor),factors);
+  assert.deepEqual(factorial,compareInterpretations({...args,cases:[cases[0],...cases.slice(1).reverse()]}).factorial);
+  assert.doesNotMatch(JSON.stringify(report),/local:|secret|private/);
+  const [pace,,form]=factorial.effects;
+  assert.deepEqual(pace.alone,report.cases[1].versusBaseline);
+  assert.deepEqual(form.alone,report.cases[4].versusBaseline);
+  assert.deepEqual(pace.alone.accuracy,{difference:1/6,interval:[-0.5,0.5]});
+  assert.deepEqual(pace.withOthers.accuracy,{difference:-1/3,interval:[-1,1]});
+  // The two fields on the first date resample together. Averaging separate
+  // interval endpoints would produce [-0.75, 0.75] instead.
+  assert.deepEqual(pace.average.accuracy,{difference:-1/12,interval:[-0.25,0.25]});
+  assert.deepEqual(pace.average.brier,{difference:29/384,interval:[-1/128,15/128]});
+  const logLoss=p=>-(2*Math.log(p)+Math.log(1-p))/3;
+  const expected=(logLoss(0.75)-logLoss(0.5)+logLoss(0.25)-logLoss(0.625))/2;
+  assert.ok(Math.abs(pace.average.logLoss.difference-expected)<1e-12);
+  for (const i of [1,3]) for (const key of ["alone","withOthers","average"]) {
+    for (const score of Object.values(factorial.effects[i][key])) {
+      assert.deepEqual(score,{difference:0,interval:[0,0]});
+    }
+  }
+});
+
+test("factorial comparisons are optional and one scored date gives no interval",()=>{
+  const cases=opts.cases.map((spec,i)=>({...spec,enabled:i ? ["pace"] : []}));
+  const args={...opts,cases,evaluateFrom:"2025-09-01",blockDays:1};
+  const {factorial,...standard}=compareInterpretations({...args,factors:["pace"]});
+  assert.deepEqual(standard,compareInterpretations(args));
+  for (const key of ["alone","withOthers","average"]) {
+    const diff=factorial.effects[0][key];
+    assert.deepEqual(diff,standard.cases[1].versusBaseline);
+    for (const score of Object.values(diff)) assert.equal(score.interval,null);
+  }
+  const tied=structuredClone(source);
+  for (const row of tied.races.at(-1).classifications[0].entries) row.position=1;
+  assert.throws(()=>compareInterpretations({...args,factors:["pace"],target:{source:tied}}),/No untied/);
+});
+
+test("factorial studies require each subset exactly once with an empty baseline",()=>{
+  const run=(factors,sets)=>compareInterpretations({...opts,factors,
+    cases:sets.map((enabled,i)=>({id:String(i),model:cold,enabled}))});
+  for (const bad of [null,"a",[],[""],["  "],["a",null],["a","a"]]) {
+    assert.throws(()=>run(bad,[[],["a"]]),/factor/);
+  }
+  assert.throws(()=>run(["a","b"],[[],["a"]]),/subset/);
+  assert.throws(()=>run(["a"],[[],["a"],["a"]]),/subset/);
+  assert.throws(()=>run(["a"],[[],undefined]),/enabled array/);
+  assert.throws(()=>run(["a"],[[],["b"]]),/Unknown/);
+  assert.throws(()=>run(["a"],[[],["a","a"]]),/repeated/);
+  assert.throws(()=>run(["a"],[["a"],[]]),/baseline/);
+  assert.throws(()=>run(["a","b"],[[],["a"],["b","a"],["a","b"]]),/Duplicate factor subset/);
 });

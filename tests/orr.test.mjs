@@ -247,3 +247,30 @@ test("0.5 series sharing a round do not train a benchmark twice", async () => {
   assert.equal(opened.season.calendar.id,"cup");
   assert.equal(rounds(opened).length,rounds(old).length);
 });
+
+test("declared losses stay visible without adding starts or revealing private reasons",async()=>{
+  const source=fixture();
+  source.season.rounds.push({id:"r6",event:"lost",status:"run"});
+  assert.throws(()=>parseDataset(source),/Missing or repeated/);
+  source.missingRaces=[{event:"lost",reason:"Timing export unavailable"}];
+  const reopened=await archive(await packSeason(source));
+  assert.deepEqual(reopened.missingRaces,source.missingRaces);
+  const result=parseDataset(reopened);
+  assert.equal(result.counts.missingRaces,1);
+  assert.equal(result.races.length,5);
+  assert.ok(!JSON.stringify(result).includes("Timing export unavailable"));
+  reopened.missingRaces[0].event="event-1";
+  assert.throws(()=>parseDataset(reopened),/conflicting/);
+});
+
+test("only explicitly whole-race heat finishes supply a rating",()=>{
+  const source=fixture();
+  const table=source.races[0].classifications[0];
+  table["x-ore-heat"]="only";
+  const events=()=>parseDataset(source,{minimumDays:1}).races.length;
+  assert.equal(events(),4);
+  table["x-ore-whole-race"]=false;
+  assert.equal(events(),4);
+  table["x-ore-whole-race"]=true;
+  assert.equal(events(),5);
+});

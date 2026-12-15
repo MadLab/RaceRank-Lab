@@ -14,7 +14,7 @@ try {
     if (!positionals.length) throw new Error("Pass one ORR season per run.");
     const result = studyRules(await readDataset(positionals), values.label);
     const json = JSON.stringify(result, null, 2) + "\n";
-    if (values.output) await writeFile(values.output, json, {mode: 0o600});
+    if (values.output) await writeFile(values.output, json, {mode: 0o600, flag:"wx"});
     else process.stdout.write(json);
   }
 } catch (error) {

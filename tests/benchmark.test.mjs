@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Player as GlickoPlayer, idle as idleGlicko, rate as rateGlicko } from "@madlab/glicko2/glicko1";
 import { benchmark, replay } from "../lib/benchmark.js";
+import {tally} from "../lib/replay.js";
+import {parseDataset} from "../lib/race-data.js";
 import { readDataset, trainingFields } from "../lib/dataset.js";
 import { studyGlicko } from "../lib/glicko-study.js";
 import { models } from "../lib/models.js";
@@ -16,6 +18,34 @@ const field = [
   {id: "C", place: 3, main: "second"},
   {id: "D", place: 4, main: "second"},
 ];
+
+test("calibration includes exact lower confidence boundaries", () => {
+  const meter = tally();
+  meter.add([0.6, 0.7, 0.8, 0.9, 1].map(probability => ({probability, outcome: 1})));
+  assert.deepEqual(meter.result().calibration.map(bin => bin.pairs), [0, 1, 1, 1, 2]);
+});
+
+test("unrequested or excluded qualifying orders are never used", () => {
+  const finish = field.map(({id, place}) => ({racer_id: id, place}));
+  const source = buildSeason(Array.from({length: 6}, (_, day) => ({day, fields: [{
+    field_id: "race-" + day, pool_id: "open", finish, qualifying: finish,
+  }]})), "club");
+  for (const race of source.races) race.classifications[1]["x-lab-rated"] = false;
+  const rated = parseDataset(source, {ratedOnly: true, includeQualifying: true});
+  assert.ok(rated.races.every(r => !r.qualifying));
+  const orders = source.races[0].classifications;
+  orders.push({...orders[1], id: "another"});
+  assert.equal(parseDataset(source).races.length, 6);
+  assert.throws(() => parseDataset(source, {includeQualifying: true}), /ambiguous/);
+});
+
+test("qualifying must precede a decisive test result in its pool", () => {
+  const races = Array.from({length: 8}, (_, day) => ({day, pool: "cup", field}));
+  races[7].qualifying = [["A", 1], ["B", 2]];
+  assert.throws(() => benchmark({races}, {qualifying: true}), /prior qualifying/);
+  races[7].field = races[6].field = field.map(row => ({...row, place: 1}));
+  assert.throws(() => benchmark({races}), /decisive/);
+});
 
 test("same-day predictions precede all updates and the model sees only the lineup", () => {
   const seen = [];
@@ -60,14 +90,20 @@ test("split-mains changes updates while both variants score the same comparisons
 test("all registered models tune and evaluate the sample on the same races", async () => {
   const path = new URL("../data/sample.orr.zip", import.meta.url);
   const dataset = await readDataset(path);
-  const report = benchmark(dataset);
+  dataset.counts.missingRaces = 3;
+  dataset.counts.incomplete = 1;
+  dataset.counts.private = "source note";
+  const report = benchmark(dataset, {details: true});
   assert.deepEqual(report.models.map(model => model.id), models.map(model => model.id));
   assert.ok(report.models.every(m => Number.isFinite(m.evaluation.logLoss)));
   assert.equal(new Set(report.models.map(m => m.evaluation.pairs)).size, 1);
   assert.equal(report.races.length, report.protocol.evaluationRaces);
-  const summary = benchmark(dataset, {details: false});
+  const summary = benchmark(dataset);
   assert.equal(summary.races, undefined);
   assert.equal(summary.dataset.sha256, undefined);
+  assert.equal(summary.dataset.missingRaces, 3);
+  assert.equal(summary.dataset.incomplete, 1);
+  assert.equal(summary.dataset.private, undefined);
   assert.deepEqual(summary.models, report.models);
 });
 
@@ -105,6 +141,8 @@ test("rolling Glicko settings depend only on races before the scored window", ()
     day, pool: "example", field, date: new Date(Date.UTC(2024, 0, day + 1)).toISOString().slice(0, 10),
   }));
   const original = studyGlicko({races}, "Example");
+  assert.equal(original.differences.tunedVersusGlicko1.logLoss.interval, null);
+  assert.equal(original.protocol.samples, 0);
   const changed = races.map(race => race.day < 20 ? race : {...race, field: field.map(racer => ({
     ...racer, place: field.length + 1 - racer.place,
   }))});

@@ -29,7 +29,7 @@ npm ci
 npm run compare -- data/sample.orr.zip --league --output report.json
 ```
 
-Results are aggregate by default. Add `--details` for race-level analysis. To run the comparison in your browser, select your local files using **Open ORR season** on the Lab page.
+Comparisons show aggregate results by default. Add `--details` for race-level analysis. In the browser, select **Open ORR season** and choose your local files. For smaller seasons, enable **Show individual forecasts on this device** to inspect the predictions. Turning this off, switching to a published example or opening another season clears the individual results.
 
 ## Try a season
 
@@ -53,35 +53,44 @@ The Lab uses `open-race-record` for ORR validation and season archives. ZIPs sup
 node tools/compare.mjs league.season.orr.json races/*.orr.json --league
 ```
 
-- Link each completed round's `event` to a race's `event.id`. A race can serve multiple rounds if each names a disjoint set of classes and the orders identify their classes. Planned, cancelled and moved rounds are skipped. A missing completed race stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
+- Link each completed round's `event` to a race's `event.id`. A race can serve multiple rounds if each names a disjoint set of classes and the orders identify their classes. Planned, cancelled and moved rounds are skipped. If a completed race is missing, declare the event and reason in the ORR collection. The Lab skips these gaps. Reports count missing races and incomplete orders separately. An unexplained omission stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
 - Use at least five different days with two or more placed participants per field. The race date takes precedence over the round date. All races on one day use the same pre-race ratings.
 - Give each placed participant a stable `ref` such as `club:47`. Local IDs may change between races. Names are optional. The Lab cannot infer identity from a reused ID or a similar name.
-- Keep class IDs consistent across rounds. Each class has its own ratings. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. It does not infer results from championship points. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. Each placed ref must be unique within its classification.
+- Keep class IDs consistent across rounds. A single class can be inherited from the race, round or season. Give each order an explicit class when there is a choice. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. Each placed ref must be unique within its classification.
 - The CLI can use `qualifying` orders with `--qualifying`. The Lab's optional ORR extensions preserve data for specific studies. `x-lab-field` pairs orders for separate fields within a class, `x-lab-main` groups entries for split training, `x-lab-rated` controls inclusion with `--rated-only`, and `x-lab-practice` marks practice races. Chess uses `x-lab-side` for white and black. `x-lab-source` and `x-lab-synthetic` document source and generator settings.
 - Reports remain JSON. The benchmark tests predictions of later finishes. Season scoring rules, championship points and dropped rounds do not alter those finishes.
 
-Use `--details` only for a local report when you want to inspect the individual forecasts.
+## Rating periods
+
+Two simultaneous finals can share a rating pool while keeping their own results. RaceRank calculates both from one starting state. A competitor in both finals earns one appearance and receives the evidence from both. Distinct rounds on the same date update in calendar order. Predictions for that date always use earlier days only. See [comparing interpretations](studies/interpretations.md) for ordered legs and other models.
+
+RaceRank studies and season exports start with age weighting off. Uncertainty still grows with elapsed time. New entrants use the same starting estimate for forecasting and rating. The resolved settings and model version accompany study results and appear in `x-lab-profile` on exported rating boards.
 
 ## Test your own rating model
 
-From a local checkout, use the research module to compare policies on the same ORR season. The example assumes you have supplied a model and a selected ORR collection.
+Run this example as an ES module in the Lab checkout. It compares two scoring policies using one replay of the sample season. Replace the path to try your own ORR archive.
 
 ```js
-import {prepareStudy} from "@madlab/racerank-lab/research";
+import {readFile} from "node:fs/promises";
+import {openCollection, prepareStudy, rankingVariant, selectInputs} from "@madlab/racerank-lab/research";
 
-const study = prepareStudy(source, {pools: {pro: "open", sport: "open"}});
+const bytes = await readFile("data/sample.orr.zip");
+const source = await selectInputs(await openCollection([{name: "sample.orr.zip", bytes}]));
+const study = prepareStudy(source);
+const model = {create: rankingVariant};
 const run = study.run(model, {}, {captureStandings: true});
 const comparison = run.compare([
   {id: "rating", score: row => row.rating},
   {id: "conservative", score: row => row.rating - row.uncertainty},
 ]);
+console.table(comparison);
 ```
 
-The pool mapping shares model state across classes. Each field still has its own finish order. Omit the mapping to rate classes independently. The default evaluation starts about three quarters of the way through the race days. Set `evaluateFrom` to choose a later race day after at least one training day. You can include either speed or qualifying as secondary evidence.
+Each class has its own ratings by default. To share a model across two classes, use `prepareStudy(source, {pools: {pro: "open", sport: "open"}})`. Each field keeps its own finish order. The default evaluation starts about three quarters of the way through the race days. Set `evaluateFrom` to choose a later race day after at least one training day. You can include either speed or qualifying as secondary evidence.
 
 If your engine has already selected the eligible ORR results, call `prepareStudy(source, {selected: true, practiceEvents: ["practice-01"]})`. This mode ignores embedded `x-lab-*` settings and pairs orders by event, class and optional ORR `field`. List each practice event ID once, or omit the list for an all-competition season. Unknown IDs and a second eligibility filter (`ratedOnly: true`) are rejected.
 
-The Lab calls `model.create(params)` once per pool. Its `snapshot(lineup, date)` returns a `predicts(a, b)` function for the probability that a beats b. Provide `standing(id)` for score comparisons. The example expects a rating and uncertainty in that state. The Lab takes all forecasts for a day before calling `observe(field, date, race)` with the day's outcomes.
+The Lab calls `model.create(params)` once per pool. Its `snapshot(lineup, date)` returns a `predicts(a, b)` function for the probability that a beats b. Provide `standing(id)` for score comparisons. The example expects a rating and uncertainty in that state. The Lab takes all forecasts for a day before calling `observePeriod(races, date, {continueAttendance})` or the model's individual `observe(field, date, race)` method.
 
 Read `run.evaluation` for forecast metrics. Calling `run.compare` again reuses the saved standings. It measures how often each score orders pairs correctly, giving equal weight to each race. The optional `rankSeason(source, {method, score})` export lets you describe and apply your own display score when exporting a season.
 
@@ -102,6 +111,8 @@ The first 40% of distinct race days warm up each model. The next 35% select a se
 
 Accuracy, log loss and Brier score weight each scored race equally. Calibration groups individual pairs by the confidence of the predicted favorite. Lower log loss and Brier scores are better. The CLI records versions, settings and race-level details in each detailed report.
 
+New comparisons record `protocol.forecastVersion: 2`. The Lab averages both directions of the standard Glicko-2 prediction so the two win probabilities sum to one. It treats forecasts within 10⁻¹² of 50% as even and checks dates before replay. Published examples retain the versions used when they ran.
+
 The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and updates on calendar weeks, with unweighted head-to-head outcomes. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
 The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
@@ -112,7 +123,7 @@ Bradley–Terry fits racer strengths from past head-to-head comparisons. Ties co
 
 All eight published sports also include SpringRank, Whole-History Rating and KickScore. League comparisons use the MadLab JavaScript ports of SpringRank and Whole-History Rating. The published racing scores for Whole-History Rating and KickScore use their pinned Python implementations. Chess uses the JavaScript ports. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
 
-TrueSkill uses a pinned upstream implementation from npm. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
+TrueSkill uses a pinned upstream implementation with [stable Gaussian tail calculations](lib/stable-trueskill.js) for large fields and unlikely results. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 
 Glicko-1 uses the original Glicko entry point from MadLab’s Glicko-2 package. The Lab uses RaceRank’s field weights and forecasting rules for the comparison. [Glicko-1 release](https://github.com/MadLab/glicko2/releases/tag/v0.2.0) · [Glicko-1 comparison](reports/04-glicko1.md) · [Rolling Glicko benchmark](reports/05-glicko-rolling.md)
 

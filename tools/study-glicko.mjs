@@ -18,7 +18,7 @@ try {
     const dataset = await readDataset(positionals, {ratedOnly, includeQualifying: qualifying});
     const result = studyGlicko(dataset, values.label, {ratedOnly, qualifying});
     const json = JSON.stringify(result, null, 2) + "\n";
-    if (values.output) await writeFile(values.output, json, {mode: 0o600});
+    if (values.output) await writeFile(values.output, json, {mode: 0o600, flag:"wx"});
     else process.stdout.write(json);
   }
 } catch (error) {

@@ -112,10 +112,14 @@ function opt(value, text) {
   option.value = value;
   return option;
 }
-function table(id, headers, rows) {
-  const el = $(id);
+function clearRows(el) {
   el.tHead?.remove();
   for (const body of [...el.tBodies]) body.remove();
+}
+
+function table(id, headers, rows) {
+  const el = $(id);
+  clearRows(el);
   const head = el.createTHead().insertRow();
   for (const header of headers) {
     const th = node("th", header);
@@ -570,11 +574,28 @@ const stopLeague = initLeague(report => {
 }, model => {
   current.models.push(model);
   renderModelComparison(current);
+}, () => {
+  // A new file may fail validation, or may have too few days for a comparison.
+  // Release the old forecast data immediately, including rows in closed details.
+  ++sequence;
+  current = undefined;
+  renderedStudy = undefined;
+  for (const choice of choices) choice.checked = false;
+  $("result-title").textContent = "";
+  $("protocol").replaceChildren();
+  $("explorer").hidden = true;
+  $("race").replaceChildren();
+  $("racer").replaceChildren();
+  for (const id of ["race-table", "pair-table", "movement-table"]) {
+    clearRows($(id));
+  }
+  setReportLoading();
 });
 
 for (const choice of choices) {
   choice.addEventListener("change", () => {
     stopLeague();
+    choice.checked = true;
     loadReport(choice);
   });
 }

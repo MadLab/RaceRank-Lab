@@ -115,8 +115,8 @@ test("preselected studies use native contest keys and explicit practice events o
   const races = observations(study);
   assert.equal(races.length, copy.races.length + 1);
   assert.deepEqual(races.slice(0, 3).map(r => JSON.parse(r.id)), [
-    [first.event.id, finish.class, "morning"],
     [first.event.id, finish.class, "evening"],
+    [first.event.id, finish.class, "morning"],
     [second.event.id, finish.class],
   ]);
   assert.deepEqual(races.slice(0, 3).map(r => r.practice), [false, false, true]);

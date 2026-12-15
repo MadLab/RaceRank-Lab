@@ -4,12 +4,12 @@ import {mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from "node:f
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {run} from "../tools/interpretations.mjs";
 import {buildSeason, packSeason} from "../lib/write-orr.js";
 import demo from "../studies/interpretations.json" with {type: "json"};
 
-const run = (...args) => spawnSync(process.execPath, ["tools/interpretations.mjs", ...args], {
-  encoding: "utf8", cwd: new URL("../", import.meta.url),
-});
+const kart = fileURLToPath(new URL("../data/examples/kart-league.orr.zip", import.meta.url));
 
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "interpretations-"));
@@ -18,7 +18,9 @@ function scratch(t) {
 }
 
 test("the example compares three field weights on the same outcomes", () => {
-  const sample = run("studies/interpretations.json", "data/examples/kart-league.orr.zip");
+  const sample = spawnSync(process.execPath, ["tools/interpretations.mjs", "studies/interpretations.json", kart], {
+    encoding: "utf8", cwd: new URL("../", import.meta.url),
+  });
   assert.equal(sample.status, 0, sample.stderr);
   const report = JSON.parse(sample.stdout);
   assert.deepEqual(report.recipe, demo);
@@ -26,6 +28,7 @@ test("the example compares three field weights on the same outcomes", () => {
   assert.ok(report.cases.every(c => c.evaluation.races === 4 && c.evaluation.pairs > 0));
   assert.match(report.inputs.target, /^[0-9a-f]{64}$/);
   assert.match(report.settingsSha256, /^[0-9a-f]{64}$/);
+  assert.equal(report.profiles.equal.rules.rating.age_half_life_years, null);
 });
 
 test("a revised training archive can use different pools and replay requires both inputs", async t => {
@@ -42,36 +45,33 @@ test("a revised training archive can use different pools and replay requires bot
   writeFileSync(recipe, JSON.stringify({...demo, id: "revision", question: "Did the correction matter?",
     cases: [{id: "recorded"}, {id: "updated", source: "revised", pools: {open: "all"}, evaluationPools: {division: "all"}}]}));
   const args = [target, "--source", "revised=" + other];
-  const save = () => run(recipe, ...args, "--output", report);
-  const saved = save();
-  assert.equal(saved.status, 0, saved.stderr);
+  const save = () => run([recipe, ...args, "--output", report]);
+  assert.equal(await save(), "");
   if (process.platform !== "win32") assert.equal(statSync(report).mode & 0o777, 0o600);
-  assert.match(save().stderr, /EEXIST/);
+  await assert.rejects(save(), /EEXIST/);
   const json = readFileSync(report, "utf8");
   assert.doesNotMatch(json, /marker-/);
   const doc = JSON.parse(json);
   assert.notEqual(doc.inputs.target, doc.inputs.revised);
   assert.notEqual(doc.cases[0].evaluation.logLoss, doc.cases[1].evaluation.logLoss);
-  const replay = () => run("--replay", report, ...args);
-  assert.equal(replay().status, 0);
-  assert.match(run("--replay", report, target, "--source", "revised=" + target).stderr, /fingerprint/);
+  const replay = () => run(["--replay", report, ...args]);
+  assert.match(await replay(), /Verified saved study/);
+  await assert.rejects(run(["--replay", report, target, "--source", "revised=" + target]), /fingerprint/);
   writeFileSync(report, JSON.stringify({...doc, cases: []}));
-  assert.match(replay().stderr, /differs/);
+  await assert.rejects(replay(), /differs/);
   doc.recipe.cases[0].settings = {practiceWeight: 0.5};
   writeFileSync(report, JSON.stringify(doc));
-  assert.match(replay().stderr, /settings or model version changed/);
+  await assert.rejects(replay(), /settings or model version changed/);
 });
 
-test("settings must be recognized and weighted orders must exist in training", t => {
+test("settings must be recognized and weighted orders must exist in training", async t => {
   const recipe = scratch(t)("recipe.json");
   const check = row => {
     writeFileSync(recipe, JSON.stringify({...demo, cases: [{id: "base"}, {id: "trial", ...row}]}));
-    const result = run(recipe, "data/examples/kart-league.orr.zip");
-    assert.notEqual(result.status, 0);
-    return result.stderr;
+    return run([recipe, kart]);
   };
-  assert.match(check({model: "./script.js"}), /Unknown study setting/);
-  assert.match(check({settings: {rating: {starting_rdd: 200}}}), /Unknown study setting/);
-  assert.match(check({source: "alternative"}), /Missing --source/);
-  assert.match(check({settings: {speedWeight: 0.5}}), /No usable prior speed/);
+  await assert.rejects(check({model: "./script.js"}), /Unknown study setting/);
+  await assert.rejects(check({settings: {rating: {starting_rdd: 200}}}), /Unknown study setting/);
+  await assert.rejects(check({source: "alternative"}), /Missing --source/);
+  await assert.rejects(check({settings: {speedWeight: 0.5}}), /No usable prior speed/);
 });

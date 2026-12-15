@@ -116,3 +116,21 @@ test("large reverse order counts more than 32 bits of inversions", () => {
   const pairs = n * (n-1) / 2;
   assert.deepEqual(compareStandings(board(a),board(b)).pairs,{comparable:pairs,inversions:pairs,rate:1});
 });
+
+test("consecutive places change the displayed cutoff but equal scores never create pair evidence", () => {
+  const shared = board([row("b",1,10), row("a",1,10), row("c",3,9)]);
+  const numbered = board([row("b",2,10), row("a",1,10), row("c",3,9)]);
+  const reversed = board([row("b",1,11), row("a",2,10), row("c",3,9)]);
+  assert.throws(() => compareStandings(shared, numbered), /ties/);
+  numbered[0].ties = "consecutive";
+  const result = compareStandings(shared, numbered, {top:1});
+  assert.equal(result.rank.declined, 1);
+  assert.equal(result.top.before, 2);
+  assert.equal(result.top.after, 1);
+  for (const [a, b] of [[numbered, reversed], [reversed, numbered]]) {
+    assert.deepEqual(compareStandings(a,b).pairs, {comparable:2,inversions:0,rate:0});
+  }
+  numbered[0].entries[0].position = 1;
+  numbered[0].entries[1].position = 2;
+  assert.throws(() => compareStandings(shared, numbered), /ties/);
+});

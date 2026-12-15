@@ -20,7 +20,11 @@ Copy a recipe and give it a new ID and question. Name the baseline and at least 
 
 Choose testFrom or testFraction. Without validationFrom the runner compares cases without selecting one. Change practiceWeight, fieldExponent, training (class-wide or each-main), rating, predict, displayed probabilities, or one of qualifyingWeight and speedWeight. Use ratedOnly to honor explicit exclusions. See [settings and runner](../lib/studies.js) for accepted names.
 
-Each race gets equal weight. Log loss and Brier score favor lower values. Accuracy favors higher values. Differences subtract the baseline. Intervals resample blocks of consecutive scored race dates in pairs with a fixed seed. With fewer than two nonempty blocks the interval is null. Small samples can be inconclusive. Keep the final test period separate from recipe design.
+Each race gets equal weight. Log loss and Brier score favor lower values. Accuracy favors higher values. Differences subtract the baseline. Intervals resample blocks of consecutive race dates in pairs with a fixed seed. Each test window needs at least two nonempty blocks for an interval. A smaller sample reports a point estimate with a null interval. Keep the final test period separate from recipe design.
+
+An evaluation window needs at least one untied pair. A weighted speed or qualifying order needs a later scored finish in the same pool. An order that appears for the first time on the last date cannot inform a prediction. Use [interpretation studies](interpretations.md) to test different sets of prior results against the same finishes.
+
+To check how quickly the leaderboard moves, whether newcomers stay near the top and how much recent evidence supports the leaders, use the [ranking quality study](interpretations.md#ranking-quality) alongside the forecast comparison.
 
 ## Reuse the library
 

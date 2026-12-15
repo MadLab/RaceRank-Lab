@@ -7,6 +7,7 @@ import {readFileSync,writeFileSync,mkdtempSync,rmSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {spawnSync} from "node:child_process";
+import {run} from "../tools/study.mjs";
 import reference from "../studies/reference.json" with {type:"json"};
 import qualifying from "../studies/qualifying.json" with {type:"json"};
 
@@ -16,6 +17,8 @@ test("study reports retain aggregate counts and replay pins only",async()=>{
   const pin={kind:"race",id:"r1",revision:"v1"};
   data.provenance={content:"digest",revisions:[{...pin,by:"marker-author"}],notes:"marker-notes"};
   data.counts.details=["marker-details"];
+  data.counts.missingRaces=3;
+  data.counts.incomplete=2;
   for(const race of data.races) for(const entry of race.field) {
     entry.id="marker-ref:"+entry.id;
     entry.name="marker-name";
@@ -24,6 +27,13 @@ test("study reports retain aggregate counts and replay pins only",async()=>{
   const report=runStudy(data,reference);
   assert.deepEqual(report.dataset.inputs,{content:"digest",revisions:[pin]});
   assert.equal(report.dataset.events,16);
+  assert.equal(report.dataset.missingRaces,3);
+  assert.equal(report.dataset.incomplete,2);
+  const rules=studyRules(data,"Sample");
+  assert.deepEqual(rules.dataset.missingRaces,3);
+  assert.doesNotMatch(JSON.stringify(rules),/marker-/);
+  data.counts.incomplete="marker-details";
+  assert.throws(()=>studyRules(data,"Sample"),/Invalid count/);
   assert.doesNotMatch(JSON.stringify(report),/marker-/);
 });
 
@@ -56,21 +66,21 @@ test("mistyped settings and empty study windows fail explicitly",async()=>{
   assert.throws(()=>runStudy(data,{...recipe,cases:[{id:"default"},{id:"other",model:"unknown"}]}),/adapter/);
 });
 
-test("replay checks inputs, results and versions, and never overwrites a report",t=>{
+test("replay checks inputs, results and versions, and never overwrites a report",async t=>{
   const dir=mkdtempSync(join(tmpdir(),"study-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const path=join(dir,"report.json");
-  const run=(...args)=>spawnSync(process.execPath,["tools/study.mjs",...args],{encoding:"utf8",cwd:new URL("../",import.meta.url)});
-  const save=()=>run("studies/reference.json",kart.pathname,"--output",path);
-  assert.equal(save().status,0);
-  assert.match(save().stderr,/EEXIST/);
-  const verify=()=>run("--replay",path,kart.pathname);
-  assert.equal(verify().status,0);
+  const args=[new URL("../studies/reference.json",import.meta.url).pathname,kart.pathname,"--output",path];
+  const saved=spawnSync(process.execPath,["tools/study.mjs",...args],{encoding:"utf8",cwd:new URL("../",import.meta.url)});
+  assert.equal(saved.status,0,saved.stderr);
+  await assert.rejects(run(args),/EEXIST/);
+  const verify=()=>run(["--replay",path,kart.pathname]);
+  assert.match(await verify(),/Verified saved study/);
   const doc=JSON.parse(readFileSync(path));
   doc.results[0].version="changed";
   writeFileSync(path,JSON.stringify(doc));
-  assert.match(verify().stderr,/differs/);
+  await assert.rejects(verify(),/differs/);
   doc.dataset.sha256="wrong";
   writeFileSync(path,JSON.stringify(doc));
-  assert.match(verify().stderr,/fingerprint/);
+  await assert.rejects(verify(),/fingerprint/);
 });

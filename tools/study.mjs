@@ -3,8 +3,8 @@ import {parseArgs,isDeepStrictEqual} from "node:util";
 import {readDataset} from "../lib/dataset.js";
 import {inputOptions,runStudy} from "../lib/studies.js";
 
-try {
-  const {positionals:[path,...files],values}=parseArgs({allowPositionals:true,options:{
+export async function run(args) {
+  const {positionals:[path,...files],values}=parseArgs({args,allowPositionals:true,options:{
     replay:{type:"boolean"},output:{type:"string"},revisions:{type:"string"},"expect-sha256":{type:"string"}}});
   if (!path || !files.length) throw Error("Usage: npm run study -- [--replay] recipe-or-report.json season.orr.zip [--revisions pins.json] [--expect-sha256 HASH] [--output new.json]");
   const load=async p=>JSON.parse(await readFile(p,"utf8"));
@@ -19,7 +19,14 @@ try {
   if (expected!==undefined && dataset.sha256!==expected) throw Error("Study input fingerprint changed");
   const json=JSON.stringify(runStudy(dataset,recipe),null,2)+"\n";
   if (values.replay && !isDeepStrictEqual(input,JSON.parse(json))) throw Error("Study replay differs from saved report");
-  if (values.output) await writeFile(values.output,json,{flag:"wx",mode:0o600});
-  else if (values.replay) console.log("Verified saved study",recipe.id);
-  else process.stdout.write(json);
-} catch (error) { console.error(error.message); process.exitCode=1; }
+  if (values.output) {
+    await writeFile(values.output,json,{flag:"wx",mode:0o600});
+    return "";
+  }
+  return values.replay ? "Verified saved study "+recipe.id+"\n" : json;
+}
+
+if (import.meta.main ?? process.argv[1] === import.meta.filename) {
+  try { process.stdout.write(await run(process.argv.slice(2))); }
+  catch (error) { console.error(error.message); process.exitCode = 1; }
+}
