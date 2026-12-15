@@ -8,7 +8,7 @@ RaceRank Lab compares how well rating models predict later results. Each model s
 
 Open an [Open Race Record](https://github.com/robertgentel/open-race-record) season or convert CSV results in the browser. Files stay on your device. The Lab compares ten open models on the same race days. **Run KickScore** adds a separate calculation that can take longer on large datasets.
 
-The results table shows accuracy, log loss and Brier score. The calibration chart compares predicted probabilities with observed outcomes. The nine published examples also show precomputed scores for **RaceRank Pro**, a proprietary model. Each sport uses earlier results to calibrate its forecasts. [Scores and methods](reports/07-league-examples.md)
+The results table shows accuracy, log loss and Brier score. The calibration chart compares predicted probabilities with observed outcomes. The published examples also include scores for proprietary models such as **RaceRank Pro**. Every model predicts the same matchups using only results from earlier dates. [Scores and methods](reports/07-league-examples.md)
 
 ## Rank a season
 
@@ -107,11 +107,17 @@ npm run study -- --replay result.json data/sample.orr.zip
 
 ## How the benchmark works
 
-For uploaded seasons, the first 40% of distinct race days warm up each model. The next 35% select a setting for that model. The remaining days measure performance. Each race day is predicted as a batch before any of that day's results update the models. Each prediction is conditional on the classified field later recorded for the race. Tied pairs are skipped for scoring and can still update the models.
+Each published sport has a [competition calendar](reports/07-league-examples.md#scoring-windows). Its timeline marks the first scored date, the earlier results available to the models and the number of dates behind each score.
+
+In **Learn**, each candidate predicts every earlier race day using the ratings available before that day. In **Predict**, the settings for each run stay fixed. Only predictions from this second period count toward the displayed scores. Models can choose which results update ratings. Every model must predict the same fields.
+
+RaceRank and RaceRank Pro are tuned individually for each sport, with the highest-accuracy configurations retained. Other models use their published benchmark settings.
+
+For uploaded seasons, the Lab uses the first 75% of distinct race days for Learn, rounded down, and the rest for Predict. Each race day is predicted as a batch before any of that day's results update the models. Each prediction is conditional on the classified field later recorded for the race. Tied pairs are skipped for scoring and can still update the models.
 
 Accuracy, log loss and Brier score weight each scored race equally. Calibration groups individual pairs by the confidence of the predicted favorite. Lower log loss and Brier scores are better. The CLI records versions, settings and race-level details in each detailed report.
 
-New comparisons record `protocol.forecastVersion: 3`. The Lab averages both directions of the standard Glicko-2 prediction so the two win probabilities sum to one. It treats forecasts within 10⁻¹² of 50% as even and checks dates before replay. Published examples retain the versions used when they ran.
+New comparisons record `protocol.forecastVersion: 4`. The Lab averages both directions of the standard Glicko-2 prediction so the two win probabilities sum to one. It treats forecasts within 10⁻¹² of 50% as even and checks dates before replay. Published examples retain the versions used when they ran.
 
 The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and gives each head-to-head result equal weight. It updates after each race. Simultaneous fields in a rating period share opening ratings. Empty calendar weeks still increase uncertainty. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
@@ -121,7 +127,7 @@ Elo-MMR uses the JavaScript port at version 1.3.1. The Lab derives head-to-head 
 
 Bradley–Terry fits racer strengths from past head-to-head comparisons. Ties contribute half a win to each racer. On installation, the Lab compiles the pinned TypeScript source for Node and the browser. If you disabled install scripts, run `node tools/prepare-bradley-terry.mjs` after installing dependencies. [Pinned Bradley–Terry implementation](https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f)
 
-All nine examples include SpringRank, Whole-History Rating and KickScore. RC racing, chess and uploaded seasons use the JavaScript ports of all three. The other examples use the pinned Python implementations of Whole-History Rating and KickScore. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
+All ten examples include SpringRank, Whole-History Rating and KickScore. The examples and uploaded seasons use the JavaScript ports. The Python reference runners remain available for checks against archived reports. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
 
 TrueSkill uses a pinned upstream implementation with [stable Gaussian tail calculations](lib/stable-trueskill.js) for large fields and unlikely results. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 

@@ -53,11 +53,14 @@ test("optional KickScore uses the league holdout and skips tied comparisons", ()
   const report = benchmark(dataset, {league: true, details: false});
   const expected = report.models[0].evaluation;
   const progress = [];
-  const model = compareKickScore(dataset, report.protocol.evaluateFrom, expected, (...counts) => progress.push(counts));
+  const fields = [];
+  const model = compareKickScore(dataset, report.protocol.evaluateFrom, expected, (...counts) => progress.push(counts),
+    (day, score) => fields.push([day, score.accuracy, score.pairs]));
   assert.equal(model.evaluation.races, 1);
   assert.equal(model.evaluation.pairs, 1);
   assert.equal(model.evaluation.accuracy, 1);
   assert.deepEqual(progress, [[1, 1]]);
+  assert.deepEqual(fields, [[dataset.races.at(-1).day, 1, 1]]);
   assert.throws(() => compareKickScore(dataset, report.protocol.evaluateFrom, {...expected, pairs: 2}), /same races and pairs/);
 });
 

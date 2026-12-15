@@ -27,3 +27,29 @@ test("a precomputed result cannot carry individual forecasts or change coverage"
   row.evaluation.pairs++;
   assert.throws(() => checkExample(report), /pair count/);
 });
+
+test("the scoring date, history coverage and phase sizes must match the report", () => {
+  for (const breakReport of [
+    r => r.protocol.timeline.phases[0].results++,
+    r => r.protocol.timeline.phases[1].firstDate = r.protocol.timeline.phases[0].lastDate,
+    r => r.protocol.timeline.rematches = r.protocol.timeline.previouslySeenPairs + 1,
+    r => r.protocol.evaluateFrom++,
+    r => r.protocol.tuneFrom++,
+  ]) {
+    const report = read(exampleReportFiles.f1);
+    breakReport(report);
+    assert.throws(() => checkExample(report));
+  }
+});
+
+test("FPV publishes aggregate results and no individual forecasts", () => {
+  const report = read(exampleReportFiles.fpv);
+  assert.equal(report.protocol.timeline.previouslySeenPairs,report.protocol.timeline.pairs);
+  assert.doesNotMatch(JSON.stringify(report), /lab:entrant-|\.orr\.zip/);
+  const row = report.models[0];
+  row.evaluation.forecasts = [];
+  assert.throws(() => checkExample(report));
+  delete row.evaluation.forecasts;
+  report.dataset.entrants = [];
+  assert.throws(() => checkExample(report));
+});

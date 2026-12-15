@@ -22,7 +22,7 @@ const modelStyles = new Map([
   ["trueskill", {label: "TrueSkill", color: "#153b75", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
+  ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "https://madlab.github.io/RaceRank/pro/"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
   ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
   ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
@@ -31,6 +31,8 @@ const linePatterns = {dashed: [7, 4], dotted: [2, 4]};
 const colors = [...modelStyles.values()].map(({color}) => color);
 const colorFor = (id, index) => modelStyles.get(id)?.color ?? colors[index % colors.length];
 const integer = new Intl.NumberFormat("en");
+const benchmarkDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
+const count = (value, unit) => `${integer.format(value)} ${unit}${value === 1 ? "" : "s"}`;
 const pct = (value, digits = 1) => Number.isFinite(value) ? (value * 100).toFixed(digits) + "%" : "—";
 const decimal = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const shortModel = id => modelStyles.get(id)?.label ?? id;
@@ -400,6 +402,47 @@ function renderModelComparison(report) {
     model.evaluation.calibration.filter(bin => bin.pairs).map(bin => [shortModel(model.id), pct(bin.confidence), pct(bin.accuracy), integer.format(bin.pairs)])));
 }
 
+function renderTimeline(timeline) {
+  const panel = $("benchmark-timeline");
+  const track = $("timeline-track");
+  const phases = $("timeline-phases");
+  const cutoff = $("timeline-cutoff");
+  panel.hidden = !timeline;
+  if (!timeline) {
+    track.replaceChildren();
+    phases.replaceChildren();
+    cutoff.replaceChildren();
+    panel.style.removeProperty("--timeline-columns");
+    return;
+  }
+  const {phases: windows, relativeDates, unit} = timeline;
+  const [learn, predict] = windows;
+  const resultUnit = unit === "game" ? "game" : "race";
+  const names = {learn: "Learn", predict: "Predict"};
+  if (relativeDates) {
+    cutoff.textContent = `on race day ${integer.format(learn.days + 1)}`;
+  } else {
+    const time = node("time", benchmarkDate.format(new Date(predict.firstDate)));
+    time.dateTime = predict.firstDate;
+    cutoff.replaceChildren(time);
+  }
+  panel.style.setProperty("--timeline-columns", windows.map(({days}) => `minmax(0, ${days}fr)`).join(" "));
+  track.replaceChildren(...windows.map(({kind}) => {
+    const segment = node("span");
+    segment.dataset.phase = kind;
+    return segment;
+  }));
+  phases.replaceChildren(...windows.map(({kind, firstDate, lastDate, days, results}) => {
+    const phase = node("div");
+    phase.dataset.phase = kind;
+    phase.append(node("dt", names[kind]));
+    if (!relativeDates) phase.append(node("dd", benchmarkDate.formatRange(new Date(firstDate), new Date(lastDate))));
+    const resultCount = count(results, resultUnit);
+    phase.append(node("dd", days === results ? resultCount : `${count(days, "date")} · ${resultCount}`));
+    return phase;
+  }));
+}
+
 function render(source, sport) {
   const report = {...source, models: [...source.models].sort((a, b) => compareScores(a, b, "accuracy", "descending")
     || compareScores(a, b, "logLoss", "ascending"))};
@@ -421,28 +464,50 @@ function render(source, sport) {
   $("comparison-source").hidden = !sourceUrl;
   const hasRaceRankPro = report.models.some(model => model.id === "racerank-pro");
   $("racerank-pro").hidden = !hasRaceRankPro;
-  const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
-  const scored = integer.format(report.models[0].evaluation.races);
+  const {timeline: split, evaluationRaces} = report.protocol;
+  const timeline = split?.phases?.length === 2 ? split : undefined;
+  const earlier = report.dataset.usable - evaluationRaces;
+  const {races: scored, pairs} = report.models[0].evaluation;
   const chessOutcomes = chess ? report.models.find(model => model.evaluation.outcomes).evaluation.outcomes : undefined;
-  $("coverage").textContent = chess
-    ? `The models started with ${earlier} earlier games. We scored ${scored} games in November 2026, including ${integer.format(chessOutcomes.draw)} draws (${pct(chessOutcomes.draw / report.protocol.evaluationRaces)}).`
-    : sport === "f1"
-    ? `The models started with ${earlier} earlier Grands Prix. We scored their predictions for ${scored} races in 2026.`
-    : `The models started with ${earlier} earlier results. We scored their predictions on ${scored} later results.`;
+  if (chess) {
+    const draws = `${count(chessOutcomes.draw, "draw")} (${pct(chessOutcomes.draw / scored)})`;
+    $("coverage").textContent = timeline
+      ? `The ${count(scored, "scored game")} included ${draws}.`
+      : `The models started with ${count(earlier, "earlier game")}. We scored ${count(scored, "later game")}, including ${draws}.`;
+  } else {
+    $("coverage").textContent = timeline
+      ? `In ${integer.format(timeline.previouslySeenPairs)} of ${integer.format(timeline.pairs)} scored head-to-head comparisons (${pct(timeline.previouslySeenPairs / timeline.pairs)}), both competitors had earlier results in their rating pool.`
+      : `The models started with ${count(earlier, "earlier result")}. We scored their predictions on ${count(scored, "later result")}.`;
+  }
+  if (sport === "fpv" && timeline) {
+    $("coverage").textContent = `Pilots qualified with at least 20 race days before scoring began. Of ${integer.format(timeline.pairs)} scored matchups, ${integer.format(timeline.rematches)} were rematches.`;
+  }
+  renderTimeline(timeline);
   renderModelComparison(report);
+  const predictionProtocol = [];
+  if (!timeline) {
+    predictionProtocol.push(definition("How predictions were tested", `Predicted every ${chess ? "game" : "race"} on a date before using any results from that date.`));
+  } else if (!chess) {
+    predictionProtocol.push(definition("Model settings", "Settings stayed fixed after the cutoff."));
+  }
   const protocol = chess ? [
-    definition("Dataset", "Lichess Broadcasts, July–November 2026. Classical games with two FIDE IDs and published ratings of at least 2300."),
-    definition("What the models learned from", "Previous game results. Bradley–Terry counted draws as half-wins. SpringRank, Whole-History Rating and KickScore updated ratings on decisive games. All rating models used the same calibration method for draws and White’s advantage, fitted on September–October games."),
-    definition("How predictions were tested", "Forecast every game on a date before processing any result from that date."),
-    definition("Scored outcomes", `${integer.format(chessOutcomes.white)} White wins, ${integer.format(chessOutcomes.draw)} draws, ${integer.format(chessOutcomes.black)} Black wins`),
-    definition("Models tested", `11 open rating models${hasRaceRankPro ? ", RaceRank Pro," : ""} and two baselines, all scored on the same games using the Lab’s win, draw and loss scoring.`),
+    definition("Dataset", `${report.dataset.source?.name ?? "Lichess Broadcasts"}. Classical games with two FIDE IDs and published ratings of at least 2300.`),
+    definition("What the models learned from", "Previous game results. Bradley–Terry counted draws as half-wins. SpringRank, Whole-History Rating, KickScore and RaceRank Pro updated ratings on decisive games."),
+    definition("Draw and color calibration", "All rating models used the same calibration method for draws and White’s advantage, fitted before scoring began."),
+    ...predictionProtocol,
+    definition("Scored outcomes", `${count(chessOutcomes.white, "White win")}, ${count(chessOutcomes.draw, "draw")}, ${count(chessOutcomes.black, "Black win")}`),
   ] : [
     definition("Dataset", report.dataset.label),
     definition("What the models learned from", (report.protocol.training === "each-main" ? "Separate finals when available" : "Earlier finishing orders in the same rating pool")
         + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
-    definition("How predictions were tested", "Predicted every race on a date before using any results from that date"),
-    definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
+    ...predictionProtocol,
+    definition("Head-to-head predictions scored", integer.format(pairs)),
   ];
+  if (timeline) {
+    const share = value => `${integer.format(value)} of ${count(timeline.pairs, chess ? "game" : "comparison")} (${pct(value / timeline.pairs)})`;
+    if (chess) protocol.push(definition("Both players had earlier results", share(timeline.previouslySeenPairs)));
+    if (timeline.rematches != null) protocol.push(definition("Competitors had already faced each other", share(timeline.rematches)));
+  }
   $("protocol").replaceChildren(...protocol);
   const hasRaces = report.races?.length > 0;
   $("explorer").hidden = !hasRaces;
@@ -583,6 +648,7 @@ const stopLeague = initLeague(report => {
   renderedStudy = undefined;
   for (const choice of choices) choice.checked = false;
   $("result-title").textContent = "";
+  renderTimeline();
   $("protocol").replaceChildren();
   $("explorer").hidden = true;
   $("race").replaceChildren();

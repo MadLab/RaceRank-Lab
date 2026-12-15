@@ -8,7 +8,7 @@ from zipfile import ZipFile
 import json
 import shutil
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 def records(path):
     """Check each manifest digest and compare JSON independently of key order."""
@@ -30,6 +30,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.goto(f"http://127.0.0.1:{server.server_port}/")
     scores = page.locator(".score-chart tbody")
     proprietary_rows = scores.locator("th", has_text="RaceRank Pro")
+    timeline = page.locator("#benchmark-timeline")
     page.click("#csv-toggle")
     page.click("#sample")
     page.wait_for_selector("text=16 races · ORR 0.6 validated")
@@ -38,6 +39,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert records(archive.value.path()) == records(site / "kart-league.orr.zip")
     page.click("#use")
     page.wait_for_selector("text=Comparison complete.")
+    expect(timeline).to_be_hidden()
     assert not page.is_visible("#explorer")
     page.check("#forecast-details")
     page.wait_for_selector("#explorer")
@@ -83,6 +85,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.wait_for_selector("text=Comparison complete.")
     assert proprietary_rows.count() == 0
     assert not page.is_visible("#racerank-pro")
+    expect(timeline).to_be_hidden()
     page.reload()
     page.click("#try-kart")
     page.wait_for_selector("text=Comparison complete.")
@@ -101,14 +104,85 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert not page.is_checked("#forecast-details")
     no_forecasts()
 
+    reports = json.loads((site / "reports" / "examples.json").read_text())
     examples = page.locator('input[name="dataset"]')
-    assert examples.count() == 9
+    assert examples.count() == 10
+    assert examples.nth(1).get_attribute("value") == "fpv"
     for example in examples.all():
         sport = example.get_attribute("value")
+        report = reports[sport]
+        split = report["protocol"]["timeline"]
         page.locator(f'label:has(input[name="dataset"][value="{sport}"])').click()
         page.wait_for_selector('#dashboard[aria-busy="false"]')
+        expect(page.locator("#result-title")).to_have_text(report["dataset"]["label"])
         assert not page.is_visible("#error"), sport
         assert proprietary_rows.count() == 1, sport
-        assert scores.locator('[data-model="racerank-pro"] th a').inner_text() == "RaceRank Pro", sport
+        pro_link = scores.locator('[data-model="racerank-pro"] th a')
+        expect(pro_link).to_have_text("RaceRank Pro")
+        expect(pro_link).to_have_attribute("href", "https://madlab.github.io/RaceRank/pro/")
+        pro_note = page.locator("#racerank-pro")
+        expect(pro_note).to_be_visible()
+        expect(pro_note).to_have_text(
+            "Uploads run open-source models only. For proprietary models, we publish results from "
+            "supervised runs on the same benchmark data."
+        )
+        expect(pro_note.locator("a")).to_have_count(0)
+        if sport == "fpv":
+            expect(page.locator("#comparison-source")).to_be_hidden()
+            expect(page.locator("#coverage")).to_contain_text("20 race days")
+        expect(timeline).to_be_visible()
+        phases = timeline.locator("#timeline-phases > div")
+        expect(phases.locator("dt")).to_have_text(["Learn", "Predict"])
+        assert phases.count() == 2, sport
+        segments = timeline.locator("#timeline-track > span")
+        assert segments.count() == 2, sport
+        unit = "game" if sport == "chess" else "race"
+        for phase, data in zip(phases.all(), split["phases"], strict=True):
+            assert phase.get_attribute("data-phase") == data["kind"], sport
+            days, results = data["days"], data["results"]
+            day_unit = "date" if days == 1 else "dates"
+            result_unit = unit if results == 1 else unit + "s"
+            details = phase.locator("dd")
+            counts = f"{results:,} {result_unit}"
+            if days != results:
+                counts = f"{days:,} {day_unit} · {counts}"
+            assert details.last.inner_text() == counts, sport
+            assert details.count() == (1 if sport == "rc" else 2), sport
+            if sport != "rc":
+                assert details.first.inner_text().strip(), sport
+        cutoff = timeline.locator("#timeline-cutoff")
+        if sport == "rc":
+            learn = next(phase for phase in split["phases"] if phase["kind"] == "learn")
+            day = 1 + learn["days"]
+            assert cutoff.inner_text() == f"on race day {day:,}"
+            assert cutoff.locator("time").count() == 0
+        else:
+            first_scored_date = next(phase["firstDate"] for phase in split["phases"] if phase["kind"] == "predict")
+            date_cutoff = cutoff.locator("time")
+            expect(date_cutoff).to_be_visible()
+            expect(date_cutoff).to_have_attribute("datetime", first_scored_date)
+        days_by_phase = [phase["days"] for phase in split["phases"]]
+        for width in (1280, 320):
+            page.set_viewport_size({"width": width, "height": 800})
+            assert timeline.evaluate("""panel => {
+                const bounds = panel.getBoundingClientRect();
+                return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth
+                    && panel.scrollWidth <= panel.clientWidth
+                    && [...panel.querySelectorAll("dd")].every(label => label.scrollWidth <= label.clientWidth);
+            }"""), (sport, width)
+            bars = [segment.bounding_box() for segment in segments.all()]
+            total_width = sum(bar["width"] for bar in bars)
+            for bar, days in zip(bars, days_by_phase, strict=True):
+                assert abs(bar["width"] - total_width * days / sum(days_by_phase)) < 1, (sport, width)
+            if width == 1280:
+                for bar, phase in zip(bars, phases.all(), strict=True):
+                    label = phase.bounding_box()
+                    assert abs(bar["x"] - label["x"]) < 1, sport
+                    assert abs(bar["width"] - label["width"]) < 1, sport
+
+    page.set_input_files("#league-input", archive.value.path())
+    page.wait_for_selector("text=Comparison complete.")
+    expect(timeline).to_be_hidden()
+    assert proprietary_rows.count() == 0
     browser.close()
     server.shutdown()

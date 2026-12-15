@@ -12,8 +12,8 @@ import subprocess
 
 ARCHIVE = "https://database.lichess.org/broadcast/"
 LICENSE = "https://creativecommons.org/licenses/by-sa/4.0/"
-MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
-FIRST_DAY = "2026-07-01"
+MONTHS = [f"2026-{month:02d}" for month in range(1, 12)]
+FIRST_DAY = "2026-01-01"
 LAST_DAY = "2026-11-30"
 MINIMUM_ELO = 2300
 TAG = re.compile(r'^\[(\w+) "((?:[^"\\]|\\.)*)"\]\s*$')
@@ -98,7 +98,7 @@ def normalize(tags, has_moves):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archives", type=Path, help="Directory with monthly .pgn.zst files")
-    parser.add_argument("output", type=Path, help="Local output JSON. Keep outside the public repo")
+    parser.add_argument("output", type=Path, help="Local output ORR archive. Keep outside the public repo")
     args = parser.parse_args()
     provenance = []
     unique = {}

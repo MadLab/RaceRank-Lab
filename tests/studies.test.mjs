@@ -84,3 +84,13 @@ test("replay checks inputs, results and versions, and never overwrites a report"
   writeFileSync(path,JSON.stringify(doc));
   await assert.rejects(verify(),/fingerprint/);
 });
+
+test("selection can begin on the first date, or after earlier training",async()=>{
+  const data=await readDataset(kart);
+  const start=i=>data.races[i].date;
+  const compare=i=>runStudy(data,{...reference,validationFrom:start(i),cases:[{id:"default"},{id:"alt",settings:{fieldExponent:0.25}}]});
+  assert.equal(compare(0).results[0].validation.races,12);
+  assert.equal(compare(4).results[0].validation.races,8);
+  assert.throws(()=>compare(12),/Invalid validation/);
+  assert.throws(()=>runStudy(data,{...reference,testFraction:undefined,testFrom:start(0)}),/Invalid validation/);
+});

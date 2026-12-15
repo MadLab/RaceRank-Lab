@@ -194,3 +194,19 @@ test("qualifying affects both Glicko models only after the race day is learned",
     assert.equal(withQualifying.snapshot(field, date).predicts("A", "D"), 0.5);
   }
 });
+
+test("settings use every earlier day and stay fixed if later finishes change", () => {
+  const races = Array.from({length:8}, (_, day) => ({day, date:"2026-01-0"+(day+1), pool:"cup", field}));
+  const before = benchmark({races});
+  assert.equal(before.protocol.tuneFrom, 0);
+  assert.equal(before.protocol.evaluateFrom, 6);
+  const changed = benchmark({races:races.map(r=>r.day<6 ? r :
+    {...r,field:field.map(p=>({...p,place:5-p.place}))})});
+  for (const [i,model] of before.models.entries()) {
+    assert.ok(model.candidates.length > 0);
+    for (const candidate of model.candidates) assert.equal(candidate.validation.races,6);
+    assert.equal(model.evaluation.races,2);
+    assert.deepEqual(changed.models[i].settings,model.settings);
+    assert.deepEqual(changed.models[i].candidates,model.candidates);
+  }
+});
