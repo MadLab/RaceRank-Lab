@@ -134,7 +134,14 @@
           <div class="panel-head">
             <h2 id="calibration-title">Did the predicted odds match the results?</h2>
             <p id="calibration-help">Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.</p>
-            <p id="calibration-controls">Hover over a line or select a model below to highlight it.</p>
+            <p id="calibration-controls">Hover over the chart or select a model to highlight it.</p>
+          </div>
+          <div id="calibration-scale" hidden>
+            <div role="group" aria-label="Calibration view">
+              <button type="button" data-range="zoomed" aria-pressed="true">Zoomed</button>
+              <button type="button" data-range="full" aria-pressed="false">Full range</button>
+            </div>
+            <span id="calibration-note"></span>
           </div>
           <div id="calibration-legend" class="legend" role="group" aria-label="Highlight a model" aria-describedby="calibration-controls"></div>
           <div class="plot"><canvas id="calibration" role="img" aria-label="Predicted and actual favorite win rates" aria-describedby="calibration-help"></canvas></div>

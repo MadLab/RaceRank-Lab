@@ -116,6 +116,32 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         page.wait_for_selector('#dashboard[aria-busy="false"]')
         expect(page.locator("#result-title")).to_have_text(report["dataset"]["label"])
         assert not page.is_visible("#error"), sport
+        range_controls = page.locator("#calibration-scale")
+        groups = sum(1 for model in report["models"] for b in model["evaluation"]["calibration"] if b["pairs"])
+        calibration_rows = page.locator("#calibration-table tbody tr")
+        expect(calibration_rows).to_have_count(groups)
+        if sport == "chess":
+            expect(range_controls).to_be_visible()
+            zoomed = range_controls.locator('[data-range="zoomed"]')
+            full = range_controls.locator('[data-range="full"]')
+            expect(zoomed).to_have_attribute("aria-pressed", "true")
+            legend = page.locator("#calibration-legend button")
+            expect(legend).to_have_count(len(report["models"]) - 2)
+            chart = page.locator("#calibration")
+            image = chart.evaluate("el => el.toDataURL()")
+            full.click()
+            expect(full).to_have_attribute("aria-pressed", "true")
+            expect(zoomed).to_have_attribute("aria-pressed", "false")
+            expect(legend).to_have_count(len(report["models"]))
+            expect(calibration_rows).to_have_count(groups)
+            assert chart.evaluate("el => el.toDataURL()") != image
+            zoomed.click()
+            expect(zoomed).to_have_attribute("aria-pressed", "true")
+            expect(full).to_have_attribute("aria-pressed", "false")
+            expect(calibration_rows).to_have_count(groups)
+            assert chart.evaluate("el => el.toDataURL()") == image
+        else:
+            expect(range_controls).to_be_hidden()
         assert proprietary_rows.count() == 1, sport
         pro_link = scores.locator('[data-model="racerank-pro"] th a')
         expect(pro_link).to_have_text("RaceRank Pro")
@@ -182,6 +208,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
 
     page.set_input_files("#league-input", archive.value.path())
     page.wait_for_selector("text=Comparison complete.")
+    expect(page.locator("#calibration-scale")).to_be_hidden()
     expect(timeline).to_be_hidden()
     assert proprietary_rows.count() == 0
     browser.close()

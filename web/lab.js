@@ -1,5 +1,6 @@
 import {initLeague} from "./league.js";
 import {exampleBundlePath, exampleReportFiles} from "../lib/example-reports.js";
+import {calibrationView} from "../lib/calibration.js";
 
 const $ = id => document.getElementById(id);
 const raceRankRed = "#b42336";
@@ -95,10 +96,7 @@ function definition(term, value) {
   div.append(node("dt", term), node("dd", value));
   return div;
 }
-// Aggregate-only models have scores but no calibration to plot.
-const calibratedModels = models => models.filter(model => model.evaluation.calibration.length);
 const isChess = report => report?.protocol.outcomes === "chess-wdl";
-const accuracyFloor = report => isChess(report) ? 1 / 3 : 0.5;
 
 // The zoomed scale ends at the best score and starts below the worst one, so
 // every model keeps a visible bar. It always covers at least five points.
@@ -145,11 +143,9 @@ function drawCalibration(report) {
   ctx.scale(dpr, dpr);
   const left = 58, right = width - 18, top = 17, bottom = height - 34;
   const chess = isChess(report);
-  const floor = accuracyFloor(report);
-  const minimum = Math.min(floor, ...report.models.flatMap(model => model.evaluation.calibration.filter(b => b.pairs).map(b => b.accuracy)));
-  const yMin = Math.floor(minimum * 10) / 10;
-  const X = n => left + (right - left) * (n - floor) / (1 - floor);
-  const Y = n => bottom - (bottom - top) * (n - yMin) / (1 - yMin);
+  const {series, x, y} = report.chart;
+  const X = n => left + (right - left) * (n - x.min) / (x.max - x.min);
+  const Y = n => bottom - (bottom - top) * (n - y.min) / (y.max - y.min);
   const line = (x1, y1, x2, y2) => {
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -160,13 +156,15 @@ function drawCalibration(report) {
   ctx.fillStyle = "#4d5d70";
   ctx.strokeStyle = "#dce3eb";
   ctx.textAlign = "right";
-  for (let i = Math.round(yMin * 10); i <= 10; i++) {
-    const y = Y(i / 10);
-    line(left, y, right, y);
-    ctx.fillText(i * 10 + "%", left - 7, y + 4);
+  for (let tick = y.min; tick <= y.max; tick += y.step) {
+    line(left, Y(tick), right, Y(tick));
+    ctx.fillText(tick + "%", left - 7, Y(tick) + 4);
   }
   ctx.textAlign = "center";
-  for (let i = Math.ceil(floor * 10); i <= 10; i++) ctx.fillText(i * 10 + "%", X(i / 10), bottom + 16);
+  const dx = (right - left) * x.step / (x.max - x.min) < 31 ? 2 * x.step : x.step;
+  for (let tick = Math.ceil(x.min / dx) * dx; tick <= x.max; tick += dx) {
+    ctx.fillText(tick + "%", X(tick), bottom + 16);
+  }
   ctx.fillText(chess ? "Confidence in picked outcome" : "Predicted favorite win rate", (left + right) / 2, height - 2);
   ctx.save();
   ctx.translate(11, (top + bottom) / 2);
@@ -175,25 +173,29 @@ function drawCalibration(report) {
   ctx.restore();
   ctx.strokeStyle = "#8995a5";
   ctx.setLineDash([4, 4]);
-  line(X(floor), Y(floor), X(1), Y(1));
-  chartLines = calibratedModels(report.models).map((model, index) => ({
-    id: model.id, color: colorFor(model.id, index), pattern: modelStyles.get(model.id)?.pattern,
-    points: model.evaluation.calibration.filter(bin => bin.pairs).map(bin => ({x: X(bin.confidence), y: Y(bin.accuracy)})),
+  line(X(x.min), Y(x.min), X(x.max), Y(x.max));
+  chartLines = series.map(({id, runs}, index) => ({
+    id, color: colorFor(id, index), pattern: modelStyles.get(id)?.pattern,
+    runs: runs.map(run => run.map(bin => ({x: X(bin.confidence * 100), y: Y(bin.accuracy * 100)}))),
   }));
   const ordered = [...chartLines].sort((a, b) => Number(a.id === highlightedModel) - Number(b.id === highlightedModel));
-  for (const {id, color, pattern, points} of ordered) {
+  for (const {id, color, pattern, runs} of ordered) {
     const highlighted = id === highlightedModel;
     ctx.globalAlpha = highlightedModel && !highlighted ? 0.2 : 1;
     ctx.strokeStyle = ctx.fillStyle = color;
     ctx.lineWidth = highlighted ? 3.5 : 2;
     ctx.setLineDash(linePatterns[pattern] ?? []);
-    ctx.beginPath();
-    points.forEach(({x, y}, index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.stroke();
-    for (const {x, y} of points) {
-      ctx.beginPath();
-      ctx.arc(x, y, highlighted ? 4.5 : 3, 0, 2 * Math.PI);
-      ctx.fill();
+    for (const points of runs) {
+      if (points.length > 1) {
+        ctx.beginPath();
+        points.forEach(({x, y}, index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.stroke();
+      }
+      for (const {x, y} of points) {
+        ctx.beginPath();
+        ctx.arc(x, y, highlighted ? 4.5 : 3, 0, 2 * Math.PI);
+        ctx.fill();
+      }
     }
   }
 }
@@ -206,7 +208,7 @@ function updateHighlight() {
   }
   if (active === highlightedModel) return;
   highlightedModel = active;
-  drawCalibration(current);
+  if (current) drawCalibration(current);
 }
 
 function renderCalibrationLegend(models) {
@@ -245,10 +247,33 @@ function renderCalibrationLegend(models) {
   }));
 }
 
+function renderCalibration(report, zoomed = true) {
+  const chess = isChess(report);
+  report.chart = calibrationView(report.models, {chess, zoomed});
+  $("calibration-scale").hidden = !chess;
+  $("calibration").setAttribute("aria-describedby", chess ? "calibration-help calibration-note" : "calibration-help");
+  $("calibration-note").textContent = report.chart.zoomed
+    ? "Rating models only, with at least 10 games per dot. Full range includes smaller groups and both baselines."
+    : "All groups and baselines. Dots with fewer than 10 games stand alone.";
+  for (const button of $("calibration-scale").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.range === (report.chart.zoomed ? "zoomed" : "full")));
+  }
+  renderCalibrationLegend(report.chart.series);
+  drawCalibration(report);
+}
+
+for (const button of $("calibration-scale").querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    if (current && isChess(current) && button.getAttribute("aria-pressed") !== "true") {
+      renderCalibration(current, button.dataset.range === "zoomed");
+    }
+  });
+}
+
 function chartModelAt(x, y) {
   let bestDistance = 8;
   let nearest;
-  for (const {id, points} of chartLines) {
+  for (const {id, runs} of chartLines) for (const points of runs) {
     for (const [index, point] of points.entries()) {
       const previous = points[Math.max(0, index - 1)];
       const dx = point.x - previous.x, dy = point.y - previous.y;
@@ -394,8 +419,7 @@ function renderModelComparison(report) {
   const chess = isChess(report);
   report.scores = chess ? report.models : [...report.models, coinFlip];
   renderScores(report.scores);
-  renderCalibrationLegend(calibratedModels(report.models));
-  drawCalibration(report);
+  renderCalibration(report);
   const headings = chess ? ["Model", "Confidence in picked outcome", "Actual outcome accuracy", "Games"]
     : ["Model", "Predicted win rate", "Actual win rate", "Pairs"];
   table("calibration-table", headings, report.models.flatMap(model =>
@@ -451,7 +475,7 @@ function render(source, sport) {
   $("race-score-method").hidden = chess;
   $("chess-score-method").hidden = !chess;
   $("calibration-help").textContent = chess
-    ? "Each dot groups predictions with similar confidence for their most likely outcome. The dashed line marks where that confidence matches the percentage of correct predictions."
+    ? "Each dot groups games where the model gave similar odds to its top pick. On the dashed line, those odds match how often it was right."
     : "Each dot groups predictions with similar odds. If favorites given an 80% chance won 80% of the time, the dot lands on the dashed line. Above the line, the model was too cautious. Below it, the model was too confident.";
   $("calibration").setAttribute("aria-label", chess ? "Confidence in picked outcome and actual accuracy" : "Predicted and actual favorite win rates");
   $("dashboard").hidden = false;

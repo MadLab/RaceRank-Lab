@@ -214,6 +214,12 @@ dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .timeline-phases dd, .timeline-note { color: var(--muted); font-size: 12px; font-weight: 400; }
 .timeline-note { margin-top: 9px; }
 .panel-head p { margin-top: 5px; }
+#calibration-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+#calibration-scale [role="group"] { display: flex; background: var(--page); border-radius: 7px; padding: 2px; }
+#calibration-scale button { background: transparent; border-color: transparent; padding: 5px 10px; font-size: 13px; }
+#calibration-scale button:hover { color: var(--accent); }
+#calibration-scale [aria-pressed="true"] { background: var(--surface); border-color: #b9c6d6; color: var(--accent); }
+#calibration-note { flex: 1 1 230px; }
 .plot { width: 100%; height: 230px; }
 canvas { display: block; width: 100%; height: 100%; }
 .legend { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 10px; }
