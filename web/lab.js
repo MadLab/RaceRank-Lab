@@ -23,7 +23,6 @@ const modelStyles = new Map([
   ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
   ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
-  ["racerank-pro-chess", {label: "RaceRank Pro · Chess", color: proprietaryBlack, access: "Proprietary", source: "#racerank-pro"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
   ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
   ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
@@ -285,9 +284,11 @@ function renderRace() {
   ]));
 }
 
+const raceField = race => Object.values(race.racers)[0];
+
 function listRaces() {
   const racer = $("racer").value;
-  const races = current.races.filter(row => !racer || row.racers[current.models[0].id].some(r => r.id === racer));
+  const races = current.races.filter(row => !racer || raceField(row).some(r => r.id === racer));
   races.sort((a, b) => b.disagreement - a.disagreement || a.day - b.day);
   $("race").replaceChildren(...races.map(row => opt(row.id, row.id + " · day " + row.day)));
   renderRace();
@@ -418,10 +419,11 @@ function render(source, sport) {
   if (sourceUrl) sourceLink.href = sourceUrl;
   else sourceLink.removeAttribute("href");
   $("comparison-source").hidden = !sourceUrl;
-  $("racerank-pro").hidden = !report.models.some(model => model.id.startsWith("racerank-pro"));
+  const hasRaceRankPro = report.models.some(model => model.id === "racerank-pro");
+  $("racerank-pro").hidden = !hasRaceRankPro;
   const earlier = integer.format(report.dataset.usable - report.protocol.evaluationRaces);
   const scored = integer.format(report.models[0].evaluation.races);
-  const chessOutcomes = chess ? report.models[0].evaluation.outcomes : undefined;
+  const chessOutcomes = chess ? report.models.find(model => model.evaluation.outcomes).evaluation.outcomes : undefined;
   $("coverage").textContent = chess
     ? `The models started with ${earlier} earlier games. We scored ${scored} games in November 2026, including ${integer.format(chessOutcomes.draw)} draws (${pct(chessOutcomes.draw / report.protocol.evaluationRaces)}).`
     : sport === "f1"
@@ -430,23 +432,22 @@ function render(source, sport) {
   renderModelComparison(report);
   const protocol = chess ? [
     definition("Dataset", "Lichess Broadcasts, July–November 2026. Classical games with two FIDE IDs and published ratings of at least 2300."),
-    definition("What the models learned from", "Previous game results. Bradley–Terry counted draws as half-wins. SpringRank, Whole-History Rating and KickScore updated ratings on decisive games. The 11 open models used the same calibration method for draws and White’s advantage, fitted on September–October games."),
+    definition("What the models learned from", "Previous game results. Bradley–Terry counted draws as half-wins. SpringRank, Whole-History Rating and KickScore updated ratings on decisive games. All rating models used the same calibration method for draws and White’s advantage, fitted on September–October games."),
     definition("How predictions were tested", "Forecast every game on a date before processing any result from that date."),
     definition("Scored outcomes", `${integer.format(chessOutcomes.white)} White wins, ${integer.format(chessOutcomes.draw)} draws, ${integer.format(chessOutcomes.black)} Black wins`),
-    definition("Models tested", "11 open rating models, RaceRank Pro and two baselines, each scored on every game."),
+    definition("Models tested", `11 open rating models${hasRaceRankPro ? ", RaceRank Pro," : ""} and two baselines, all scored on the same games using the Lab’s win, draw and loss scoring.`),
   ] : [
     definition("Dataset", report.dataset.label),
-    definition("What the models learned from", sport === "f1" || sport === "rc" ? "Race history with model-specific preprocessing"
-      : (report.protocol.training === "each-main" ? "Separate finals when available" : "Results")
+    definition("What the models learned from", (report.protocol.training === "each-main" ? "Separate finals when available" : "Earlier finishing orders in the same rating pool")
         + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
-    definition("How predictions were tested", "Predicted later races before seeing their results"),
+    definition("How predictions were tested", "Predicted every race on a date before using any results from that date"),
     definition("Head-to-head predictions scored", integer.format(report.models[0].evaluation.pairs)),
   ];
   $("protocol").replaceChildren(...protocol);
   const hasRaces = report.races?.length > 0;
   $("explorer").hidden = !hasRaces;
   if (hasRaces) {
-    const names = new Set(report.races.flatMap(row => row.racers[report.models[0].id].map(r => r.id)));
+    const names = new Set(report.races.flatMap(row => raceField(row).map(r => r.id)));
     $("racer").replaceChildren(opt("", "All racers"), ...[...names].sort((a, b) => a.localeCompare(b)).map(name => opt(name, name)));
     listRaces();
   }

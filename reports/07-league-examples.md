@@ -1,33 +1,40 @@
 # Real-data benchmarks
 
-RaceRank Lab compares models on a specific set of results. These examples show why it helps to run the comparison on the league you want to predict.
+Which model picks the winner most often? Which gives the best odds? The answers can differ. In Formula 1, Whole-History Rating made the most correct picks. Glicko-2 had the lowest log loss.
 
-| Competition | Results used | Later results scored | Most correct picks | Lowest log loss |
+| Competition and scores | Results used | Scored | Highest accuracy | Lowest log loss |
 | --- | ---: | ---: | --- | --- |
-| Formula 1, 2026 | 422 Grands Prix from 2006–2026 | 23 | RaceRank Pro, 80.90% | RaceRank Pro, 0.4282 |
-| RC Racing | 1,332 class results | 252 | RaceRank Pro, 70.23% | RaceRank Pro, 0.5848 |
-| World Rowing Championships, men's single sculls | 151 races | 41 | RaceRank Pro, 75.33% | RaceRank Pro, 0.5038 |
-| 3×3 Speedcubing, championship finals | 24 finals | 6 | RaceRank Pro, 66.55% | RaceRank Pro, 0.6139 |
-| 1,500 m Speed Skating, World Cup Division A | 55 races | 18 | RaceRank Pro, 76.12% | RaceRank Pro, 0.4924 |
-| Speed Climbing, World Cup qualification | 32 fields | 8 | RaceRank Pro, 80.79% | RaceRank Pro, 0.4351 |
-| 100 m Sprinting, National Athletics League | 251 fields | 61 | RaceRank Pro, 72.30% | RaceRank Pro, 0.5159 |
-| 50 m freestyle, International Swimming League | 40 fields | 14 | RaceRank Pro, 85.12% | Whole-History Rating, 0.3236 |
+| [RC Racing](rc-tuned.json) | 1,332 | 252 | RaceRank Pro, 69.33% | RaceRank Pro, 0.5960 |
+| [Formula 1, 2026](f1-2026.json) | 422 | 23 | Whole-History Rating, 80.39% | Glicko-2, 0.4377 |
+| [Speed Climbing](climbing.json) | 32 | 8 | RaceRank Pro, 81.52% | RaceRank Pro, 0.4191 |
+| [1,500 m Speed Skating](skating.json) | 55 | 18 | RaceRank Pro, 75.88% | Field-weighted Elo, 0.4932 |
+| [World Rowing](rowing.json) | 151 | 41 | Glicko-2 and RaceRank Pro, 74.59% | RaceRank Pro, 0.5251 |
+| [3×3 Speedcubing](cubing.json) | 24 | 6 | RaceRank Pro, 66.81% | RaceRank Pro, 0.6278 |
+| [100 m Sprinting](sprinting.json) | 251 | 61 | RaceRank Pro, 70.06% | Bradley–Terry, 0.5707 |
+| [50 m Freestyle](swimming.json) | 40 | 14 | KickScore, 84.86% | RaceRank Pro, 0.3107 |
+| [Classical chess](chess.json) | 2,045 | 490 | TrueSkill, 55.71% | Whole-History Rating, 0.9900 |
 
-Within each competition, all models predict the same later finishing orders. For rowing, speedcubing, speed skating, speed climbing, sprinting, and swimming, the earliest 40% of race days initialize the ratings, the next 35% tune the open models with multiple candidates, and the rest score their predictions. A higher accuracy means a model more often favored the racer who finished ahead. A lower log loss means it assigned better odds to the outcomes.
+## Reading the scores
 
-RaceRank Pro is proprietary. Some versions used additional discipline-specific inputs. The scores compare predictions on the same events, so differences may reflect both the inputs and the model.
+Each racing prediction asks which of two classified competitors will finish ahead. We average the comparisons within a race, then give every race equal weight. We skip tied finishes when scoring. An even prediction earns half credit. Chess scores three possible outcomes per game, including draws.
 
-- **RC Racing.** The test uses RC classes from one private anonymized archive. We fixed every open model’s settings before the final 20% of race days and scored 11,292 head-to-head predictions. RaceRank Pro led on accuracy, log loss, and Brier score. [Aggregate results](rc-tuned.json) · [Earlier open-model comparison](rc.json)
-- **Formula 1.** For the open models, we used the 2006–2017 races to initialize ratings and 2018–2022 for development. The models then updated chronologically and scored the 23 Grands Prix in 2026. Every open model drew from the same F1DB source and used information available before each prediction. The test scores 3,580 comparisons among classified finishers. Across this single season, RaceRank Pro led on accuracy, log loss, and Brier score. [2026 aggregate results](f1-2026.json) · [Archived 2006–2025 comparison](f1.json)
-- **Rowing.** Among open models, Bradley–Terry had the highest accuracy and narrowly led TrueSkill on Brier score. KickScore had the lowest log loss. The 41 scored races cluster within championship editions, and many fields share athletes. [Aggregate results](rowing.json)
-- **Speedcubing.** Among open models, RaceRank and Glicko-1 tied on accuracy across the six scored finals. Their log loss differed by about 0.00003 across 930 pairwise predictions. [Aggregate results](cubing.json) · [World Cube Association source](https://www.worldcubeassociation.org/export/results)
-- **Speed skating.** The test scores 3,304 pairwise predictions across 18 later World Cup Division A races. Among open models, Glicko-2 had the highest accuracy. Field-weighted Elo had the lowest log loss and Brier score. [Aggregate results](skating.json) · [ISU source](https://live.isuresults.eu/)
-- **Speed climbing.** The test scores 10,280 pairwise predictions across eight later qualification fields. Among open models, Elo-MMR narrowly led field-weighted Elo on accuracy, log loss, and Brier score. The sample uses qualification rankings for athletes with valid timed ascents. [Aggregate results](climbing.json) · [World Climbing calendar](https://www.worldclimbing.com/calendar)
-- **100 m sprinting.** The test scores 1,006 pairwise predictions across five meet days between August 2025 and September 2026. Among open models, Whole-History Rating led on accuracy. Bradley–Terry had the lowest log loss and Brier score. The models update men's and women's fields separately using finishing places. Thirty-four of the 285 official fields were omitted because their ranked finishers could not all be matched to distinct athlete IDs and recorded times. [Aggregate results](sprinting.json) · [National Athletics League results](https://data.opentrack.run/en-gb/o/GBR/NAL/)
-- **50 m freestyle swimming.** The test scores 385 pairwise predictions across 14 individual fields on five later dates in the 2020 season. Models learn separately from the men's and women's results, and forecasts for the same date all use ratings from before that date. Among open models, KickScore led on accuracy. Whole-History Rating had the lowest log loss and Brier score. [Aggregate results](swimming.json) · [International Swimming League archive](https://isl.global/archives)
+Compare models within a row. The sports differ in field size, repeat participation and how much history the models have. Six speedcubing finals contain 930 comparisons, but many involve the same competitors. Small leads can change with the next event.
 
-The standalone Glicko-2 entry uses its standard rating defaults, equal-weight head-to-head outcomes, and calendar-week updates. RaceRank is a separate entry with its own field weights, newcomer priors, and probability rules. The Lab estimates outcome probabilities from each model’s predicted field. Each race contributes equal weight to the headline scores.
+## What the models saw
 
-SpringRank, Whole-History Rating and KickScore are precomputed for all eight racing examples and score the same evaluation fields as the other models. Each fits strictly earlier results before each day’s forecasts. The reports record the number of capped fits. KickScore reached its cap in one of 185 RC fits. [SpringRank and Whole-History Rating settings](../tools/offline/README.md) · [KickScore settings](../tools/kickscore/README.md)
+Every model predicts the same fields before learning any results from that date. The models can learn from a scored result when predicting later dates. These are retrospective comparisons.
 
-[Run a league comparison on RaceRank Lab](https://madlab.github.io/RaceRank-Lab/#test) · [Sources and reproduction](../data/README.md)
+- **Climbing, skating, rowing, speedcubing, sprinting and swimming** use the earliest 40% of dates for initial ratings, the following 35% for choosing settings and the remaining dates for scoring.
+- **Formula 1** uses 2006–2017 for initial ratings and 2018–2022 for development. Ratings continue to update through 2025. The 23 Grands Prix in 2026 provide 3,580 scored comparisons.
+- **RC racing** scores the final 20% of dates across separate class pools. We reconstructed the private archive and reran every model on the same 11,292 scored comparisons. The field counts match the earlier archive, but some forecasts differ. Treat this as a new replay.
+- **Chess** uses July–August 2026 for initial ratings. Every rating model uses the same formula for White’s advantage and draw probability, fitted separately on September–October. The 490 November games include 270 draws. Always predicting a draw gets 55.10% right.
+
+## Model settings
+
+Glicko-2 uses the standalone defaults and equal-weight comparisons. Each race updates the ratings. Simultaneous fields in a rating period share opening ratings. The Lab averages the two directional forecasts. The open RaceRank model uses its own field weights and newcomer settings.
+
+RaceRank Pro is a proprietary model. Its precomputed scores use earlier results in each rating pool. For each racing sport, we selected a multiplier for the log odds from 0.8, 0.9, 1, 1.1 and 1.2 by lowest development log loss. This changes confidence while preserving the predicted winner. We fixed that multiplier before scoring. RC used the dates between the 40% and 80% cutoffs. Chess uses the same three-outcome calibration as the other rating models.
+
+RC and chess use the JavaScript versions of Whole-History Rating and KickScore. The other examples use the Python references. In the RC replay, KickScore reached the iteration limit in 5 of 185 fits. The forecasts from those fits are included. Each linked report records its model versions and scores.
+
+[Run a comparison](https://madlab.github.io/RaceRank-Lab/#test) · [Data and preparation](../data/README.md) · [History model settings](../tools/offline/README.md) · [KickScore settings](../tools/kickscore/README.md) · [Earlier RC comparison](rc.json) · [Earlier Formula 1 comparison](f1.json)

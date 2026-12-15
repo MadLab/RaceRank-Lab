@@ -1,25 +1,12 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {Player, rate} from "@madlab/glicko2";
 import {benchmark, replay} from "../lib/benchmark.js";
 import {bradleyTerry} from "../lib/bradley-terry.js";
 import {buildSeason} from "../lib/write-orr.js";
 import {readDataset} from "../lib/dataset.js";
-import {standardGlicko2} from "../lib/standard-glicko2.js";
 import {leagueModels} from "../lib/models.js";
 import {compareKickScore} from "../lib/kickscore.js";
 import {parseDataset} from "../lib/race-data.js";
-
-test("standard Glicko-2 batches a week without RaceRank weighting or priors", () => {
-  const model = standardGlicko2();
-  const finish = [{id: "A", place: 1}, {id: "B", place: 2}, {id: "C", place: 3}];
-  model.observe(finish, "2026-01-05");
-  assert.equal(model.snapshot(finish, "2026-01-10").predicts("A", "B"), 0.5);
-  assert.equal(model.rating("A", "2026-01-10"), 1500);
-  const expected = rate(new Player(), [{opponent: new Player(), score: 1}, {opponent: new Player(), score: 1}]);
-  assert.equal(model.rating("A", "2026-01-12"), expected.rating);
-  assert.equal(model.rating("new racer", "2026-01-12"), 1500);
-});
 
 test("league comparison scores RaceRank and standard Glicko-2 on the same real fields", async () => {
   const dataset = await readDataset(new URL("../data/examples/f1-recent.orr.zip", import.meta.url));

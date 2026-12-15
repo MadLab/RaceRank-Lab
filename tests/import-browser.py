@@ -28,6 +28,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     browser = driver.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page()
     page.goto(f"http://127.0.0.1:{server.server_port}/")
+    scores = page.locator(".score-chart tbody")
+    proprietary_rows = scores.locator("th", has_text="RaceRank Pro")
     page.click("#csv-toggle")
     page.click("#sample")
     page.wait_for_selector("text=16 races · ORR 0.6 validated")
@@ -78,12 +80,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.set_input_files("#league-input", archive.value.path())
     page.wait_for_selector("text=Fictional Kart League · 16 races across 16 race days")
     assert ranking() == result
+    page.wait_for_selector("text=Comparison complete.")
+    assert proprietary_rows.count() == 0
+    assert not page.is_visible("#racerank-pro")
     page.reload()
     page.click("#try-kart")
     page.wait_for_selector("text=Comparison complete.")
     assert not page.is_checked("#forecast-details")
     assert not page.is_visible("#explorer")
     assert ranking() == result
+    assert proprietary_rows.count() == 0
+    assert not page.is_visible("#racerank-pro")
+    glicko_accuracy = scores.locator('[data-model="standard-glicko2"] .accuracy-reading strong')
+    assert glicko_accuracy.inner_text() == "80.00%"
     page.check("#forecast-details")
     page.wait_for_selector("#explorer")
     page.click('label:has(input[value="f1"])')
@@ -91,5 +100,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert page.is_checked('input[value="f1"]')
     assert not page.is_checked("#forecast-details")
     no_forecasts()
+
+    examples = page.locator('input[name="dataset"]')
+    assert examples.count() == 9
+    for example in examples.all():
+        sport = example.get_attribute("value")
+        page.locator(f'label:has(input[name="dataset"][value="{sport}"])').click()
+        page.wait_for_selector('#dashboard[aria-busy="false"]')
+        assert not page.is_visible("#error"), sport
+        assert proprietary_rows.count() == 1, sport
+        assert scores.locator('[data-model="racerank-pro"] th a').inner_text() == "RaceRank Pro", sport
     browser.close()
     server.shutdown()

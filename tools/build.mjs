@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 import {exampleBundlePath, exampleReportFiles} from "../lib/example-reports.js";
+import {checkExample} from "./check-example.mjs";
 
 const root = new URL("../", import.meta.url);
 const site = new URL("_site/", root);
@@ -33,6 +34,7 @@ for (const name of names) {
   if (summary.races !== undefined || summary.dataset.sha256 !== undefined) {
     throw new Error(`${name} must use aggregate-only output.`);
   }
+  if (Object.values(exampleReportFiles).includes(name)) checkExample(summary);
   summaries.set(name, summary);
   await copyFile(input, new URL(`${name}.json`, reports));
 }

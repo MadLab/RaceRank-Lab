@@ -103,7 +103,7 @@
           <span id="kickscore-status" role="status" tabindex="-1"></span>
         </div>
         <p class="model-note" id="comparison-source" hidden><a id="comparison-source-link"></a></p>
-        <p class="model-note" id="racerank-pro" hidden>RaceRank Pro is a proprietary model from <a href="https://racingrank.com/">RacingRank</a>. Some published comparisons used additional inputs specific to the sport. The model is unavailable for uploaded seasons.</p>
+        <p class="model-note" id="racerank-pro" hidden>RaceRank Pro scores are precomputed for these examples using earlier results from each sport. Uploaded seasons run the open models on your device. <a href="https://github.com/MadLab/RaceRank-Lab/blob/main/reports/07-league-examples.md#model-settings">Model settings</a></p>
         <details>
           <summary>How the scores are calculated</summary>
           <div id="race-score-method">
@@ -159,7 +159,7 @@
               </div>
               <div>
                 <dt>Whole-History Rating</dt>
-                <dd>Estimates how racers’ strengths change over time. The published racing comparisons use the Python reference. Chess and your results use the JavaScript port.
+                <dd>Estimates how racers’ strengths change over time. RC racing, chess and uploaded seasons use the JavaScript port. The other examples use the Python reference.
                   <span class="model-sources"><a href="https://github.com/pfmonville/whole_history_rating/tree/83ea2af052818facd8444d57c13d47f776487971">Python reference</a> · <a href="https://github.com/MadLab/whole-history-rating-js/tree/a1856170665f356956caf31fe5a891eed93d155f">JavaScript port</a></span>
                 </dd>
               </div>
@@ -171,20 +171,20 @@
               </div>
               <div>
                 <dt>KickScore</dt>
-                <dd>Estimates time-varying racer skill with a Gaussian process. The published racing examples use the Python reference. Chess uses the JavaScript port, which you can also run on your own results.
+                <dd>Estimates time-varying racer skill with a Gaussian process. RC racing, chess and uploaded seasons use the JavaScript port. The other examples use the Python reference.
                   <span class="model-sources"><a href="https://github.com/lucasmaystre/kickscore/tree/078898901de05740c83864416c397929517c2264">Python reference</a> · <a href="https://github.com/MadLab/kickscore-js">JavaScript port</a></span>
                 </dd>
               </div>
               <div>
                 <dt>Glicko-2</dt>
-                <dd>Uses the standalone implementation with its published defaults, equal-weight head-to-head results, and one update per calendar week.
+                <dd>Uses the standalone implementation with its published defaults and equal-weight head-to-head results. Each race is one rating period. Simultaneous fields in the same rating pool share that period.
                   <span class="model-sources"><a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 source</a></span>
                 </dd>
               </div>
               <div>
                 <dt>RaceRank</dt>
                 <dd>Uses Glicko-2 with RaceRank’s field weights, newcomer settings, and probability rules.
-                  <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/6cc6c8dfe97013bf8c1b410bcb71c232f9f23953/js/algorithm.js">RaceRank 0.5.0 source for new comparisons</a> · <a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 source for archived benchmarks</a> · <a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 0.2.0 source</a></span>
+                  <span class="model-sources"><a href="https://github.com/MadLab/RaceRank/blob/6cc6c8dfe97013bf8c1b410bcb71c232f9f23953/js/algorithm.js">RaceRank 0.5.0 source</a> · <a href="https://github.com/MadLab/RaceRank/blob/8ef7a81859094da9a9fa3be338f39af1f5a203a1/js/racerank.js">RaceRank 0.2.0 source for archived benchmarks</a> · <a href="https://github.com/MadLab/glicko2/blob/v0.2.0/js/glicko2.js">Glicko-2 0.2.0 source</a></span>
                 </dd>
               </div>
               <div>
