@@ -18,7 +18,7 @@ Open a collection and choose **Download RaceRank season** or run the following c
 npm run rank -- data/sample.orr.zip --output ranked.season.orr.json
 ```
 
-Open the resulting season JSON in the ORR viewer. The Lab replays each class with the installed RaceRank defaults through the last usable date. One usable race is sufficient. The export adds ratings to a copy of the season and preserves existing standings. It includes participant names and callsigns when available, so review it before sharing. The comparison uses a separate evaluation and tuning process.
+Open the resulting season JSON in the ORR viewer. The Lab replays each class with the installed RaceRank defaults through the last usable date. One usable race is sufficient. The default export orders competitors by raw rating. The export adds ratings to a copy of the season and preserves existing standings. It includes participant names and callsigns when available, so review it before sharing. The comparison uses a separate evaluation and tuning process.
 
 ## Run a comparison locally
 
@@ -29,7 +29,7 @@ npm ci
 npm run compare -- data/sample.orr.zip --league --output report.json
 ```
 
-Add `--summary` to publish aggregate findings. To run the comparison in your browser, select your local files using **Open ORR season** on the Lab page.
+Results are aggregate by default. Add `--details` for race-level analysis. To run the comparison in your browser, select your local files using **Open ORR season** on the Lab page.
 
 ## Try a season
 
@@ -45,7 +45,7 @@ The importer runs on your device. Its only handoff is an ORR collection file, pr
 
 ## Bring your own results
 
-Use a collection ZIP containing one season and its races, or select a season file and its race files together. The Lab accepts ORR 0.4 and 0.5. Overlapping series do not add extra copies of a round to a benchmark. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
+Use a collection ZIP containing one season and its races, or select a season file and its race files together. The examples use ORR 0.6. Overlapping series do not add extra copies of a round to a benchmark. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
 
 The Lab uses `open-race-record` for ORR validation and season archives. ZIPs support up to 4,094 races and 64 MiB compressed and expanded. The build copies the lazy-loaded importer from `csv-to-orr/element`. Only converted ORR files enter the Lab.
 
@@ -56,13 +56,38 @@ node tools/compare.mjs league.season.orr.json races/*.orr.json --league
 - Link each completed round's `event` to a race's `event.id`. A race can serve multiple rounds if each names a disjoint set of classes and the orders identify their classes. Planned, cancelled and moved rounds are skipped. A missing completed race stops the comparison. ZIP manifests use local paths and SHA-256 checksums. The Lab never downloads linked files.
 - Use at least five different days with two or more placed participants per field. The race date takes precedence over the round date. All races on one day use the same pre-race ratings.
 - Give each placed participant a stable `ref` such as `club:47`. Local IDs may change between races. Names are optional. The Lab cannot infer identity from a reused ID or a similar name.
-- Keep class IDs consistent across rounds. Each class has its own ratings. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. It does not infer results from championship points. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. A repeated ref keeps its best place.
+- Keep class IDs consistent across rounds. Each class has its own ratings. The Lab uses participant `finish` orders, falling back to `official`, and ignores superseded tables. It does not infer results from championship points. Ties share a position. DNS, DQ, NC and unplaced entries are skipped. Each placed ref must be unique within its classification.
 - The CLI can use `qualifying` orders with `--qualifying`. The Lab's optional ORR extensions preserve data for specific studies. `x-lab-field` pairs orders for separate fields within a class, `x-lab-main` groups entries for split training, `x-lab-rated` controls inclusion with `--rated-only`, and `x-lab-practice` marks practice races. Chess uses `x-lab-side` for white and black. `x-lab-source` and `x-lab-synthetic` document source and generator settings.
 - Reports remain JSON. The benchmark tests predictions of later finishes. Season scoring rules, championship points and dropped rounds do not alter those finishes.
 
-Use `--summary` to write aggregate results without the dataset fingerprint or any race and racer details. The historical archive input stays private. Only its aggregate report is in this repository.
+Use `--details` only for a local report when you want to inspect the individual forecasts.
+
+## Test your own rating model
+
+From a local checkout, use the research module to compare policies on the same ORR season. The example assumes you have supplied a model and a selected ORR collection.
+
+```js
+import {prepareStudy} from "@madlab/racerank-lab/research";
+
+const study = prepareStudy(source, {pools: {pro: "open", sport: "open"}});
+const run = study.run(model, {}, {captureStandings: true});
+const comparison = run.compare([
+  {id: "rating", score: row => row.rating},
+  {id: "conservative", score: row => row.rating - row.uncertainty},
+]);
+```
+
+The pool mapping shares model state across classes. Each field still has its own finish order. Omit the mapping to rate classes independently. The default evaluation starts about three quarters of the way through the race days. Set `evaluateFrom` to choose a later race day after at least one training day. You can include either speed or qualifying as secondary evidence.
+
+If your engine has already selected the eligible ORR results, call `prepareStudy(source, {selected: true, practiceEvents: ["practice-01"]})`. This mode ignores embedded `x-lab-*` settings and pairs orders by event, class and optional ORR `field`. List each practice event ID once, or omit the list for an all-competition season. Unknown IDs and a second eligibility filter (`ratedOnly: true`) are rejected.
+
+The Lab calls `model.create(params)` once per pool. Its `snapshot(lineup, date)` returns a `predicts(a, b)` function for the probability that a beats b. Provide `standing(id)` for score comparisons. The example expects a rating and uncertainty in that state. The Lab takes all forecasts for a day before calling `observe(field, date, race)` with the day's outcomes.
+
+Read `run.evaluation` for forecast metrics. Calling `run.compare` again reuses the saved standings. It measures how often each score orders pairs correctly, giving equal weight to each race. The optional `rankSeason(source, {method, score})` export lets you describe and apply your own display score when exporting a season.
 
 ## Run a saved study
+
+[Compare interpretations](studies/interpretations.md) to test different divisions, corrections or weights against the same finishes.
 
 Use a [study recipe](studies/README.md) to compare rules over the same ORR inputs. Save the report and replay it to verify the inputs, model versions and results.
 

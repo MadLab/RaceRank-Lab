@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "field-weight-v1",
+  "question": "How does the weight of a larger field affect predictions for first meetings and repeat opponents?",
+  "blockDays": 2,
+  "cases": [
+    {"id": "square-root", "settings": {"fieldExponent": 0.5}},
+    {"id": "equal", "settings": {"fieldExponent": 1}},
+    {"id": "per-opponent", "settings": {"fieldExponent": 0}}
+  ]
+}

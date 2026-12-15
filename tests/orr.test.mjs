@@ -110,8 +110,8 @@ test("short seasons rank without benchmarking or modifying published standings",
   assert.throws(() => parseDataset(source), /five/);
 });
 
-test("the npm converter defaults to ORR 0.5 and both versions give identical fields", async () => {
-  const {readCSV, convert, downloadData} = await import("csv-to-orr");
+test("the converter preserves the calendar and comparable results", async () => {
+  const {readCSV, convert, downloadData, defaultOrrVersion} = await import("csv-to-orr");
   const rows = ["Date,Racer ID,Name,Place"];
   for (let day = 1; day <= 5; day++) {
     rows.push(`2026-02-0${day},club:a,Ada,1`, `2026-02-0${day},club:b,Bea,2`);
@@ -120,15 +120,11 @@ test("the npm converter defaults to ORR 0.5 and both versions give identical fie
   const result = convert(csv);
   const {data} = await downloadData(result, "season");
   const source = await archive(data);
-  assert.equal(source.season.orr, "0.5");
+  assert.equal(source.season.orr, defaultOrrVersion);
   assert.equal(source.season.calendar.name, "CSV import");
-  assert.ok(source.races.every(r => r.orr === "0.5"));
+  assert.ok(source.races.every(r => r.orr === defaultOrrVersion));
   assert.deepEqual(source.races, JSON.parse(JSON.stringify(result.races)));
   assert.equal(parseDataset(source).races.length, 5);
-  const legacy = convert(csv, csv.mapping, {orrVersion:"0.4"});
-  const previous = await archive((await downloadData(legacy, "season")).data);
-  assert.equal(previous.season.orr, "0.4");
-  assert.deepEqual(parseDataset(previous).races, parseDataset(source).races);
 });
 
 test("separate rounds may use disjoint classes from the same meeting exactly once", () => {
