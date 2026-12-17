@@ -39,3 +39,9 @@ const report = runStudy(data, recipe);
 For a private model pass `{adapters: new Map([[modelName, {version, create}]])}` as the third argument. Each factory supplies snapshot and observe methods like [rankingVariant](../lib/rule-study.js). Load implementations from trusted application code. Recipes cannot load scripts. The CLI handles built-in models only.
 
 This measures predictions. A rule about who qualifies for a championship or how an appeal should change the official standings needs separate policy tests. A site's dataset, exceptions and adoption decisions can stay in its own repository.
+
+---
+
+**Related projects** · [RaceRank](https://github.com/MadLab/RaceRank) · [Open Race Record](https://robertgentel.github.io/open-race-record/spec/guide.html)
+
+[RaceRank Lab](https://madlab.github.io/RaceRank-Lab/) was created by [Robert Gentel](https://madlab.com/is/robertgentel) with support from [MadLab](https://madlab.com).

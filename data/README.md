@@ -79,3 +79,9 @@ node tools/replay-example.mjs chess /tmp/chess-2026.orr.zip /tmp/chess-report.js
 The replay checks all 11 open models and both baselines against the published example, including the fitted draw and color parameters. Scoring starts on September 1, 2026. The published report also includes aggregate RaceRank Pro scores.
 
 The chess report data is derived from Lichess Broadcasts and shared under CC BY-SA 4.0. [Source and attribution](https://database.lichess.org/#broadcasts) · [License](https://creativecommons.org/licenses/by-sa/4.0/)
+
+---
+
+**Related projects** · [Open Race Record](https://robertgentel.github.io/open-race-record/spec/guide.html) · [CSV to ORR](https://robertgentel.github.io/csv-to-orr/)
+
+[RaceRank Lab](https://madlab.github.io/RaceRank-Lab/) was created by [Robert Gentel](https://madlab.com/is/robertgentel) with support from [MadLab](https://madlab.com).

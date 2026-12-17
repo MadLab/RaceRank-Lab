@@ -49,3 +49,31 @@ test("a stale selection cannot authorize different entrants, dates, contests or 
     assert.deepEqual(parse(source,false).races.map(r=>r.event),["e2"]);
   }
 });
+
+test("selected studies isolate same-class divisions and bind reviewed subsets to their division",()=>{
+  const source=sample(), race=source.races[0];
+  const [partial]=race.classifications;
+  partial.division="Junior";
+  partial[marker].selection.push(partial.division);
+  race.classifications.push({...structuredClone(source.races[1].classifications[0]),id:"veteran",division:"Veteran"});
+  const rows=parse(source).races.filter(row=>row.event==="e1");
+  assert.deepEqual(rows.map(row=>[JSON.parse(row.id),row.pool,row.division]),[
+    [["e1",null,null,"Junior"],"open","Junior"],[["e1",null,null,"Veteran"],"open","Veteran"],
+  ]);
+  partial.division="Open";
+  assert.throws(()=>parse(source),/stale or invalid reviewed subset/);
+});
+
+test("raw studies prefer an eligible overall order in the same field and preserve explicit division selections",()=>{
+  const source=sample(), race=source.races[1];
+  const [overall]=race.classifications;
+  race.classifications.push({...structuredClone(overall),id:"junior",division:"Junior"},
+    {...structuredClone(overall),id:"evening",field:"evening",division:"Junior"});
+  const ids = options => parseDataset(source,{minimumDays:1,...options}).races.filter(r=>r.event==="e2")
+    .map(row=>JSON.parse(row.id));
+  assert.deepEqual(ids(),[["e2",null],["e2",null,"evening","Junior"]]);
+  assert.deepEqual(ids({division:"Junior"}),[["e2",null,null,"Junior"],["e2",null,"evening","Junior"]]);
+  assert.deepEqual(ids({selected:true}),[["e2",null],["e2",null,null,"Junior"],["e2",null,"evening","Junior"]]);
+  overall["x-lab-rated"]=false;
+  assert.deepEqual(ids({ratedOnly:true}),[["e2",null,null,"Junior"],["e2",null,"evening","Junior"]]);
+});

@@ -22,3 +22,9 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python be
 ```
 
 Only the model entry is suitable for adding to a public report. Keep the prepared input private because it contains per-race data.
+
+---
+
+**Related projects** · [KickScore in JavaScript](https://github.com/MadLab/kickscore-js)
+
+[RaceRank Lab](https://madlab.github.io/RaceRank-Lab/) was created by [Robert Gentel](https://madlab.com/is/robertgentel) with support from [MadLab](https://madlab.com).

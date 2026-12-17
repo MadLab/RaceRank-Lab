@@ -3,7 +3,7 @@ import test from "node:test";
 import {unzipSync, zipSync} from "fflate";
 import {openCollection, rounds, chessGames} from "../lib/orr.js";
 import {parseDataset} from "../lib/race-data.js";
-import {packSeason} from "../lib/write-orr.js";
+import {buildSeason, packSeason} from "../lib/write-orr.js";
 import {readCollection} from "../lib/dataset.js";
 
 function fixture() {
@@ -31,6 +31,31 @@ test("loose files and an ORR collection replay the same five days without Lab ex
   assert.deepEqual(data, parseDataset(await archive(await packSeason(source))));
   assert.equal(data.races.length, 5);
   for (const race of data.races) assert.deepEqual(race.field.map(r => r.id), ["club:a", "club:b"]);
+});
+
+test("new studies produce a 0.7 season and 0.7 races", async () => {
+  const source = buildSeason([{day: 1, fields: [{pool_id: "open", finish: [
+    {racer_id: "a", place: 1}, {racer_id: "b", place: 2}
+  ]}]}], "Cup");
+  const {season, races} = await archive(await packSeason(source));
+  assert.equal(season.orr, "0.7");
+  assert.deepEqual(races.map(race => race.orr), ["0.7"]);
+});
+
+test("repacking an existing season preserves its original version and race count", async () => {
+  for (const version of ["0.4", "0.5", "0.6", "0.7"]) {
+    const source = fixture();
+    if (version !== "0.4") {
+      source.season.calendar = source.season.series;
+      delete source.season.series;
+    }
+    source.season.orr = version;
+    for (const race of source.races) race.orr = version;
+    const restored = await archive(await packSeason(source));
+    assert.equal(restored.season.orr, version);
+    assert.deepEqual(restored.races.map(race => race.orr), Array(5).fill(version));
+    assert.equal(parseDataset(restored).races.length, 5);
+  }
 });
 
 test("finish takes precedence, superseded orders are ignored and ties survive", () => {
@@ -118,6 +143,7 @@ test("the converter preserves the calendar and comparable results", async () => 
   }
   const csv = readCSV(rows.join("\n"));
   const result = convert(csv);
+  assert.equal(defaultOrrVersion, "0.7");
   const {data} = await downloadData(result, "season");
   const source = await archive(data);
   assert.equal(source.season.orr, defaultOrrVersion);

@@ -2,7 +2,7 @@
 
 RaceRank Lab compares how well rating models predict later results. Each model sees the same competitors before a race and receives the finishing order after it makes its predictions.
 
-[Browser lab](https://madlab.github.io/RaceRank-Lab/) · [Benchmark results](reports/07-league-examples.md) · [Data sources](data/README.md) · [Rule studies](reports/05-glicko-rolling.md)
+[Browser lab](https://madlab.github.io/RaceRank-Lab/) · [Benchmark results](reports/07-league-examples.md) · [Data sources](data/README.md) · [Rule studies](reports/05-glicko-rolling.md) · [Changelog](CHANGELOG.md)
 
 ## Compare a season
 
@@ -45,7 +45,9 @@ The importer runs on your device. Its only handoff is an ORR collection file, pr
 
 ## Bring your own results
 
-Use a collection ZIP containing one season and its races, or select a season file and its race files together. The examples use ORR 0.6. Overlapping series do not add extra copies of a round to a benchmark. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
+Use a collection ZIP containing one season and its races, or select a season file and its race files together. The Lab reads ORR 0.4 through 0.7. The examples keep their original versions. New race and season files use ORR 0.7. Overlapping series do not add extra copies of a round to a benchmark. Try the [sample season](data/sample.orr.zip). The CLI also accepts loose files.
+
+If a class has both overall and division results for the same contest, the Lab uses the overall order when it has at least two eligible racers. Otherwise, the Lab compares racers within each division. This keeps the same finish from counting twice.
 
 The Lab uses `open-race-record` for ORR validation and season archives. ZIPs support up to 4,094 races and 64 MiB compressed and expanded. The build copies the lazy-loaded importer from `csv-to-orr/element`. Only converted ORR files enter the Lab.
 
@@ -121,13 +123,13 @@ New comparisons record `protocol.forecastVersion: 4`. The Lab averages both dire
 
 The league comparisons show standard Glicko-2 and RaceRank separately. Standard Glicko-2 uses the standalone library defaults and gives each head-to-head result equal weight. It updates after each race. Simultaneous fields in a rating period share opening ratings. Empty calendar weeks still increase uncertainty. RaceRank uses the library’s racing field weights, newcomer priors, and probability rules. [RaceRank rule guide](https://github.com/MadLab/RaceRank/blob/main/docs/why.md) · [Glicko-2 library](https://github.com/MadLab/glicko2)
 
-The field-weighted Elo model comes from MadLab's standalone Multiplayer Elo library, pinned to the tested GitHub release. [Multiplayer Elo v0.1.0](https://github.com/MadLab/Multiplayer-Elo/tree/v0.1.0)
+The Lab uses [Multiplayer Elo 0.1.0](https://www.npmjs.com/package/@madlab/multiplayer-elo/v/0.1.0) for field-weighted Elo.
 
 Elo-MMR uses the JavaScript port at version 1.3.1. The Lab derives head-to-head probabilities from the player and performance uncertainty using a logistic approximation. [JavaScript implementation](https://github.com/chad3814/elo-mmr) · [Original Elo-MMR project](https://github.com/EbTech/Elo-MMR)
 
 Bradley–Terry fits racer strengths from past head-to-head comparisons. Ties contribute half a win to each racer. On installation, the Lab compiles the pinned TypeScript source for Node and the browser. If you disabled install scripts, run `node tools/prepare-bradley-terry.mjs` after installing dependencies. [Pinned Bradley–Terry implementation](https://github.com/willcoffey/bradley-terry/tree/5d48a4763d29ffe00b5d4a8fd49fbe1e859be01f)
 
-All ten examples include SpringRank, Whole-History Rating and KickScore. The examples and uploaded seasons use the JavaScript ports. The Python reference runners remain available for checks against archived reports. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
+All ten examples include SpringRank, Whole-History Rating and KickScore. The examples and uploaded seasons use the JavaScript packages [SpringRank](https://www.npmjs.com/package/@madlab/springrank-js), [Whole-History Rating](https://www.npmjs.com/package/@madlab/whole-history-rating-js) and [KickScore](https://www.npmjs.com/package/@madlab/kickscore-js). The Python reference runners remain available for checks against archived reports. [SpringRank and Whole-History Rating runners](tools/offline/README.md) · [KickScore runner](tools/kickscore/README.md)
 
 TrueSkill uses a pinned upstream implementation with [stable Gaussian tail calculations](lib/stable-trueskill.js) for large fields and unlikely results. [ts-trueskill](https://github.com/scttcper/ts-trueskill) · [TrueSkill comparison](reports/03-trueskill.md)
 
@@ -150,4 +152,12 @@ Serve `_site/` over HTTP to preview the browser build GitHub Pages uses.
 
 For an open model, [open an issue](https://github.com/MadLab/RaceRank-Lab/issues/new) with a link to the implementation and instructions for reproducing its predictions. For proprietary code, [arrange private access](https://madlab.com/listens) and agree on which results may be published before sharing code.
 
-Apache 2.0. [MadLab](https://madlab.com/)
+## Related projects
+
+- [Open Race Record](https://robertgentel.github.io/open-race-record/spec/guide.html) describes the race and season files the Lab reads.
+- [CSV to ORR](https://robertgentel.github.io/csv-to-orr/) turns a spreadsheet into a season ZIP.
+- [RaceRank](https://github.com/MadLab/RaceRank) calculates ratings from finish and speed orders using [Glicko-2](https://github.com/MadLab/glicko2).
+
+---
+
+Created by [Robert Gentel](https://madlab.com/is/robertgentel) with support from [MadLab](https://madlab.com). [Apache 2.0](LICENSE)
