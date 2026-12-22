@@ -23,7 +23,7 @@ const modelStyles = new Map([
   ["trueskill", {label: "TrueSkill", color: "#153b75", pattern: "dotted", access: "Open source", source: "https://github.com/scttcper/ts-trueskill"}],
   ["glicko1", {label: "Glicko-1", color: "#536171", pattern: "dotted", access: "Open source",
     source: "https://github.com/MadLab/glicko2/tree/v0.2.0#glicko-1-in-javascript"}],
-  ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "https://madlab.github.io/RaceRank/pro/"}],
+  ["racerank-pro", {label: "RaceRank Pro", color: proprietaryBlack, access: "Proprietary", source: "https://racerank.ing/"}],
   [coinFlip.id, {color: "#69717a", access: "Baseline"}],
   ["chess-always-draw", {label: "Always draw", color: "#69717a", access: "Baseline"}],
   ["chess-outcome-rate", {label: "Earlier outcome rates", color: "#536171", pattern: "dashed", access: "Baseline"}],
