@@ -145,7 +145,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert proprietary_rows.count() == 1, sport
         pro_link = scores.locator('[data-model="racerank-pro"] th a')
         expect(pro_link).to_have_text("RaceRank Pro")
-        expect(pro_link).to_have_attribute("href", "https://madlab.github.io/RaceRank/pro/")
+        expect(pro_link).to_have_attribute("href", "https://racerank.ing/")
         pro_note = page.locator("#racerank-pro")
         expect(pro_note).to_be_visible()
         expect(pro_note).to_have_text(
