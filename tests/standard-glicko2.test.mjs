@@ -55,3 +55,22 @@ test("public kart holdout gives standard Glicko-2 80% pairwise accuracy", async 
   const {races, pairs, accuracy} = report.models.find(({id}) => id === model.id).evaluation;
   assert.deepEqual({races, pairs, accuracy}, {races: 4, pairs: 40, accuracy: 0.8});
 });
+
+test("a comparison reports Glicko-2 ratings that diverge in large fields", () => {
+  // The same order every week, then reversed every other week.
+  function races(size) {
+    const ids = Array.from({length: size}, (_, i) => "r" + String(i).padStart(2, "0"));
+    return Array.from({length: 24}, (_, week) => {
+      const order = week >= 10 && week % 2 ? ids.toReversed() : ids;
+      const day = week * 7;
+      return {id: "w" + week, pool: "open", day, date: new Date(Date.UTC(2020, 0, 6) + day * 864e5).toISOString().slice(0, 10),
+        field: order.map((id, i) => ({id, place: i + 1}))};
+    });
+  }
+  const report = size => benchmark({races: races(size), counts: {}}, {league: true}).models;
+  const [large, ...others] = report(60);
+  assert.equal(large.id, "standard-glicko2");
+  assert.ok(large.diverged > 0);
+  assert.ok(others.every(m => !("diverged" in m)));
+  assert.ok(report(12).every(m => !("diverged" in m)));
+});
