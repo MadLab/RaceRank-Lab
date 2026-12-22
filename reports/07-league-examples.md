@@ -47,7 +47,7 @@ Both competitors count as experienced when each has appeared on an earlier date 
 
 ## Model settings
 
-RaceRank and RaceRank Pro are tuned individually for each sport, with the highest-accuracy configurations retained. Other models use their published benchmark settings.
+RaceRank and [RaceRank Pro](https://racerank.ing/) are tuned individually for each sport, with the highest-accuracy configurations retained. Other models use their published benchmark settings.
 
 **Which results count toward ratings?** A model can predict a finish and still give that result no weight when updating its ratings. The FPV example measures field size after filtering to repeat competitors. Pro used at least three of those competitors for an update and RaceRank used at least four. Both predicted all 131 scored fields, including the 18 with only two members of the sample. The original races could have many more entrants.
 

@@ -8,7 +8,7 @@ RaceRank Lab compares how well rating models predict later results. Each model s
 
 Open an [Open Race Record](https://github.com/robertgentel/open-race-record) season or convert CSV results in the browser. Files stay on your device. The Lab compares ten open models on the same race days. **Run KickScore** adds a separate calculation that can take longer on large datasets.
 
-The results table shows accuracy, log loss and Brier score. The calibration chart compares predicted probabilities with observed outcomes. The published examples also include scores for proprietary models such as **RaceRank Pro**. Every model predicts the same matchups using only results from earlier dates. [Scores and methods](reports/07-league-examples.md)
+The results table shows accuracy, log loss and Brier score. The calibration chart compares predicted probabilities with observed outcomes. The published examples also include scores for proprietary models such as [**RaceRank Pro**](https://racerank.ing/). Every model predicts the same matchups using only results from earlier dates. [Scores and methods](reports/07-league-examples.md)
 
 ## Rank a season
 
