@@ -512,7 +512,9 @@ function render(source, sport) {
   if (!timeline) {
     predictionProtocol.push(definition("How predictions were tested", `Predicted every ${chess ? "game" : "race"} on a date before using any results from that date.`));
   } else if (!chess) {
-    predictionProtocol.push(definition("Model settings", "Settings stayed fixed after the cutoff."));
+    predictionProtocol.push(definition("Model settings", report.models.some(m => m.id === "racerank-pro")
+      ? "RaceRank and RaceRank Pro were tuned for this sport, and we kept their most accurate settings. The other models use their published benchmark settings. Settings stayed fixed within each run."
+      : "Settings stayed fixed after the cutoff."));
   }
   const protocol = chess ? [
     definition("Dataset", `${report.dataset.source?.name ?? "Lichess Broadcasts"}. Classical games with two FIDE IDs and published ratings of at least 2300.`),
