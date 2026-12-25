@@ -526,6 +526,8 @@ function render(source, sport) {
         + (report.protocol.qualifying ? " and prior qualifying where available" : "")),
     ...predictionProtocol,
     definition("Head-to-head predictions scored", integer.format(pairs)),
+    ...report.models.filter(model => model.diverged).map(model => definition(`${model.label} is unreliable here`,
+      `Ratings grew without limit for ${count(model.diverged, "racer")}. Large fields can cause this.`)),
   ];
   if (timeline) {
     const share = value => `${integer.format(value)} of ${count(timeline.pairs, chess ? "game" : "comparison")} (${pct(value / timeline.pairs)})`;
