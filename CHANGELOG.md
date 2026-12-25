@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Date a multi-day race by its `date_end`. The Lab used the first day, so a race could inform forecasts for dates before it finished.
+
 ## 2026-12-17
 
 - Read ORR 0.7 seasons and write new race and season files in that format. The [CSV importer](https://robertgentel.github.io/csv-to-orr/) uses the same default.
