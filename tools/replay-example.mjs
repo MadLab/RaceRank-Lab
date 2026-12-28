@@ -37,6 +37,7 @@ for (const model of report.models) {
     assert.deepEqual(model.validation, expected.validation, model.id+" learning scores differ");
   }
   assert.deepEqual(model.evaluation,expected.evaluation,model.id+" evaluation differs");
+  if (model.diverged) console.warn(model.id+" ratings diverged for "+model.diverged+" racers. Its score is not a fair baseline.");
 }
 if (output) await writeFile(output,JSON.stringify(report,null,2)+"\n");
 console.log("Verified",report.models.length,"open entries on",report.protocol.evaluationRaces,"results.");
