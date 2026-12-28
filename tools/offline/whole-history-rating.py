@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from importlib.metadata import version
-from itertools import combinations, groupby, pairwise
+from itertools import combinations, pairwise
 import argparse
 import json
 import math
@@ -121,8 +121,13 @@ def run(targets, initial_iterations, daily_iterations, tolerance):
     races = targets["races"]
     if any(a["day"] > b["day"] for a, b in pairwise(races)):
         raise ValueError("The target races must be in chronological order")
-    for day, daily_races in groupby(races, key=lambda race: race["day"]):
-        current = list(daily_races)
+    # Forecast a race on its first day. Learn from it after its last.
+    starting, finished = defaultdict(list), defaultdict(list)
+    for race in races:
+        starting[race["day"]].append(race)
+        finished[race.get("endDay", race["day"])].append(race)
+    for day in sorted(starting.keys() | finished.keys()):
+        current = starting.get(day, [])
         if day >= targets["from"]:
             for race in current:
                 history = histories[race["pool"]]
@@ -132,7 +137,7 @@ def run(targets, initial_iterations, daily_iterations, tolerance):
                     for (a, place_a), (b, place_b) in combinations(race["finish"], 2)
                     if place_a != place_b
                 ])
-        for race in current:
+        for race in finished.get(day, []):
             histories[race["pool"]].observe(day, race["finish"])
     result = tally.result()
     expected = targets["expected"]

@@ -6,8 +6,8 @@ const [input] = process.argv.slice(2);
 if (!input) throw new Error("Usage: node tools/offline/springrank.mjs TARGETS.json");
 const targets = JSON.parse(await readFile(input, "utf8"));
 if (!Number.isInteger(targets.from)) throw new Error("Missing evaluation boundary");
-const races = targets.races.map(({day, pool, finish}) => ({
-  day, pool, field: finish.map(([id, place]) => ({id, place})),
+const races = targets.races.map(({day, endDay, pool, finish}) => ({
+  day, ...(endDay !== undefined && {endDay}), pool, field: finish.map(([id, place]) => ({id, place})),
 }));
 if (races.some((race, index) => index && race.day < races[index - 1].day)) {
   throw new Error("The target races must be in chronological order");

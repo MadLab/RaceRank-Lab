@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Predict a multi-day race as of its first day and learn from it once its `date_end` has passed. The Lab learned it on the first day, so its result could inform forecasts for races held before it finished.
 - Report when standard Glicko-2 ratings diverge. Fields of about 30 or more can push them past any plausible value.
 - Report how many Whole-History Rating fits stopped at the iteration limit.
 - Order tied racers by ID, so the order of rows in a file no longer changes TrueSkill ratings.
