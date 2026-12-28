@@ -32,6 +32,15 @@ class PastOnlyTest(unittest.TestCase):
         self.assertNotAlmostEqual(original[2][0][0], perturb[2][0][0])
         self.assertEqual(original[:2], predictions(history + dates[:2]))
 
+    def test_a_multi_day_race_is_learned_after_its_last_day(self):
+        def later(long_result):
+            return predictions([race(1, "open", True), {**race(2, "open", long_result), "endDay": 4},
+                                race(3, "open", True), race(4, "open", True), race(5, "open", True)])
+        first, reversed_result = later(True), later(False)
+        self.assertEqual(first[1][0], reversed_result[1][0])
+        self.assertEqual(first[2][0], reversed_result[2][0])
+        self.assertNotAlmostEqual(first[3][0][0], reversed_result[3][0][0])
+
     def test_same_racer_ids_do_not_share_state_across_divisions(self):
         history = [race(1, "open", True), race(1, "masters", False)]
         p_open, p_masters = predictions(history + [

@@ -17,8 +17,8 @@ const dataset = await readDataset(data, {ratedOnly: study === "rc-tuned"});
 if (dataset.counts.usable !== report.dataset.usable) throw new Error("Report and dataset sizes differ");
 const from = study === "f1-2026" ? asDay("2026-01-01") : report.protocol.evaluateFrom;
 if (!Number.isInteger(from)) throw new Error("Missing published evaluation boundary");
-const races = dataset.races.map(({day, pool, field}) => ({
-  day, pool, finish: field.map(({id, place}) => [id, place]),
+const races = dataset.races.map(({day, endDay, pool, field}) => ({
+  day, ...(endDay !== undefined && {endDay}), pool, finish: field.map(({id, place}) => [id, place]),
 }));
 const target = report.models[0].evaluation;
 console.log(JSON.stringify({study, from, expected: {races: target.races, pairs: target.pairs}, races}));

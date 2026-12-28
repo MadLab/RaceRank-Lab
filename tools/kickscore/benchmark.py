@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from collections import defaultdict
 from importlib.metadata import version
-from itertools import combinations, groupby
+from itertools import combinations
 import json
 from math import isfinite, log
 from pathlib import Path
@@ -65,9 +65,14 @@ def observe(model, race, day):
 def replay(races, evaluation_start, on_race):
     states = {}
     fits = nonconverged = 0
-    for day, items in groupby(races, key=lambda row: row["day"]):
+    # Forecast a race on its first day. Learn from it after its last.
+    starting, finished = defaultdict(list), defaultdict(list)
+    for race in races:
+        starting[race["day"]].append(race)
+        finished[race.get("endDay", race["day"])].append(race)
+    for day in sorted(starting.keys() | finished.keys()):
         pools = defaultdict(list)
-        for race in items:
+        for race in starting.get(day, []):
             pools[race["pool"]].append(race)
         for pool, pool_races in pools.items():
             if pool not in states:
@@ -82,8 +87,8 @@ def replay(races, evaluation_start, on_race):
                     nonconverged += 1
                 for race in pool_races:
                     on_race(list(predict(model, race, day)))
-            for race in pool_races:
-                observe(model, race, day)
+        for race in finished.get(day, []):
+            observe(states[race["pool"]], race, day)
     return fits, nonconverged
 
 

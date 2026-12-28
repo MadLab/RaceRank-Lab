@@ -22,6 +22,6 @@ const reference = report.models[0].evaluation;
 const inputData = {
   evaluateFrom,
   reference: {races: reference.races, pairs: reference.pairs},
-  races: dataset.races.map(({day, pool, field}) => ({day, pool, field: field.map(({id, place}) => [id, place])})),
+  races: dataset.races.map(({day, endDay, pool, field}) => ({day, ...(endDay !== undefined && {endDay}), pool, field: field.map(({id, place}) => [id, place])})),
 };
 console.log(JSON.stringify(inputData));
