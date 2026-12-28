@@ -19,6 +19,9 @@ def records(path):
             data = bundle.read(row["path"])
             assert row.pop("sha256") == sha256(data).hexdigest()
             row["record"] = json.loads(data)
+            # The bundled season keeps ORR 0.6. The converter writes the current version.
+            row["record"].pop("orr")
+        manifest.pop("orr")
         return manifest
 
 site = Path(__file__).resolve().parents[1] / "_site"
@@ -33,7 +36,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     timeline = page.locator("#benchmark-timeline")
     page.click("#csv-toggle")
     page.click("#sample")
-    page.wait_for_selector("text=16 races · ORR 0.6 validated")
+    page.wait_for_selector("text=16 races · ORR 0.7 validated")
     with page.expect_download() as archive:
         page.click("#export")
     assert records(archive.value.path()) == records(site / "kart-league.orr.zip")
@@ -69,7 +72,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         "name": "round.csv", "mimeType": "text/csv",
         "buffer": b"Date,Member,Place\n2026-01-01,1,1\n2026-01-01,2,2",
     })
-    page.wait_for_selector("text=1 race · ORR 0.6 validated")
+    page.wait_for_selector("text=1 race · ORR 0.7 validated")
     page.click("#use")
     page.wait_for_selector("text=needs a stable ORR ref")
     no_forecasts()
@@ -91,7 +94,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.wait_for_selector("text=Comparison complete.")
     assert not page.is_checked("#forecast-details")
     assert not page.is_visible("#explorer")
-    assert ranking() == result
+    bundled = ranking()
+    assert bundled.pop("orr") == "0.6"
+    assert bundled == {key: value for key, value in result.items() if key != "orr"}
     assert proprietary_rows.count() == 0
     assert not page.is_visible("#racerank-pro")
     glicko_accuracy = scores.locator('[data-model="standard-glicko2"] .accuracy-reading strong')
