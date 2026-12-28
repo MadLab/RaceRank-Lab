@@ -4,6 +4,7 @@
 
 - Report when standard Glicko-2 ratings diverge. Fields of about 30 or more can push them past any plausible value.
 - Report how many Whole-History Rating fits stopped at the iteration limit.
+- Order tied racers by ID, so the order of rows in a file no longer changes TrueSkill ratings.
 
 ## 2026-12-17
 
