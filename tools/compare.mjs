@@ -38,6 +38,7 @@ try {
     else process.stdout.write(json);
     for (const model of report.models) {
       console.error(`${model.label} · log loss ${model.evaluation.logLoss} · accuracy ${model.evaluation.accuracy} · ${model.evaluation.pairs} comparisons`);
+      if (model.fit?.nonconverged) console.error(`  ${model.fit.nonconverged} of ${model.fit.fits} fits stopped at the iteration limit.`);
       if (model.diverged) console.error(`  Ratings diverged for ${model.diverged} racers. Do not use this score as a baseline.`);
     }
   }

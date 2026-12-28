@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Report when standard Glicko-2 ratings diverge. Fields of about 30 or more can push them past any plausible value.
+- Report how many Whole-History Rating fits stopped at the iteration limit.
 
 ## 2026-12-17
 

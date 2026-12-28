@@ -8,9 +8,12 @@ Run from the Lab directory with Node 22 or newer and Python 3.11 or newer.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r tools/offline/requirements-whr.txt
-node tools/offline/export-targets.mjs . rowing data/examples/rowing-worlds.orr.zip > /tmp/rowing-targets.json
-OPENBLAS_NUM_THREADS=1 python tools/offline/whole-history-rating.py /tmp/rowing-targets.json > /tmp/rowing-whr.json
+node tools/import-public-results.mjs f1db-2026 F1DB_DIR --output /tmp/f1.orr.zip
+node tools/offline/export-targets.mjs . f1-2023-26 /tmp/f1.orr.zip > /tmp/f1-targets.json
+OPENBLAS_NUM_THREADS=1 python tools/offline/whole-history-rating.py /tmp/f1-targets.json > /tmp/f1-whr.json
 ```
+
+`F1DB_DIR` is the extracted JSON folder of the pinned F1DB release. [Data sources](../../data/README.md)
 
 Use the relevant published JSON report stem and original dataset to export another benchmark’s targets. For `f1-2026`, first run `node tools/import-public-results.mjs f1db-2026 F1DB_DIR --output f1.orr.zip` and supply the ZIP. The exporter applies the rated-only filter for `rc-tuned`. Keep exported targets local because they include participant-level finishing orders. The runner writes a model row with aggregate metrics to standard output and fit diagnostics to standard error. It checks the scored field and comparison counts against the published report.
 
@@ -22,7 +25,7 @@ The pinned default WHR drift parameter is `w2 = 300`. The runner warm-starts aft
 
 ## SpringRank
 
-Run `npm ci` and pass the same exported targets to `node tools/offline/springrank.mjs /tmp/rowing-targets.json`. The runner uses the pinned JavaScript port with no regularization and fits the probability scale from the earlier matchups. Each untied pair contributes one win, each division is fitted independently, and all races on a date are predicted before learning any of their results. The runner uses the Lab’s shared scoring and checks both the scored race count and pair count. [SpringRank package](https://www.npmjs.com/package/@madlab/springrank-js/v/0.1.0)
+Run `npm ci` and pass the same exported targets to `node tools/offline/springrank.mjs /tmp/f1-targets.json`. The runner uses the pinned JavaScript port with no regularization and fits the probability scale from the earlier matchups. Each untied pair contributes one win, each division is fitted independently, and all races on a date are predicted before learning any of their results. The runner uses the Lab’s shared scoring and checks both the scored race count and pair count. [SpringRank package](https://www.npmjs.com/package/@madlab/springrank-js/v/0.1.0)
 
 ---
 
